@@ -109,7 +109,7 @@ bob() {
             [[ $(rex block call -s "$session" -b "$bob" title | jq -r '.title // empty | ascii_downcase') == bob ]] &&
                 { echo "bob: Bob already runs; quit it first" >&2; return 1; }
         else
-            created=$(rex new Bob -c ~/repos/imfusion/brunner/notes --window Bob --json) || return 1
+            created=$(rex new home -c ~/repos/imfusion/brunner/notes --window Bob --json) || return 1
             session=$(jq -er '.session_id' <<<"$created") || return 1
             bob=$(jq -er '.initial_windows[0].block_ids[0]' <<<"$created") || return 1
             rex block rename -s "$session" "$bob" Bob
