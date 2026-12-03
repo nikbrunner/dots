@@ -76,12 +76,16 @@
       "main": {
         "locks": [],
         "recent": [
+          "core/src/themes/agar/black-atom-agar-light.ts",
+          "core/src/themes/facility/black-atom-facility-dark.ts",
+          "core/src/themes/facility/black-atom-facility-light.ts",
+          "oil:///Users/brunner/repos/black-atom-industries/black-atom/core/src/themes/facility/",
           "core/src/themes/minium/black-atom-minium-sienna-light.ts",
           "core/src/themes/minium/black-atom-minium-sienna-dark.ts",
           "oil:///Users/brunner/repos/black-atom-industries/black-atom/core/src/themes/minium/",
           "adapters/nvim/colors/black-atom-minium-sienna-dark.lua"
         ],
-        "lastAccessed": 1795515630
+        "lastAccessed": 1795775380
       }
     },
     "~/repos/black-atom-industries/core": {
@@ -277,25 +281,25 @@
           "oil:///Users/brunner/repos/imfusion/brunner/agents/skills/",
           "oil:///Users/brunner/repos/imfusion/brunner/agents/"
         ],
-        "lastAccessed": 1793786111
+        "lastAccessed": 1795710285
       }
     },
     "~/repos/imfusion/brunner/notes": {
       "master": {
         "locks": [],
         "recent": [
-          "logs/2026/2026.11/2026.11.24 - Tue.md",
-          "logs/2026/2026.11/2026.11.25 - Wed.md",
+          "logs/2026/2026.12/2026.12.03 - Thu.md",
+          "oil:///Users/brunner/repos/imfusion/brunner/notes/logs/2026/2026.12/",
+          "logs/2026/2026.12/2026.12.08 - Tue.md",
+          "logs/2026/2026.12/2026.12.02 - Wed.md",
+          "oil:///Users/brunner/repos/imfusion/brunner/notes/logs/2026/",
           "oil:///Users/brunner/repos/imfusion/brunner/notes/logs/2026/2026.11/",
-          "performance-reviews/eoy26/self.md",
-          "logs/2026/2026.11/2026.11.23 - Mon.md",
-          "performance-reviews/eoy26/mattia.md",
-          "oil:///Users/brunner/repos/imfusion/brunner/notes/performance-reviews/eoy26/",
-          "performance-reviews/eoy26/stephan.md",
-          "performance-reviews/eoy26/bilal.md",
-          "oil:///Users/brunner/repos/imfusion/brunner/notes/"
+          "logs/2026/2026.11/2026.11.30 - Mon.md",
+          "logs/2026/2026.11/2026.11.27 - Fri.md",
+          "logs/2026/2026.11/2026.11.26 - Thu.md",
+          "templates/Daily Note.md"
         ],
-        "lastAccessed": 1795645455
+        "lastAccessed": 1796286147
       }
     },
     "~/repos/imfusion/cp/CP-174-create-project": {
@@ -394,7 +398,7 @@
           "oil:///Users/brunner/repos/imfusion/cp/labels-web/frontend/src/routes/_app/projects.$projectId/_tabs/-images/",
           "frontend/src/routes/_app/projects.$projectId/-route/project-pending.tsx"
         ],
-        "lastAccessed": 1795091865
+        "lastAccessed": 1796198147
       }
     },
     "~/repos/imfusion/cp/labels-web-CP-203-labels-web-configure-the-labels-of-a-project": {
@@ -572,6 +576,25 @@
         "lastAccessed": 1794841562
       }
     },
+    "~/repos/imfusion/cp/labels-web.worktrees/CP-269-labels-use-a-single-app-instance-when-receiving-a-imfusionlabels-link": {
+      "CP-269-labels-use-a-single-app-instance-when-receiving-a-imfusionlabels-link": {
+        "locks": [],
+        "recent": [
+          "frontend/src/routes/__root.tsx"
+        ],
+        "lastAccessed": 1796056269
+      }
+    },
+    "~/repos/imfusion/cp/labels-web.worktrees/CP-286-login-error-page": {
+      "feat/CP-286-improved-error-handling": {
+        "locks": [],
+        "recent": [
+          "oil:///Users/brunner/repos/imfusion/cp/labels-web.worktrees/CP-286-login-error-page/frontend/src/routes/",
+          "oil:///Users/brunner/repos/imfusion/cp/labels-web.worktrees/CP-286-login-error-page/frontend/src/routes/_public/"
+        ],
+        "lastAccessed": 1796207183
+      }
+    },
     "~/repos/imfusion/websdk/file-dropzone": {
       "file-dropzone": {
         "locks": [],
@@ -638,18 +661,18 @@
           }
         ],
         "recent": [
+          "src/components/button/button.tsx",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui/",
           "src/components/input/input.stories.tsx",
           "oil:///Users/brunner/repos/imfusion/websdk/web-ui/src/components/input/",
           "src/components/input/input.tsx",
           "oil:///Users/brunner/repos/imfusion/websdk/web-ui/src/components/",
           "src/components/button/button.module.css",
           "ds-artifact/MnBxqCdCKyHVRG4uoZMP3C/project/components/bundle.css",
-          "src/components/button/button.tsx",
           "oil:///Users/brunner/repos/imfusion/websdk/web-ui/src/components/button/",
-          "src/integrations/label-panel/label-panel-view.tsx",
-          ".storybook/manager.css"
+          "src/integrations/label-panel/label-panel-view.tsx"
         ],
-        "lastAccessed": 1795527647
+        "lastAccessed": 1796228254
       }
     },
     "~/repos/imfusion/websdk/web-ui-WEBSDK-290-view-tools-integration": {
@@ -721,6 +744,41 @@
         "lastAccessed": 1794853362
       }
     },
+    "~/repos/imfusion/websdk/web-ui.worktrees/WEBSDK-332-limit-view-interaction-in-volumeview": {
+      "WEBSDK-332-limit-view-interaction-in-volumeview": {
+        "locks": [],
+        "recent": [
+          "src/integrations/view-tools/view-tools-view.tsx",
+          "src/integrations/view-tools/view-tools.tsx",
+          "package-lock.json"
+        ],
+        "lastAccessed": 1796038031
+      }
+    },
+    "~/repos/imfusion/websdk/web-ui.worktrees/fix-flaky-tests": {
+      "fix/flaky-tests": {
+        "locks": [],
+        "recent": [
+          "src/integrations/image-display-options/image-display-options.stories.tsx"
+        ],
+        "lastAccessed": 1796042927
+      }
+    },
+    "~/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push": {
+      "websdk-359-web-ui-audit-after-the-rsna-push": {
+        "locks": [],
+        "recent": [
+          "handoffs/2026-12-01-web-ui-audit-review.md",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/handoffs/",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/src/",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/src/components/",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/src/components/button/",
+          "src/components/button/button.tsx"
+        ],
+        "lastAccessed": 1796317581
+      }
+    },
     "~/repos/imfusion/websdk/websdk-228-color-mode-spike": {
       "websdk-228-color-mode-spike": {
         "locks": [],
@@ -746,18 +804,13 @@
       "main": {
         "locks": [],
         "recent": [
-          "skills/personal/nbr-tv/SKILL.md",
-          "home/.pi/agent/settings.json",
-          "skills/personal/nbr-voice/references/rules.toml",
-          "vite.config.ts",
-          "oil:///Users/brunner/repos/nikbrunner/agents/",
-          "home/.agents/AGENTS.md",
-          "skills/personal/nbr-voice/SKILL.md",
-          "oil:///Users/brunner/repos/nikbrunner/agents/home/.agents/",
-          "mods/dash/hooks/register.tsx",
-          "mods/dash/README.md"
+          "hooks/voice-patterns.ts",
+          "hooks/lib/voice.ts",
+          "hooks/voice.ts",
+          "hooks/lib/voice.test.ts",
+          "oil:///Users/brunner/repos/nikbrunner/agents/hooks/lib/"
         ],
-        "lastAccessed": 1795647360
+        "lastAccessed": 1796288524
       }
     },
     "~/repos/nikbrunner/bc-desktop-client": {
@@ -807,18 +860,18 @@
           }
         ],
         "recent": [
-          "common/.config/rex/popups.lua",
-          "oil:///Users/brunner/repos/nikbrunner/dots/common/.config/rex/",
+          "common/.config/rex/fonts.lua",
           "common/.config/rex/init.lua",
+          "oil:///Users/brunner/repos/nikbrunner/dots/common/.config/rex/",
+          "common/.config/lager/config.toml",
+          "common/.config/rex/popups.lua",
           "common/.config/rex/panes.lua",
           "common/.config/rex/keys.lua",
           "common/.config/rex/agents.lua",
-          "common/.config/lager/config.toml",
           "macos/Library/Application Support/com.superlogical.rex/Shortcuts/shortcuts.json",
-          "oil:///Users/brunner/repos/nikbrunner/dots/macos/Library/",
-          "oil:///Users/brunner/repos/nikbrunner/dots/macos/Library/Application Support/"
+          "oil:///Users/brunner/repos/nikbrunner/dots/macos/Library/"
         ],
-        "lastAccessed": 1795642872
+        "lastAccessed": 1795713108
       }
     },
     "~/repos/nikbrunner/fonts": {
@@ -829,7 +882,7 @@
           "oil:///Users/brunner/repos/nikbrunner/fonts/",
           "AGENTS.md"
         ],
-        "lastAccessed": 1794994048
+        "lastAccessed": 1796224474
       }
     },
     "~/repos/nikbrunner/imf-notes": {
@@ -876,6 +929,14 @@
       }
     },
     "~/repos/nikbrunner/lager": {
+      "feat/worktree-from-branch": {
+        "locks": [],
+        "recent": [
+          "src/domain/repository.rs",
+          "src/domain/config.rs"
+        ],
+        "lastAccessed": 1796072795
+      },
       "main": {
         "locks": [],
         "recent": [
@@ -922,35 +983,23 @@
       "main": {
         "locks": [
           {
-            "filename": "Log/2026/2026.08/2026.08.20 - Thu.md",
+            "filename": "Log/2026/2026.11/2026.11.29 - Sun.md",
             "label": "a"
-          },
-          {
-            "filename": "Log/2026/2026.md",
-            "label": "s"
-          },
-          {
-            "filename": "Log/2026/2026.08/2026.08.21 - Fri.md",
-            "label": "d"
-          },
-          {
-            "filename": "Log/2026/2026.08/2026.08.24 - Mon.md",
-            "label": "f"
           }
         ],
         "recent": [
+          "03 - Resources/Keyboards/QMK.md",
+          "Log/2026/2026.11/2026.11.30 - Mon.md",
+          "Log/2026/2026.11/2026.11.29 - Sun.md",
+          "oil:///Users/brunner/repos/nikbrunner/notes/Log/2026/2026.11/",
+          "Log/2026/2026.11/2026.11.27 - Fri.md",
+          "Log/2026/2026.11/2026.11.26 - Thu.md",
           "Log/2026/2026.11/2026.11.23 - Mon.md",
           "Log/2026/2026.11/2026.11.19 - Thu.md",
           "Log/2026/2026.11/2026.11.17 - Tue.md",
-          "Log/2026/2026.08/2026.09.01 - Tue.md",
-          "oil:///Users/brunner/repos/nikbrunner/notes/Log/2026/2026.08/",
-          "Log/2026/2026.08/2026.08.20 - Thu.md",
-          "Log/2026/2026.11/2026.11.10 - Tue.md",
-          "Log/2026/2026.11/2026.11.09 - Mon.md",
-          "oil:///Users/brunner/repos/nikbrunner/notes/Log/2026/2026.11/",
-          "oil:///Users/brunner/repos/nikbrunner/notes/Log/2026/"
+          "Log/2026/2026.08/2026.09.01 - Tue.md"
         ],
-        "lastAccessed": 1795426374
+        "lastAccessed": 1796288700
       }
     },
     "~/repos/nikbrunner/skills": {

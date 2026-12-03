@@ -14,13 +14,13 @@ gui:
       - "#4ec983"
       - bold
     inactiveBorderColor:
-      - "#7b8187"
+      - "#595e64"
     optionsTextColor:
       - "#00b9c3"
     selectedLineBgColor:
-      - "#25292f"
+      - "#3e4349"
     cherryPickedCommitBgColor:
-      - "#1a3234"
+      - "#223a3c"
     cherryPickedCommitFgColor:
       - "#00b9c3"
     unstagedChangesColor:
@@ -31,7 +31,7 @@ gui:
       - "#dd881b"
 
     markedBaseCommitBgColor:
-      - "#392918"
+      - "#42301f"
     markedBaseCommitFgColor:
       - "#e5ecf3"
   authorColors:
