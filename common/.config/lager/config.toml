@@ -5,6 +5,13 @@ preset = "github"
 prefix = ""
 remote_actions = ["create", "rename", "archive", "visibility", "delete"]
 
+[providers."bitbucket.imfusion.com"]
+preset = "bitbucket-data-center"
+prefix = "imfusion"
+api_url = "https://bitbucket.imfusion.com"
+ssh_user = "git"
+ssh_port = 7999
+
 [[repositories]]
 url = "git@github.com:nikbrunner/dots"
 
