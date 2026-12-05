@@ -1,2 +1,2 @@
 [Plan structure]
-Load the nbr-plan skill and write the plan in its shape, readable by a Product Owner and a Developer: a goal paragraph, decisions, one section per slice with product-language prose first and an Implementation block (including verification) beneath, then out of scope and open questions.
+Load the nbr-plan skill and write the plan in its shape.
