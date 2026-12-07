@@ -1,14 +1,16 @@
 # Rex
 
-Rex config lives in two places. The Lua in this folder (`init.lua` and the modules it requires) is read by the Rex server, so it works in every client. `shortcuts.json` holds the Mac app's Settings → Shortcuts and works in the Mac app only. It lives in dots at `macos/Library/Application Support/com.superlogical.rex/Shortcuts/` and is linked into `~/Library/Application Support/com.superlogical.rex/`.
+The Lua in this folder (`init.lua` and the modules it requires) is read by the Rex server, so it works in every client.
 
 ## Where a binding goes
 
-- A key for an action, with or without arguments, goes in `shortcuts.json`. Set it in Settings → Shortcuts and the app writes it into dots through the link.
-- A key that decides at press time whether Rex or the focused program gets it is a `rex.bind` with a Lua function in `keys.lua`. Returning `false` hands the key to the program.
-- New behavior is a `rex.action` in a module, and its key goes in `shortcuts.json`.
+Every key binding is a `rex.bind` in `keys.lua`. The top of that file says how to find an action's name, bind or unbind a key, and load the change.
 
-Shortcuts from the app take priority over `rex.bind` for the same key, and neither `rex keymap` nor `rex.bindings()` lists them. Removing a default shortcut in Settings adds an entry under `removals`.
+- A key for an action, with or without arguments: `rex.bind(key, action, args)`.
+- A key that decides at press time whether Rex or the focused program gets it: `rex.bind` with a Lua function. Returning `false` hands the key to the program.
+- New behavior is a `rex.action` in a module, and its key goes in `keys.lua`.
+
+The Mac app's Settings → Shortcuts stays empty. A shortcut set there wins over `keys.lua` for the same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes those shortcuts to `shortcuts.json`, which lives in dots at `macos/Library/Application Support/com.superlogical.rex/Shortcuts/` and is linked into `~/Library/Application Support/com.superlogical.rex/`, so one set by accident shows up in `git diff`.
 
 ## Files
 
@@ -16,7 +18,7 @@ Shortcuts from the app take priority over `rex.bind` for the same key, and neith
 | ------------- | ------------------------------------------------------------ |
 | `init.lua`    | The `require`s                                               |
 | `panes.lua`   | Helpers the modules share: `cwd`, every pane, jump to a pane |
-| `keys.lua`    | `ctrl+hjkl` pane moves that skip Neovim, `alt+c` shell clear |
+| `keys.lua`    | Every key binding                                            |
 | `popups.lua`  | The `popup_*` actions                                        |
 | `agents.lua`  | `agent_next`, `agent_previous`, `bob_toggle`                 |
 | `bob_ask.lua` | `bob_ask`, the palette question Bob asks Nik                 |

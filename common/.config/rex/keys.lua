@@ -1,6 +1,74 @@
--- Keys that decide at press time whether Rex or the focused program gets them,
--- so they stay Lua function bindings: returning false hands the key through.
+-- Every Rex key binding lives in this file. The server reads it, so the
+-- bindings hold in every client, the Mac app included.
+--
+-- Changing a binding:
+--   1. Find the action name: `rex actions` lists the server's actions (the
+--      popup_*, agent_* and other rex.action names from the modules here); the
+--      app's own actions (client.*, pane.*, session.*) come from its client:
+--        rex -C "$(rex client ls --json | jq -r '.clients[] | select(.info.kind == "app") | .client_id' | head -1)" actions
+--   2. Bind it below: `rex.bind("cmd+x", "action.name")`, with an args table
+--      as a third argument when the action takes one. A key that has to decide
+--      at press time whether Rex or the focused program gets it is a Lua
+--      function binding instead, at the end of this file.
+--   3. To take a key away from the app's defaults: `rex.unbind("cmd+x", "action.name")`.
+--   4. Run `rex config check`, then `rex config reload` (or Reload Config in the
+--      palette), then `rex keymap` shows what the server loaded. Its warnings
+--      on an unbind are expected: the CLI doesn't see the app's defaults.
+--
+-- Leave the app's Settings → Shortcuts empty: a shortcut set there wins over
+-- this file for the same key.
 local terminal = require("panes").terminal
+
+-- App
+rex.bind("cmd+;", "client.palette.toggle")
+rex.bind("shift+cmd+r", "client.config.reload")
+rex.bind("ctrl+shift+space", "client.quick_terminal.toggle")
+rex.bind("alt+o", "client.navigate.back")
+
+-- Sessions
+rex.bind("alt+shift+k", "session.previous")
+rex.bind("alt+shift+j", "session.next")
+rex.bind("alt+shift+t", "session.new")
+rex.bind("alt+shift+n", "session.rename")
+rex.bind("alt+shift+q", "session.close")
+
+-- Tabs
+rex.bind("alt+t", "client.tab.new")
+rex.bind("alt+n", "client.tab.rename")
+rex.bind("alt+q", "client.tab.close")
+rex.bind("alt+k", "client.tab.previous")
+rex.bind("alt+j", "client.tab.next")
+rex.bind("alt+shift+h", "client.tab.move.backward")
+rex.bind("alt+shift+l", "client.tab.move.forward")
+
+-- Panes
+rex.bind("alt+=", "pane.balance")
+rex.bind("alt+z", "pane.zoom")
+rex.bind("alt+a", "pane.view_activity")
+rex.bind("alt+esc", "pane.copy_mode.enter")
+rex.bind("cmd+space", "pane.go_to")
+rex.bind("ctrl+shift+h", "pane.move.left")
+rex.bind("ctrl+shift+l", "pane.move.right")
+rex.unbind("cmd+p", "pane.go_to")
+rex.unbind("alt+shift+cmd+left", "pane.move.left")
+
+-- Popups (popups.lua)
+rex.bind("cmd+i", "popup_file_picker")
+rex.bind("cmd+g", "popup_lazygit")
+rex.bind("cmd+r", "popup_review")
+rex.bind("cmd+j", "popup_lazyjira")
+rex.bind("cmd+t", "popup_livery")
+rex.bind("cmd+l", "popup_lager")
+rex.bind("alt+cmd+g", "popup_glab_tui")
+
+-- Agents (agents.lua)
+rex.bind("ctrl+alt+j", "agent_next")
+rex.bind("ctrl+alt+k", "agent_previous")
+rex.bind("cmd+b", "bob_toggle")
+
+-- Function bindings. Returning false hands the key to the focused program.
+-- They don't fire while a popup has focus, so a key that has to work there
+-- binds an action instead.
 
 -- Ctrl+hjkl moves between panes, except in Neovim, which gets the key and
 -- crosses back into Rex at its split edges (see nvim's navigator.lua).

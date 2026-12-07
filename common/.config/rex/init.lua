@@ -1,5 +1,5 @@
 -- https://www.superlogical.com/rex/docs/reference/lua
--- How this config is split between Lua and the app's shortcuts: README.md.
+-- What each module holds: README.md. Every key binding is in keys.lua.
 
 -- package.path = os.getenv("HOME") .. "/repos/black-atom-industries/helm/lua/?.lua;" .. package.path
 
