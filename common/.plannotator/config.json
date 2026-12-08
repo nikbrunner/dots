@@ -2,7 +2,7 @@
   "diffOptions": {
     "defaultDiffType": "since-base",
     "fontFamily": "JetBrains Mono",
-    "diffStyle": "split",
+    "diffStyle": "unified",
     "lineBgIntensity": "subtle",
     "tabSize": 4,
     "hideWhitespace": true,
@@ -16,7 +16,10 @@
   },
   "theme": {
     "mode": "system",
-    "light": "github",
+    "light": "rose-pine",
     "dark": "github"
+  },
+  "displayOptions": {
+    "inputMethod": "drag"
   }
 }
