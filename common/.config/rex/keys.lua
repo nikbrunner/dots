@@ -62,11 +62,12 @@ rex.bind("cmd+l", "popup_lager")
 rex.bind("alt+cmd+g", "popup_glab_tui")
 rex.bind("alt+cmd+r", "popup_plannotator")
 
--- Annotate (plannotator/annotate.lua)
-rex.bind("shift+cmd+o", "annotate_last")
-rex.bind("alt+shift+cmd+o", "annotate_newest")
-rex.bind("ctrl+cmd+o", "annotate_open")
-rex.bind("ctrl+cmd+p", "annotate_review_pick")
+-- Annotate (plannotator/annotate.lua). A key's options choose where its review opens; with toggle, the key also hides a popup it opened and brings it back.
+rex.bind("cmd+alt+r", "annotate_review", { placement = "popup", toggle = true })
+-- rex.bind("shift+cmd+o", "annotate_last", { placement = "popup", toggle = true })
+-- rex.bind("alt+shift+cmd+o", "annotate_newest", { placement = "popup", toggle = true })
+-- rex.bind("ctrl+cmd+o", "annotate_open", { placement = "split" })
+-- rex.bind("ctrl+cmd+p", "annotate_review_pick")
 
 -- Agents (agents.lua)
 rex.bind("ctrl+alt+j", "agent_next")
