@@ -41,6 +41,7 @@ brew "aviator-co/tap/av"         # aviator CLI — shell completion in os.zsh
 brew "heartleo/tap/zlib"
 brew "felixkratz/formulae/sketchybar"
 brew "qu8n/tap/mddog"            # mdd, Markdown viewer with kitty graphics
+brew "plannotator/tap/plannotator-tui"
 
 # Casks — desktop apps
 cask "cameracontroller"

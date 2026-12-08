@@ -14,15 +14,16 @@ The Mac app's Settings → Shortcuts stays empty. A shortcut set there wins over
 
 ## Files
 
-| File          | Holds                                                        |
-| ------------- | ------------------------------------------------------------ |
-| `init.lua`    | The `require`s                                               |
-| `panes.lua`   | Helpers the modules share: `cwd`, every pane, jump to a pane |
-| `keys.lua`    | Every key binding                                            |
-| `popups.lua`  | The `popup_*` actions                                        |
-| `agents.lua`  | `agent_next`, `agent_previous`, `bob_toggle`                 |
-| `bob_ask.lua` | `bob_ask`, the palette question Bob asks Nik                 |
-| `fonts.lua`   | `pick_font`, the palette picker for `pick-font`              |
+| File                       | Holds                                                        |
+| -------------------------- | ------------------------------------------------------------ |
+| `init.lua`                 | The `require`s                                               |
+| `panes.lua`                | Helpers the modules share: `cwd`, every pane, jump to a pane |
+| `keys.lua`                 | Every key binding                                            |
+| `popups.lua`               | The `popup_*` actions                                        |
+| `agents.lua`               | `agent_next`, `agent_previous`, `bob_toggle`                 |
+| `bob_ask.lua`              | `bob_ask`, the palette question Bob asks Nik                 |
+| `fonts.lua`                | `pick_font`, the palette picker for `pick-font`              |
+| `plannotator/annotate.lua` | The `annotate_*` actions, from `plannotator-tui rex install` |
 
 ## Working on it
 
