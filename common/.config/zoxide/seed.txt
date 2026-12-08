@@ -29,7 +29,6 @@
 ~/repos/imfusion/suite
 ~/repos/imfusion/websdk
 ~/repos/nikbrunner/agents
-~/repos/nikbrunner/airship
 ~/repos/nikbrunner/bc-desktop-client
 ~/repos/nikbrunner/bc-web-client
 ~/repos/nikbrunner/bm
@@ -44,6 +43,8 @@
 ~/repos/nikbrunner/lazyjira
 ~/repos/nikbrunner/mdn.nvim
 ~/repos/nikbrunner/nbr.haus
+~/repos/nikbrunner/nichi
+~/repos/nikbrunner/nichi-gpui
 ~/repos/nikbrunner/notes
 ~/repos/nikbrunner/pi-speak
 ~/repos/nikbrunner/plans

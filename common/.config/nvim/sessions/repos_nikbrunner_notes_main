@@ -10,10 +10,10 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +16 03\ -\ Resources/Keyboards/QMK.md
+badd +6 Log/2026/2026.12/2026.12.04\ -\ Fri.md
 argglobal
 %argdel
-edit 03\ -\ Resources/Keyboards/QMK.md
+edit Log/2026/2026.12/2026.12.04\ -\ Fri.md
 argglobal
 setlocal foldmethod=expr
 setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
@@ -23,17 +23,11 @@ setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=10
 setlocal foldenable
-7
-sil! normal! zo
-13
-sil! normal! zo
-15
-sil! normal! zo
-let s:l = 24 - ((22 * winheight(0) + 23) / 46)
+let s:l = 14 - ((13 * winheight(0) + 36) / 72)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 24
+keepjumps 14
 normal! 0
 tabnext 1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'

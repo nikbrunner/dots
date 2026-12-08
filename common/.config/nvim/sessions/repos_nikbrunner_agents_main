@@ -4,20 +4,16 @@ let v:this_session=expand("<sfile>:p")
 doautoall SessionLoadPre
 silent only
 silent tabonly
-cd ~/repos/imfusion/brunner/notes
+cd ~/repos/nikbrunner/agents
 if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
   let s:wipebuf = bufnr('%')
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +243 performance-reviews/eoy26/self.md
-badd +16 logs/2026/2026.12/2026.12.02\ -\ Wed.md
+badd +21 home/.pi/agent/models.json
 argglobal
 %argdel
-set stal=2
-tabnew +setlocal\ bufhidden=wipe
-tabrewind
-edit logs/2026/2026.12/2026.12.02\ -\ Wed.md
+edit home/.pi/agent/models.json
 argglobal
 setlocal foldmethod=expr
 setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
@@ -29,53 +25,23 @@ setlocal foldnestmax=10
 setlocal foldenable
 1
 sil! normal! zo
-12
+3
 sil! normal! zo
-23
+4
 sil! normal! zo
-30
+9
 sil! normal! zo
-32
+21
 sil! normal! zo
-34
+22
 sil! normal! zo
-let s:l = 16 - ((11 * winheight(0) + 22) / 45)
+let s:l = 21 - ((20 * winheight(0) + 34) / 69)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 16
-normal! 0
-tabnext
-edit performance-reviews/eoy26/self.md
-argglobal
-setlocal foldmethod=expr
-setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
-setlocal foldmarker={{{,}}}
-setlocal foldignore=#
-setlocal foldlevel=99
-setlocal foldminlines=1
-setlocal foldnestmax=10
-setlocal foldenable
-1
-sil! normal! zo
-16
-sil! normal! zo
-25
-sil! normal! zo
-27
-sil! normal! zo
-146
-sil! normal! zo
-154
-sil! normal! zo
-let s:l = 31 - ((18 * winheight(0) + 23) / 46)
-if s:l < 1 | let s:l = 1 | endif
-keepjumps exe s:l
-normal! zt
-keepjumps 31
+keepjumps 21
 normal! 0
 tabnext 1
-set stal=1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf
 endif
