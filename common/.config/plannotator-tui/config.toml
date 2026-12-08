@@ -1,0 +1,4 @@
+# Every option and its default: `plannotator-tui config`.
+
+[rex]
+placement = "tab" # tab | split | popup

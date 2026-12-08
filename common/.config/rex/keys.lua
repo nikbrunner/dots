@@ -60,6 +60,13 @@ rex.bind("cmd+j", "popup_lazyjira")
 rex.bind("cmd+t", "popup_livery")
 rex.bind("cmd+l", "popup_lager")
 rex.bind("alt+cmd+g", "popup_glab_tui")
+rex.bind("alt+cmd+r", "popup_plannotator")
+
+-- Annotate (plannotator/annotate.lua)
+rex.bind("shift+cmd+o", "annotate_last")
+rex.bind("alt+shift+cmd+o", "annotate_newest")
+rex.bind("ctrl+cmd+o", "annotate_open")
+rex.bind("ctrl+cmd+p", "annotate_review_pick")
 
 -- Agents (agents.lua)
 rex.bind("ctrl+alt+j", "agent_next")

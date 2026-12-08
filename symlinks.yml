@@ -51,6 +51,7 @@ common:
   common/.config/tuicr/config.toml: ~/.config/tuicr/config.toml
   common/.config/lager/config.toml: ~/.config/lager/config.toml
   common/.config/lazyjira: ~/.config/lazyjira
+  common/.config/plannotator-tui/config.toml: ~/.config/plannotator-tui/config.toml
   common/.config/mise: ~/.config/mise
   common/.config/rmpc: ~/.config/rmpc
   common/.config/mpd/mpd.conf: ~/.config/mpd/mpd.conf
