@@ -5,7 +5,10 @@ local checkout = vim.fn.expand("~/repos/black-atom-industries/iter.nvim/")
 local cwd = vim.fn.getcwd()
 
 -- Started from a worktree of iter, run that worktree's code.
-if vim.fs.basename(cwd):match("^iter%.nvim%-") then
+local worktree = cwd:match("^(.*/iter%.nvim%.worktrees/[^/]+)")
+if worktree then
+	checkout = worktree
+elseif vim.fs.basename(cwd):match("^iter%.nvim%-") then
 	checkout = cwd
 end
 
@@ -26,7 +29,7 @@ Edit.later(function()
 
 	local iter = require("iter")
 
-	iter.setup({ diff = { layout = "auto" } })
+	iter.setup({ diff = { layout = "auto" }, export = { clear = "always" } })
 
 	local map = vim.keymap.set
 

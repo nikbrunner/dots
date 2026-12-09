@@ -55,12 +55,14 @@ rex.unbind("alt+shift+cmd+left", "pane.move.left")
 -- Popups (popups.lua)
 rex.bind("cmd+i", "popup_file_picker")
 rex.bind("cmd+g", "popup_lazygit")
-rex.bind("cmd+r", "popup_review")
 rex.bind("cmd+j", "popup_lazyjira")
 rex.bind("cmd+t", "popup_livery")
 rex.bind("cmd+l", "popup_lager")
 rex.bind("alt+cmd+g", "popup_glab_tui")
 rex.bind("alt+cmd+r", "popup_plannotator")
+
+-- Review in iter.nvim (iter/review.lua, written by `:Iter rex install`), aimed at this pane.
+rex.bind("cmd+r", "iter_review")
 
 -- Annotate (plannotator/annotate.lua). A key's options choose where its review opens; with toggle, the key also hides a popup it opened and brings it back.
 rex.bind("cmd+alt+r", "annotate_review", { placement = "popup", toggle = true })

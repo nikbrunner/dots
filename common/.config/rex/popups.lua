@@ -62,7 +62,6 @@ popup("file-picker", function(ctx)
 	return { "env", "REX_TARGET_BLOCK=" .. ctx.block_id, "file-picker", "-g" }
 end, 0.95, 0.8)
 popup("lazygit", { "lazygit" }, 1, 1, true)
-popup("review", { "nvim", "iter://review" }, 1, 1, true)
 popup("lazyjira", { "lazyjira" }, 1, 1, true)
 popup("livery", { "livery", "apply" }, 0.35, 0.25)
 popup("lager", { "lager", "tui" }, 0.5, 0.5)
