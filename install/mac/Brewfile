@@ -63,6 +63,7 @@ cask "mattermost"
 cask "ngrok"
 cask "open-design"
 cask "obsidian"
+cask "paper-design"              # https://paper.design, MCP server in the agents mcp plugin
 cask "proton-drive"
 cask "proton-pass"
 cask "protonvpn"
