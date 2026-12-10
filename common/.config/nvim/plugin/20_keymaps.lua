@@ -20,8 +20,6 @@ end
 
 -- General ====================================================================
 
-map("n", "Q", "<nop>", { desc = "Disable Ex Mode" })
-
 -- Escape clears search highlight, saves, hides notifications
 map("n", "<Esc>", function()
 	vim.cmd.nohlsearch()
