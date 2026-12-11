@@ -23,6 +23,7 @@ The Mac app's Settings → Shortcuts stays empty. A shortcut set there wins over
 | `agents.lua`               | `agent_next`, `agent_previous`, `bob_toggle`                 |
 | `bob_ask.lua`              | `bob_ask`, the palette question Bob asks Nik                 |
 | `fonts.lua`                | `pick_font`, the palette picker for `pick-font`              |
+| `livery.lua`               | `livery_apply`, the palette picker for Black Atom themes     |
 | `plannotator/annotate.lua` | The `annotate_*` actions, from `plannotator-tui rex install` |
 
 ## Working on it
