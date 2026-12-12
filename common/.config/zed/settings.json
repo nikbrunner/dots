@@ -111,8 +111,8 @@
   "cursor_blink": false,
   "theme": {
     "mode": "system",
-    "light": "Black Atom — Minium ∷ Sienna Light",
-    "dark": "Black Atom — Minium ∷ Viridian Dark",
+    "light": "Black Atom — Dimmed Light",
+    "dark": "Black Atom — Minium ∷ Sienna Dark",
   },
   "base_keymap": "VSCode",
   "vim_mode": true,

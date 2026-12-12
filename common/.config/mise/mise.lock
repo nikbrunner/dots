@@ -1824,7 +1824,7 @@ checksum = "sha256:dcc60d59a0746999f99064a01c020445d54d84228c691cdbf25b49ac3b591
 url = "https://nodejs.org/dist/v26.13.0/node-v26.13.0-win-x64.zip"
 
 [[tools."npm:@anthropic-ai/claude-code"]]
-version = "2.1.319"
+version = "2.1.337"
 backend = "npm:@anthropic-ai/claude-code"
 
 [tools."npm:@anthropic-ai/claude-code".options]
@@ -1835,7 +1835,7 @@ version = "2.16.15"
 backend = "npm:@astrojs/language-server"
 
 [[tools."npm:@earendil-works/pi-coding-agent"]]
-version = "1.8.0"
+version = "1.9.0"
 backend = "npm:@earendil-works/pi-coding-agent"
 
 [[tools."npm:@elevenlabs/cli"]]

@@ -183,18 +183,18 @@
       "main": {
         "locks": [],
         "recent": [
+          "README.md",
+          "AGENTS.md",
+          "oil:///Users/brunner/repos/black-atom-industries/iter.nvim/",
+          "oil:///Users/brunner/repos/black-atom-industries/iter.nvim/.github/",
           ".github/release-please-config.json",
           "oil:///Users/brunner/repos/black-atom-industries/iter.nvim/plans/",
-          "oil:///Users/brunner/repos/black-atom-industries/iter.nvim/",
           "oil:///Users/brunner/repos/black-atom-industries/iter.nvim/lua/",
           "oil:///Users/brunner/repos/black-atom-industries/iter.nvim/lua/iter/",
           "oil:///Users/brunner/repos/black-atom-industries/iter.nvim/lua/iter/config/",
-          "lua/iter/config/defaults.lua",
-          "README.md",
-          "lua/iter/config/types.lua",
-          "lua/iter/config/init.lua"
+          "lua/iter/config/defaults.lua"
         ],
-        "lastAccessed": 1796842016
+        "lastAccessed": 1796909068
       }
     },
     "~/repos/black-atom-industries/iter.nvim-split-ribbons": {
@@ -309,18 +309,18 @@
       "master": {
         "locks": [],
         "recent": [
+          "logs/2026/2026.12/2026.12.12 - Sat.md",
+          "research/paper-design-platform.md",
+          "logs/2026/2026.12/2026.12.10 - Thu.md",
           "logs/2026/2026.12/2026.12.09 - Wed.md",
-          "logs/2026/2026.12/2026.12.08 - Tue.md",
           "oil:///Users/brunner/repos/imfusion/brunner/notes/logs/2026/2026.12/",
+          "logs/2026/2026.12/2026.12.08 - Tue.md",
+          "performance-reviews/eoy26/self.md",
           "logs/2026/2026.12/2026.12.07 - Mon.md",
           "logs/2026/2026.12/2026.12.04 - Fri.md",
-          "logs/2026/2026.12/2026.12.03 - Thu.md",
-          "logs/2026/2026.12/2026.12.02 - Wed.md",
-          "oil:///Users/brunner/repos/imfusion/brunner/notes/logs/2026/",
-          "oil:///Users/brunner/repos/imfusion/brunner/notes/logs/2026/2026.11/",
-          "logs/2026/2026.11/2026.11.30 - Mon.md"
+          "logs/2026/2026.12/2026.12.03 - Thu.md"
         ],
-        "lastAccessed": 1796806057
+        "lastAccessed": 1797064638
       }
     },
     "~/repos/imfusion/cp/CP-174-create-project": {
@@ -789,18 +789,18 @@
       "websdk-359-web-ui-audit-after-the-rsna-push": {
         "locks": [],
         "recent": [
+          "handoffs/plan.md",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/handoffs/",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/",
+          "src/integrations/frame-selection/frame-selection.tsx",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/src/llms/",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/src/",
+          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/src/codegen/",
           ".agents/skills/web-ui-dev-new-integration/SKILL.md",
           "src/llms/skills/imf-web-ui-ux/references/usability-heuristics.md",
-          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/",
-          "docs/conventions/README.md",
-          "docs/conventions/library/stories.md",
-          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/docs/conventions/library/",
-          "docs/conventions/library/keyboard.md",
-          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/docs/conventions/",
-          "oil:///Users/brunner/repos/imfusion/websdk/web-ui.worktrees/websdk-359-web-ui-audit-after-the-rsna-push/docs/conventions/shared/",
-          "docs/conventions/shared/docs.md"
+          "docs/conventions/README.md"
         ],
-        "lastAccessed": 1796880258
+        "lastAccessed": 1797066544
       }
     },
     "~/repos/imfusion/websdk/websdk-228-color-mode-spike": {
@@ -889,6 +889,7 @@
           }
         ],
         "recent": [
+          "common/.config/rex/livery.lua",
           "common/.config/black-atom/livery/config.json",
           "common/.config/rex/keys.lua",
           "common/.config/rex/popups.lua",
@@ -897,10 +898,9 @@
           "common/.config/rex/iter/review.lua",
           "common/.config/rex/init.lua",
           "common/.config/rex/fonts.lua",
-          "common/.config/lager/config.toml",
-          "common/.config/rex/panes.lua"
+          "common/.config/lager/config.toml"
         ],
-        "lastAccessed": 1796893826
+        "lastAccessed": 1796988713
       }
     },
     "~/repos/nikbrunner/fonts": {
@@ -1036,6 +1036,22 @@
       }
     },
     "~/repos/nikbrunner/nichi.worktrees/foundation": {
+      "docs/panes": {
+        "locks": [],
+        "recent": [
+          "vite.config.ts",
+          "tsconfig.base.json",
+          "oil:///Users/brunner/repos/nikbrunner/nichi.worktrees/foundation/",
+          ".vite-hooks/pre-commit",
+          "oil:///Users/brunner/repos/nikbrunner/nichi.worktrees/foundation/.vite-hooks/",
+          "package.json",
+          "oil:///Users/brunner/repos/nikbrunner/nichi.worktrees/foundation/.agents/",
+          "oil:///Users/brunner/repos/nikbrunner/nichi.worktrees/foundation/.agents/skills/",
+          "oil:///Users/brunner/repos/nikbrunner/nichi.worktrees/foundation/.claude/",
+          "oil:///Users/brunner/repos/nikbrunner/nichi.worktrees/foundation/packages/"
+        ],
+        "lastAccessed": 1796974093
+      },
       "feat/ci": {
         "locks": [],
         "recent": [
