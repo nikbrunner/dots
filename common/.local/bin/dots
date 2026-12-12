@@ -689,11 +689,8 @@ show_usage() {
 	echo "  push         - Chores, commit/push dots repo"
 	echo "                 --include-repos: also handle dirty repos and push all"
 	echo ""
-	echo "  link         - Update all symlinks (clean broken + create new)"
+	echo "  link         - Link the dotfiles into \$HOME with Stow"
 	echo "                 --dry-run: preview without making changes"
-	echo "                 --no-backup: overwrite existing files"
-	echo "                 --verbose: show detailed output"
-	echo "                 --prune-stale: remove symlinks.yml entries for files no longer in repo"
 	echo "  cleanup        - Remove Pi and Claude sessions older than 2 weeks"
 	echo "                   --dry-run: preview without deleting"
 	echo "  clean-sessions - Remove orphaned and stale nvim sessions"
@@ -904,8 +901,29 @@ cmd_clean() {
 
 # Link command
 cmd_link() {
-	echo "→ Creating symlinks..."
-	"$DOTS_DIR/scripts/dots/symlinks.sh" "$@"
+	local dry_run=false
+	for arg in "$@"; do
+		[[ "$arg" == "--dry-run" ]] && dry_run=true
+	done
+
+	local current_os
+	current_os=$("$DOTS_DIR/scripts/dots/detect-os.sh")
+
+	local stow_args=(--restow --target "$HOME" --dir "$DOTS_DIR")
+	[[ "$dry_run" == true ]] && stow_args+=(--simulate)
+
+	echo "→ Linking dotfiles..."
+	stow "${stow_args[@]}" common
+
+	case "$current_os" in
+	macos) stow "${stow_args[@]}" macos ;;
+	arch)
+		stow "${stow_args[@]}" arch
+		echo ""
+		echo "→ Linking files outside \$HOME..."
+		sudo stow --restow --target / --dir "$DOTS_DIR" root
+		;;
+	esac
 
 	if [[ -x "$AGENTS_DIR/scripts/symlinks.sh" ]]; then
 		echo ""

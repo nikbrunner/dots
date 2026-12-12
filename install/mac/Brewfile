@@ -30,6 +30,7 @@ brew "mole"                      # not in mise registry
 brew "mpv"                       # /play mod plays and seeks through its IPC socket
 brew "mpd"                       # music player daemon — dots has mpd.conf
 brew "rmpc"                      # mpd client TUI — dots has rmpc config
+brew "stow"                      # links the dotfiles into $HOME
 brew "btop"
 brew "thing3-cli"
 

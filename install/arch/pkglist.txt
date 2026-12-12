@@ -15,6 +15,7 @@ ffmpeg
 mpd
 mpc
 entr
+stow
 lua51
 luarocks
 
