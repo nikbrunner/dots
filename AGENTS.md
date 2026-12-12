@@ -18,14 +18,12 @@ dots/
 ├── macos/                # macOS-specific configs
 ├── arch/                 # Arch Linux-specific configs
 ├── install/              # Machine bootstrap & dependency management
-├── scripts/              # Runtime management scripts
-└── tools/                # Go sources, built into common/.local/bin/
+└── scripts/              # Runtime management scripts
 ```
 
 ## Commands
 
 - **`dots`** — Dotfiles management. Run `dots` with no args for usage. See `common/.local/bin/dots`.
-- **`bic`** — borrowed intelligence cost, agent spend per repo split work vs personal. See `tools/bic/README.md`.
 - **`bob_ask`** — Rex action Bob uses to ask Nik in the command palette (`rex do bob_ask --args -`), prints the answer as JSON. See `common/.config/rex/bob_ask.lua`.
 - **`bob-ask`** — native question dialog, prints the answer as JSON. See `common/.local/bin/bob-ask`.
 - **`shiplog`** — AI-powered git operations (commit, branch). Run `shiplog --help` for usage. See [nikbrunner/shiplog](https://github.com/nikbrunner/shiplog).

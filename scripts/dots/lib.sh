@@ -509,18 +509,6 @@ dots_stage_bookmarks() {
     log_okay "Bookmarks changes staged"
 }
 
-dots_stage_agentcost_roots() {
-    local repo_path="$1"
-    local roots_file="common/.local/state/ccu/repo-roots.json"
-
-    if [[ -z $(git -C "$repo_path" status --porcelain "$roots_file" 2>/dev/null) ]]; then
-        return 1
-    fi
-
-    (cd "$repo_path" && git add "$roots_file")
-    log_okay "Agentcost repo-roots changes staged"
-}
-
 dots_stage_gitconfig() {
     local repo_path="$1"
     local gitconfig="common/.gitconfig"

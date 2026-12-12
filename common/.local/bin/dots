@@ -618,7 +618,6 @@ cmd_chores() {
 		[dots_stage_radar]="radar"
 		[dots_stage_lazy_lock]="lazy-lock"
 		[dots_stage_bookmarks]="bookmarks"
-		[dots_stage_agentcost_roots]="agentcost-roots"
 		[dots_stage_gitconfig]="gitconfig"
 		[dots_stage_gitconfig_delta]="gitconfig.delta"
 		[dots_stage_helm_config]="helm"
@@ -900,10 +899,6 @@ cmd_clean() {
 
 # Link command
 cmd_link() {
-	echo "→ Building tools..."
-	"$DOTS_DIR/scripts/dots/build-tools.sh" "$@"
-
-	echo ""
 	echo "→ Creating symlinks..."
 	"$DOTS_DIR/scripts/dots/symlinks.sh" "$@"
 

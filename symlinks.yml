@@ -3,10 +3,6 @@ common:
   # Agent config (Claude Code, Pi, Codex, OpenCode) is linked by
   # nikbrunner/agents' own symlinks.yml, which `dots link` runs after this one.
   common/.local/share/file-picker/file-picker: ~/.local/bin/file-picker
-  # Which repo each agent session ran in, written by bic-record and read by
-  # bic. Tracked because a worktree recorded on one machine cannot be
-  # reconstructed anywhere else once it is deleted.
-  common/.local/state/ccu/repo-roots.json: ~/.local/state/ccu/repo-roots.json
 
   # Shell (zsh, git completion) ===========================================
   common/.config/.zsh/_git: ~/.config/.zsh/_git
