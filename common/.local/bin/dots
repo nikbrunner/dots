@@ -604,7 +604,7 @@ _commit_chores() {
 	fi
 }
 
-# Commit routine changes in dots and agents: fonts, themes, sessions, radar, lazy-lock, bookmarks, agent settings
+# Commit routine changes in dots and agents: fonts, themes, lazy-lock, bookmarks, agent settings
 cmd_chores() {
 	log_section "Dots Chores"
 	echo ""
@@ -614,8 +614,6 @@ cmd_chores() {
 		[dots_stage_mise]="mise"
 		[dots_stage_theme]="themes"
 		[dots_stage_livery]="livery"
-		[dots_stage_sessions]="sessions"
-		[dots_stage_radar]="radar"
 		[dots_stage_lazy_lock]="lazy-lock"
 		[dots_stage_bookmarks]="bookmarks"
 		[dots_stage_gitconfig]="gitconfig"
@@ -627,6 +625,13 @@ cmd_chores() {
 	for stager in "${!stagers[@]}"; do
 		dots_pairs+=("$stager=${stagers[$stager]}")
 	done
+
+	# Sessions live outside git, so chores cleans them instead of staging them
+	local cleaned_sessions
+	cleaned_sessions=$(dots_clean_sessions)
+	if [[ -n "$cleaned_sessions" && "$cleaned_sessions" != "NONE" ]]; then
+		log_info "Cleaned $(grep -c '' <<<"$cleaned_sessions") stale sessions"
+	fi
 
 	_commit_chores "$DOTS_DIR" "update routine dotfiles" "${dots_pairs[@]}"
 
@@ -673,7 +678,7 @@ show_usage() {
 	echo "  state        - Open LazyGit for git status and committing"
 	echo "  open         - Open dots directory with \$EDITOR"
 	echo ""
-	echo "  chores       - Commit routine changes (fonts, themes, sessions, etc.)"
+	echo "  chores       - Commit routine changes (fonts, themes, etc.)"
 	echo ""
 	echo "  pull         - Full sync: pull dots, packages, symlinks, repos, rebuild"
 	echo "                 --hard: force reset diverged/dirty repos"

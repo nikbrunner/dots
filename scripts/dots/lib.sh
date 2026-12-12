@@ -364,32 +364,6 @@ dots_clean_sessions() {
     fi
 }
 
-dots_stage_sessions() {
-    local repo_path="$1"
-
-    # Clean orphaned and stale sessions
-    local clean_output
-    clean_output=$(dots_clean_sessions)
-    if [[ -n "$clean_output" && "$clean_output" != "NONE" ]]; then
-        log_info "Cleaned $(grep -c '' <<<"$clean_output") stale sessions"
-    fi
-
-    local nvim_config staged=false
-    for nvim_config in "${DOTS_NVIM_CONFIGS[@]}"; do
-        local sessions_path="common/.config/$nvim_config/sessions/"
-        if [[ -n $(git -C "$repo_path" status --porcelain "$sessions_path" 2>/dev/null) ]]; then
-            (cd "$repo_path" && git add "$sessions_path")
-            staged=true
-        fi
-    done
-
-    if [[ "$staged" == false ]]; then
-        return 1
-    fi
-
-    log_okay "Session changes staged"
-}
-
 dots_stage_pi() {
     local repo_path="$1"
     local pi_sessions_dir="$HOME/.pi/agent/sessions"
@@ -464,25 +438,6 @@ dots_stage_zoxide() {
 
     (cd "$repo_path" && git add "$zoxide_seed")
     log_okay "Zoxide changes staged"
-}
-
-dots_stage_radar() {
-    local repo_path="$1"
-
-    local nvim_config staged=false
-    for nvim_config in "${DOTS_NVIM_CONFIGS[@]}"; do
-        local radar_file="common/.local/share/$nvim_config/radar/data.json"
-        if [[ -n $(git -C "$repo_path" status --porcelain "$radar_file" 2>/dev/null) ]]; then
-            (cd "$repo_path" && git add "$radar_file")
-            staged=true
-        fi
-    done
-
-    if [[ "$staged" == false ]]; then
-        return 1
-    fi
-
-    log_okay "Radar changes staged"
 }
 
 dots_stage_lazy_lock() {

@@ -14,6 +14,8 @@ scratch.md
 skills-lock.json
 /radar-debug.log
 /common/.local/share/nvim/radar/radar-debug.log
+common/.local/share/nvim/radar/data.json
+common/.config/nvim/sessions/
 /common/.config/lazyjira/auth.json
 handoffs/
 /.repowise
