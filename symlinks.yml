@@ -2,7 +2,6 @@ common:
   # Agents ==================================================================
   # Agent config (Claude Code, Pi, Codex, OpenCode) is linked by
   # nikbrunner/agents' own symlinks.yml, which `dots link` runs after this one.
-  common/.local/share/file-picker/file-picker: ~/.local/bin/file-picker
 
   # Shell (zsh, git completion) ===========================================
   common/.config/.zsh/_git: ~/.config/.zsh/_git
@@ -103,5 +102,3 @@ arch:
   arch/.config/systemd/user/pass-ssh-agent.service: ~/.config/systemd/user/pass-ssh-agent.service
   arch/.config/systemd/user/zoxide-seed-sync.service: ~/.config/systemd/user/zoxide-seed-sync.service
   arch/.config/systemd/user/zoxide-seed-sync.timer: ~/.config/systemd/user/zoxide-seed-sync.timer
-  arch/etc/systemd/system/nvidia-power-limit.service: /etc/systemd/system/nvidia-power-limit.service
-  arch/etc/wlnfancurve.conf: /etc/wlnfancurve.conf
