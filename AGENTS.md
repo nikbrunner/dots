@@ -10,21 +10,19 @@ A symlink-based dotfiles management system for deploying configuration files acr
 
 ```
 dots/
-├── shared/               # Configs every machine wants (mirrors ~/)
-│   ├── .config/          # Tool configurations
-│   ├── .local/bin/       # Custom scripts (wildcard-linked)
-│   └── .zshrc, etc.      # Root dotfiles
-├── macos/                # macOS-specific configs
-├── linux/                # Configs for the Arch desktop (mirrors ~/)
+├── home/                 # Everything that mirrors ~
+│   ├── shared/           # Configs every machine wants
+│   ├── macos/            # macOS-specific configs
+│   └── linux/            # Configs for the Arch desktop
 ├── install/              # Machine bootstrap & dependency management
 └── scripts/              # Runtime management scripts
 ```
 
 ## Commands
 
-- **`dots`** — Dotfiles management. Run `dots` with no args for usage. See `shared/.local/bin/dots`.
-- **`bob_ask`**: Rex action Bob uses to ask Nik in the command palette (`rex do bob_ask --args -`), prints the answer as JSON. See `shared/.config/rex/bob_ask.lua`.
-- **`bob-ask`**: native question dialog, prints the answer as JSON. See `shared/.local/bin/bob-ask`.
+- **`dots`** — Dotfiles management. Run `dots` with no args for usage. See `home/shared/.local/bin/dots`.
+- **`bob_ask`**: Rex action Bob uses to ask Nik in the command palette (`rex do bob_ask --args -`), prints the answer as JSON. See `home/shared/.config/rex/bob_ask.lua`.
+- **`bob-ask`**: native question dialog, prints the answer as JSON. See `home/shared/.local/bin/bob-ask`.
 - **`shiplog`** — AI-powered git operations (commit, branch). Run `shiplog --help` for usage. See [nikbrunner/shiplog](https://github.com/nikbrunner/shiplog).
 - **`helm`** — External tool for multi-repo management (pull, push, status, rebuild). Invoked by `dots pull` and `dots push`.
 
@@ -34,15 +32,15 @@ Full machine setup: follow `install/mac/README.md` or `install/linux/README.md`.
 
 ## Symlink Configuration
 
-`dots link` links every file where it sits in the repo: `shared/` reaches every machine, `macos/`
-the Mac, `linux/` the Arch desktop. Stow does the work and writes relative links, folding a whole
-directory into one link where a single package owns it.
+`dots link` links every file where it sits in the repo: `home/shared/` reaches every machine,
+`home/macos/` the Mac, `home/linux/` the Arch desktop. Stow does the work and writes relative
+links, folding a whole directory into one link where a single package owns it.
 
 `dots clean` removes `*.backup.*` files from the directories the packages write into.
 
 ### Managing Configurations
 
-**Add**: Place file in `shared/`, `macos/` or `linux/` → `dots link`
+**Add**: Place file in `home/shared/`, `home/macos/` or `home/linux/` → `dots link`
 
 **Remove**: Delete file → `dots link` (cleans the broken link)
 
@@ -62,18 +60,18 @@ The `dots` CLI sources two shared libraries:
 
 ### Black Atom Theme Integration
 
-Black Atom Livery owns theme provisioning. The tracked `shared/.config/black-atom/livery/config.json` records the active theme and enabled app integrations; `dots pull` reapplies it after repository refreshes when setup data and an active theme are present.
+Black Atom Livery owns theme provisioning. The tracked `home/shared/.config/black-atom/livery/config.json` records the active theme and enabled app integrations; `dots pull` reapplies it after repository refreshes when setup data and an active theme are present.
 
 ## Key Files
 
 - Agent config (Claude Code, Pi, Codex, OpenCode, the global `AGENTS.md`, skills and Claude Code mods) lives in [nikbrunner/agents](https://github.com/nikbrunner/agents) at `~/repos/nikbrunner/agents`, which has its own `symlinks.yml` and `scripts/symlinks.sh`. `dots link` runs that linker after Stow, and `dots chores` commits the routine agent config changes there.
-- `shared/.local/bin/dots`: Main CLI implementation (dispatcher + `cmd_pull`, `cmd_push`, `cmd_chores`, `cmd_link`)
+- `home/shared/.local/bin/dots`: Main CLI implementation (dispatcher + `cmd_pull`, `cmd_push`, `cmd_chores`, `cmd_link`)
 - `scripts/dots/lib.sh` — Shared library (config loading, repo helpers, chore staging functions)
 - `scripts/dots/packages.sh` — Package installation, inventory, and confirmation-gated purge
 - `scripts/dots/detect-os.sh` — OS detection (`macos`, `arch`, `linux`)
 - `scripts/log.sh` — Shared logging/UI functions
 - `install/mac/Brewfile`, `install/linux/pkglist.txt`: OS-specific native packages
-- `shared/.config/mise/config.toml`: Cross-platform CLI tools + runtimes (via mise)
+- `home/shared/.config/mise/config.toml`: Cross-platform CLI tools + runtimes (via mise)
 - `scripts/claude-mcp.sh` — Claude Code MCP server configuration (legacy)
 
 ## Environment Variables

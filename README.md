@@ -19,8 +19,8 @@ A dotfiles repository linked into `$HOME` with GNU Stow, one folder per machine.
 
 Config files live in this repository, and `dots link` hands them to Stow:
 
-- `shared/` mirrors `~` and reaches every machine
-- `macos/` and `linux/` mirror `~` and reach one machine each
+- `home/shared/` mirrors `~` and reaches every machine
+- `home/macos/` and `home/linux/` mirror `~` and reach one machine each
 - `install/` holds the bootstrap guides, the package lists, and the files that belong in `/etc`
 - Stow links a whole directory as one link where a single folder owns it, and links file by file where several do
 
@@ -54,7 +54,7 @@ Both clone the repository to `~/repos/nikbrunner/dots`, install Stow, and run `d
 
 #### Adding a Configuration
 
-1. Place the file at its mirrored path in `shared/`, `macos/` or `linux/`
+1. Place the file at its mirrored path in `home/shared/`, `home/macos/` or `home/linux/`
 2. Run `dots link`
 
 #### Removing a Configuration
@@ -78,26 +78,26 @@ dots link --dry-run
 `dots link` asks `scripts/dots/detect-os.sh` for the OS, picks the machine folder, and runs one Stow call:
 
 ```bash
-stow --restow --target "$HOME" --dir "$DOTS_DIR" shared macos
+stow --restow --target "$HOME" --dir "$DOTS_DIR/home" shared macos
 ```
 
-- **Folding**: a directory that one folder owns becomes a single link, so `~/.config/nvim` points at `shared/.config/nvim`. A directory that several folders contribute to stays a real directory, with links inside.
+- **Folding**: a directory that one folder owns becomes a single link, so `~/.config/nvim` points at `home/shared/.config/nvim`. A directory that several folders contribute to stays a real directory, with links inside.
 - **Conflicts stop the run**: Stow names what stands in the way and changes nothing.
 - **Relative links**: each link points into the repository with a relative path, so the checkout can move.
 - **Restow**: `--restow` removes the package's links and writes them again.
 
 ### One Folder Per Machine
 
-| Folder    | Links into | Machine          |
-| --------- | ---------- | ---------------- |
-| `shared/` | `~`        | every machine    |
-| `macos/`  | `~`        | the Mac          |
-| `linux/`  | `~`        | the Arch desktop |
+| Folder         | Links into | Machine          |
+| -------------- | ---------- | ---------------- |
+| `home/shared/` | `~`        | every machine    |
+| `home/macos/`  | `~`        | the Mac          |
+| `home/linux/`  | `~`        | the Arch desktop |
 
 `detect-os.sh` prints `macos` for macOS, `arch` for Arch, and `linux` for other distributions. `dots link` maps `arch` and `linux` both to the `linux` folder.
 
 ## Black Atom Theme Integration
 
-[Black Atom Livery](https://github.com/black-atom-industries/black-atom) owns theme provisioning. The tracked configuration at `shared/.config/black-atom/livery/config.json` records the active theme and enabled app integrations.
+[Black Atom Livery](https://github.com/black-atom-industries/black-atom) owns theme provisioning. The tracked configuration at `home/shared/.config/black-atom/livery/config.json` records the active theme and enabled app integrations.
 
 `dots pull` runs `livery reapply` after linking files and refreshing repositories when the configuration contains setup data and an active theme. Run `livery apply` to choose a different theme interactively.

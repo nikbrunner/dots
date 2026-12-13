@@ -86,7 +86,7 @@ Trust the checked-out config, generate the committed lockfile when tool declarat
 ```sh
 mise trust
 mise lock --global
-mise install --cd shared/.config/mise --locked
+mise install --cd home/shared/.config/mise --locked
 ```
 
 `dots chores` refreshes the lock metadata and stages `config.toml` with `mise.lock`. It does not bump fuzzy version selectors. After bootstrap, `dots pull` installs missing declared packages without upgrading existing ones. Use `dots pull --upgrade` when upgrades are intended.
@@ -120,7 +120,7 @@ git remote set-url origin git@github.com:nikbrunner/dots.git
 ## 8. Symlinks
 
 ```sh
-./shared/.local/bin/dots link
+./home/shared/.local/bin/dots link
 ```
 
 After that, the dot binaries from `~/.local/bin` will be available in your `$PATH`.
@@ -162,7 +162,7 @@ nvim --headless "+Lazy! sync" +qa
 Enter Neovim to see if plugins are installed.
 
 > [!NOTE]
-> On entering Neovim, the Mason plugins configured in `shared/.config/nvim/lua/specs/mason.lua` will be installed.
+> On entering Neovim, the Mason plugins configured in `home/shared/.config/nvim/lua/specs/mason.lua` will be installed.
 
 ## 12. Claude Code MCP Servers
 

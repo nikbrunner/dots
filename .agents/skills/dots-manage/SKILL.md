@@ -29,7 +29,7 @@ remove <path>  Remove a config from dots management
 
 ### 2. Determine Target Location
 
-Ask which folder this belongs to: `shared/` (default), `linux/`, or `macos/`.
+Ask which folder this belongs to: `home/shared/` (default), `home/linux/`, or `home/macos/`.
 
 The folder mirrors the home directory:
 

@@ -9,7 +9,7 @@ source "$_PACKAGES_SCRIPT_DIR/../log.sh"
 source "$_PACKAGES_SCRIPT_DIR/detect-os.sh"
 
 _packages_mise_dir() {
-    printf '%s\n' "$DOTS_DIR/shared/.config/mise"
+    printf '%s\n' "$DOTS_DIR/home/shared/.config/mise"
 }
 
 _packages_brewfile() {
