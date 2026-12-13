@@ -41,6 +41,7 @@ alias pp="pass-cli"
 alias scratch="\$EDITOR \$HOME/scratchpad.md"
 alias ydl='yt-dlp --audio-format mp3 --embed-thumbnail --embed-metadata --extract-audio'
 alias review="nvim iter://review"
+alias nvb="command bob"
 unalias groot 2>/dev/null
 groot() {
     local dir
