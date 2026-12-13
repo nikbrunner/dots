@@ -89,6 +89,12 @@ mise lock --global
 mise install --cd home/shared/.config/mise --locked
 ```
 
+Mac apps without a Homebrew cask, such as MacAmp, are declared under `[bootstrap.packages]` in the same config. `mise bootstrap packages apply` installs them into `/Applications`, and `dots pull` runs it too:
+
+```sh
+mise bootstrap packages apply --cd home/shared/.config/mise
+```
+
 `dots chores` refreshes the lock metadata and stages `config.toml` with `mise.lock`. It does not bump fuzzy version selectors. After bootstrap, `dots pull` installs missing declared packages without upgrading existing ones. Use `dots pull --upgrade` when upgrades are intended.
 
 ## 6. ProtonPass + SSH

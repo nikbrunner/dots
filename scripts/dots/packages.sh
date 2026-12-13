@@ -33,6 +33,15 @@ _packages_run_mise() {
     fi
 }
 
+_packages_run_mise_bootstrap() {
+    if ! command -v mise >/dev/null 2>&1; then
+        log_warn "mise not found — skipping mise bootstrap packages"
+        return 1
+    fi
+
+    mise bootstrap packages apply --cd "$(_packages_mise_dir)" --yes
+}
+
 _packages_run_brew() {
     local brewfile
     brewfile=$(_packages_brewfile)
@@ -89,6 +98,9 @@ packages_install() {
         log_section "Install mise tools"
         _packages_run_mise || failures=$((failures + 1))
     fi
+
+    log_section "Install mise bootstrap packages"
+    _packages_run_mise_bootstrap || failures=$((failures + 1))
 
     case "$os" in
     macos)

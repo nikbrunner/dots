@@ -15,6 +15,7 @@ edit = [
   { run = 'code -w "%*"', block = true, desc = "code (block)", for = "windows" },
 ]
 
+# MacAmp is not on Homebrew: https://github.com/alexrel/macamp
 music = [
   { run = 'open -a "MacAmp" %s', desc = "MacAmp", for = "unix" },
   { run = 'open -a "VLC" %s', desc = "VLC", for = "unix" },

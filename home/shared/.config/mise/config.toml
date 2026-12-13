@@ -92,6 +92,14 @@ pre-commit = "latest"
 lefthook = "latest"
 starship = "latest"
 
+# Mac apps without a Homebrew cask. A new release needs its version and sha256 here.
+[bootstrap.packages."macos-app:macamp"]
+version = "0.17"
+url = "https://github.com/alexrel/macamp/releases/download/v{{version}}/MacAmp.dmg"
+sha256 = "45e374ed9e60c6efd04176ccd650dbf0089d816d9331db82d97813b94bb45f19"
+artifact = "MacAmp.app"
+os = "macos/arm64"
+
 [settings]
 lockfile = true
 idiomatic_version_file_enable_tools = ["node"]
