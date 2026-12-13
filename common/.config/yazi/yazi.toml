@@ -15,16 +15,15 @@ edit = [
   { run = 'code -w "%*"', block = true, desc = "code (block)", for = "windows" },
 ]
 
-# Add music opener for VLC
 music = [
+  { run = 'open -a "MacAmp" %s', desc = "MacAmp", for = "unix" },
   { run = 'open -a "VLC" %s', desc = "VLC", for = "unix" },
 ]
 
 # Smart folder opener
 folder = [
   # { run = './smart-open.sh "$@"', desc = "Smart Open", for = "unix" },
-  { run = 'open %s', desc = "Finder", for = "unix" },
-  { run = 'open -a "VLC" %s', desc = "Play Album (VLC)", for = "unix" },
+  { run = 'open -a "MacAmp" %s', desc = "Play Album (MacAmp)", for = "unix" },
 ]
 
 # VLC for everything
@@ -34,7 +33,7 @@ play = [
 ]
 
 [open]
-append_rules = [
-  { url = "*.{mp3,flac,wav,aac,ogg,m4a,wma}", use = "music" },
-  { url = "*/", use = "folder" }
+prepend_rules = [
+  { url = "*.{mp3,flac,wav,aac,ogg,m4a,wma}", use = ["music", "reveal"] },
+  { url = "*/", use = ["edit", "open", "reveal", "folder"] },
 ]
