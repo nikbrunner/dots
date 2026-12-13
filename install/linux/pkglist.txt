@@ -1,7 +1,7 @@
 # Arch Linux package list — system deps mise can't handle.
 # One package per line (pacman / AUR). Comments and blank lines ignored.
 #
-# Install: paru -S --needed --noconfirm $(grep -v '^\s*#\|^\s*$' install/arch/pkglist.txt)
+# Install: paru -S --needed --noconfirm $(grep -v '^\s*#\|^\s*$' install/linux/pkglist.txt)
 #
 # Everything else (CLI tools, runtimes) lives in common/.config/mise/config.toml.
 

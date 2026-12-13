@@ -38,7 +38,7 @@ rm -rf "$TMP_DIR"
 Install system packages from the curated `pkglist.txt` via paru. It contains packages mise cannot provide, such as system dependencies and desktop applications.
 
 ```sh
-paru -S --needed --noconfirm $(grep -v '^\s*#\|^\s*$' install/arch/pkglist.txt)
+paru -S --needed --noconfirm $(grep -v '^\s*#\|^\s*$' install/linux/pkglist.txt)
 ```
 
 Install [mise](https://mise.jdx.dev/) (runtime + CLI tool manager):

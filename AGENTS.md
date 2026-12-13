@@ -32,7 +32,7 @@ dots/
 
 When sorting a dirty working tree into commits, run `dots chores` last, after the real changes are committed. It stages its files whole and commits them as one routine commit per repo (dots and agents), so run earlier it would sweep real edits in those files along. What counts as routine is the `dots_stage_*` list in `cmd_chores`.
 
-Full machine setup: follow `install/mac/README.md` or `install/arch/README.md`.
+Full machine setup: follow `install/mac/README.md` or `install/linux/README.md`.
 
 ## Symlink Configuration
 
@@ -75,7 +75,7 @@ Black Atom Livery owns theme provisioning. The tracked `shared/.config/black-ato
 - `scripts/dots/symlinks.sh` — Symlink creation/cleanup logic (also sourceable as a library)
 - `scripts/dots/detect-os.sh` — OS detection (`macos`, `arch`, `linux`)
 - `scripts/log.sh` — Shared logging/UI functions
-- `install/mac/Brewfile`, `install/arch/pkglist.txt` — OS-specific native packages
+- `install/mac/Brewfile`, `install/linux/pkglist.txt`: OS-specific native packages
 - `shared/.config/mise/config.toml`: Cross-platform CLI tools + runtimes (via mise)
 - `scripts/claude-mcp.sh` — Claude Code MCP server configuration (legacy)
 

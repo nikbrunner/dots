@@ -17,7 +17,7 @@ _packages_brewfile() {
 }
 
 _packages_arch_packages() {
-    awk '!/^[[:space:]]*#/ && NF { print $1 }' "$DOTS_DIR/install/arch/pkglist.txt"
+    awk '!/^[[:space:]]*#/ && NF { print $1 }' "$DOTS_DIR/install/linux/pkglist.txt"
 }
 
 _packages_run_mise() {
@@ -53,7 +53,7 @@ _packages_run_arch() {
     local package_manager
     local packages=()
 
-    if [[ -f "$DOTS_DIR/install/arch/pkglist.txt" ]]; then
+    if [[ -f "$DOTS_DIR/install/linux/pkglist.txt" ]]; then
         mapfile -t packages < <(_packages_arch_packages)
     fi
 
@@ -304,7 +304,7 @@ _packages_collect_mise() {
 
 _packages_collect_arch() {
     local candidates_file="$1"
-    local declared_file="$DOTS_DIR/install/arch/pkglist.txt"
+    local declared_file="$DOTS_DIR/install/linux/pkglist.txt"
     local name timestamp date_label
     local -A declared=()
     local query_command=(pacman)
