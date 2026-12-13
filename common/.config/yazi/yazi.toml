@@ -10,27 +10,27 @@ max_height      = 2400
 
 [opener]
 edit = [
-  { run = 'nvim "$@"', desc = "$EDITOR", block = true, for = "unix" },
+  { run = 'nvim %s', desc = "$EDITOR", block = true, for = "unix" },
   { run = 'code "%*"', orphan = true, desc = "code", for = "windows" },
   { run = 'code -w "%*"', block = true, desc = "code (block)", for = "windows" },
 ]
 
 # Add music opener for VLC
 music = [
-  { run = 'open -a "VLC" "$@"', desc = "VLC", for = "unix" },
+  { run = 'open -a "VLC" %s', desc = "VLC", for = "unix" },
 ]
 
 # Smart folder opener
 folder = [
   # { run = './smart-open.sh "$@"', desc = "Smart Open", for = "unix" },
-  { run = 'open "$@"', desc = "Finder", for = "unix" },
-  { run = 'open -a "VLC" "$@"', desc = "Play Album (VLC)", for = "unix" },
+  { run = 'open %s', desc = "Finder", for = "unix" },
+  { run = 'open -a "VLC" %s', desc = "Play Album (VLC)", for = "unix" },
 ]
 
 # VLC for everything
 play = [
-  { run = 'open -a "VLC" "$@"', desc = "VLC", for = "unix" },
-  { run = 'mpv "$@"', desc = "mpv", for = "unix" },
+  { run = 'open -a "VLC" %s', desc = "VLC", for = "unix" },
+  { run = 'mpv %s', desc = "mpv", for = "unix" },
 ]
 
 [open]
