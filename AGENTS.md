@@ -17,7 +17,6 @@ dots/
 │   └── .zshrc, etc.      # Root dotfiles
 ├── macos/                # macOS-specific configs
 ├── linux/                # Configs for the Arch desktop (mirrors ~/)
-├── root/                 # Files outside ~/, linked with sudo
 ├── install/              # Machine bootstrap & dependency management
 └── scripts/              # Runtime management scripts
 ```

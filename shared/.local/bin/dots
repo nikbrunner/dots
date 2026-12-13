@@ -924,12 +924,6 @@ cmd_link() {
 	echo "→ Linking dotfiles..."
 	stow "${stow_args[@]}" "${packages[@]}"
 
-	if [[ "$machine_folder" == linux ]]; then
-		echo ""
-		echo "→ Linking files outside \$HOME..."
-		sudo stow --restow --target / --dir "$DOTS_DIR" root
-	fi
-
 	if [[ -x "$AGENTS_DIR/scripts/symlinks.sh" ]]; then
 		echo ""
 		echo "→ Creating agents symlinks..."

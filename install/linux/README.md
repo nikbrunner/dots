@@ -91,6 +91,17 @@ git remote set-url origin git@github.com:nikbrunner/dots.git
 
 After that, the dot binaries from `~/.local/bin` will be available in your `$PATH`.
 
+### GPU power limit and fan curve
+
+Two files under `install/linux/etc/` belong in `/etc`, which `dots link` leaves alone. Link them once and start the unit:
+
+```sh
+sudo ln -sf ~/repos/nikbrunner/dots/install/linux/etc/systemd/system/nvidia-power-limit.service /etc/systemd/system/
+sudo ln -sf ~/repos/nikbrunner/dots/install/linux/etc/wlnfancurve.conf /etc/wlnfancurve.conf
+sudo systemctl daemon-reload
+sudo systemctl enable --now nvidia-power-limit.service
+```
+
 ## 7. Secrets
 
 Secrets stay in Proton Pass (vault `Nik`, item `.env`) and are referenced as `pass://Nik/.env/<FIELD>`. Nothing exports them globally; each consumer resolves its own reference (see "Secrets" in `home/.agents/AGENTS.md` of [nikbrunner/agents](https://github.com/nikbrunner/agents)). Log in once, then set up the tools that keep their own credentials:
