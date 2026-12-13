@@ -1,7 +1,7 @@
 # Homebrew bundle — system deps mise can't handle, plus macOS apps & fonts.
 # Run: brew bundle --file=install/mac/Brewfile
 #
-# Everything else (CLI tools, runtimes) lives in common/.config/mise/config.toml.
+# Everything else (CLI tools, runtimes) lives in shared/.config/mise/config.toml.
 
 tap "aviator-co/tap", trusted: { formula: "av" }
 tap "avivsinai/tap", trusted: { formula: "bitbucket-cli" }
@@ -34,7 +34,7 @@ brew "stow"                      # links the dotfiles into $HOME
 brew "btop"
 brew "thing3-cli"
 
-# lazyjira runs from a local fork, built by `lazyjira-sync` (common/.local/bin).
+# lazyjira runs from a local fork, built by `lazyjira-sync` (shared/.local/bin).
 
 # Custom formula / taps
 brew "protonpass/tap/pass-cli"

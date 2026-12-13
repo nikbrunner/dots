@@ -11,12 +11,12 @@ A symlink-based dotfiles management system for deploying configuration files acr
 ```
 dots/
 ├── symlinks.yml          # Symlink definitions with OS-specific sections
-├── common/               # Cross-platform configs (mirrors ~/)
+├── shared/               # Configs every machine wants (mirrors ~/)
 │   ├── .config/          # Tool configurations
 │   ├── .local/bin/       # Custom scripts (wildcard-linked)
 │   └── .zshrc, etc.      # Root dotfiles
 ├── macos/                # macOS-specific configs
-├── arch/                 # Arch Linux-specific configs
+├── linux/                # Configs for the Arch desktop (mirrors ~/)
 ├── root/                 # Files outside ~/, linked with sudo
 ├── install/              # Machine bootstrap & dependency management
 └── scripts/              # Runtime management scripts
@@ -24,9 +24,9 @@ dots/
 
 ## Commands
 
-- **`dots`** — Dotfiles management. Run `dots` with no args for usage. See `common/.local/bin/dots`.
-- **`bob_ask`** — Rex action Bob uses to ask Nik in the command palette (`rex do bob_ask --args -`), prints the answer as JSON. See `common/.config/rex/bob_ask.lua`.
-- **`bob-ask`** — native question dialog, prints the answer as JSON. See `common/.local/bin/bob-ask`.
+- **`dots`** — Dotfiles management. Run `dots` with no args for usage. See `shared/.local/bin/dots`.
+- **`bob_ask`**: Rex action Bob uses to ask Nik in the command palette (`rex do bob_ask --args -`), prints the answer as JSON. See `shared/.config/rex/bob_ask.lua`.
+- **`bob-ask`**: native question dialog, prints the answer as JSON. See `shared/.local/bin/bob-ask`.
 - **`shiplog`** — AI-powered git operations (commit, branch). Run `shiplog --help` for usage. See [nikbrunner/shiplog](https://github.com/nikbrunner/shiplog).
 - **`helm`** — External tool for multi-repo management (pull, push, status, rebuild). Invoked by `dots pull` and `dots push`.
 
@@ -40,13 +40,13 @@ The `symlinks.yml` file defines all symlinks with OS-specific sections:
 
 - **Section names** must match OS detection output: `common`, `macos`, `arch`
 - **Processing order**: `common` section loads first, then platform-specific section
-- **Wildcard patterns**: `"common/.local/bin/*": "~/.local/bin"` links individual files
+- **Wildcard patterns**: `"shared/.local/bin/*": "~/.local/bin"` links individual files
 - **Backups**: Existing files are backed up as `.<name>.backup.YYYYMMDD_HHMMSS`
 - **Repo-internal targets**: When a target's directory resolves into the repo itself, the link is created repo-relative so it stays portable when committed
 
 ### Managing Configurations
 
-**Add**: Place file in `common/` or `<os>/` → add entry to `symlinks.yml` → `dots link`
+**Add**: Place file in `shared/` or `<os>/` → add entry to `symlinks.yml` → `dots link`
 
 **Remove**: Delete file → remove from `symlinks.yml` → `dots link` (cleans broken links)
 
@@ -66,19 +66,19 @@ The `dots` CLI sources two shared libraries:
 
 ### Black Atom Theme Integration
 
-Black Atom Livery owns theme provisioning. The tracked `common/.config/black-atom/livery/config.json` records the active theme and enabled app integrations; `dots pull` reapplies it after repository refreshes when setup data and an active theme are present.
+Black Atom Livery owns theme provisioning. The tracked `shared/.config/black-atom/livery/config.json` records the active theme and enabled app integrations; `dots pull` reapplies it after repository refreshes when setup data and an active theme are present.
 
 ## Key Files
 
 - Agent config (Claude Code, Pi, Codex, OpenCode, the global `AGENTS.md`, skills and Claude Code mods) lives in [nikbrunner/agents](https://github.com/nikbrunner/agents) at `~/repos/nikbrunner/agents`, which has its own `symlinks.yml` and a copy of `scripts/dots/symlinks.sh`. `dots link` runs that linker after its own, and `dots chores` commits the routine agent config changes there. A fix to the linker goes into both copies
-- `common/.local/bin/dots` — Main CLI implementation (dispatcher + `cmd_pull`, `cmd_push`, `cmd_chores`, `cmd_link`)
+- `shared/.local/bin/dots`: Main CLI implementation (dispatcher + `cmd_pull`, `cmd_push`, `cmd_chores`, `cmd_link`)
 - `scripts/dots/lib.sh` — Shared library (config loading, repo helpers, chore staging functions)
 - `scripts/dots/packages.sh` — Package installation, inventory, and confirmation-gated purge
 - `scripts/dots/symlinks.sh` — Symlink creation/cleanup logic (also sourceable as a library)
 - `scripts/dots/detect-os.sh` — OS detection (`macos`, `arch`, `linux`)
 - `scripts/log.sh` — Shared logging/UI functions
 - `install/mac/Brewfile`, `install/arch/pkglist.txt` — OS-specific native packages
-- `common/.config/mise/config.toml` — Cross-platform CLI tools + runtimes (via mise)
+- `shared/.config/mise/config.toml`: Cross-platform CLI tools + runtimes (via mise)
 - `scripts/claude-mcp.sh` — Claude Code MCP server configuration (legacy)
 
 ## Environment Variables

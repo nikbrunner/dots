@@ -197,13 +197,13 @@ fullreset_repo() {
 
 is_dots_repo() {
     local repo_path="$1"
-    [[ -f "$repo_path/common/.config/ghostty/config" ]] && [[ -f "$repo_path/symlinks.yml" ]]
+    [[ -f "$repo_path/scripts/dots/detect-os.sh" ]]
 }
 
 dots_stage_mise() {
     local repo_path="$1"
-    local mise_config="common/.config/mise/config.toml"
-    local mise_lock="common/.config/mise/mise.lock"
+    local mise_config="shared/.config/mise/config.toml"
+    local mise_lock="shared/.config/mise/mise.lock"
 
     if [[ ! -f "$repo_path/$mise_config" ]]; then
         log_fail "mise config is missing"
@@ -241,7 +241,7 @@ dots_stage_mise() {
 
 dots_stage_livery() {
     local repo_path="$1"
-    local livery_config="common/.config/black-atom/livery/config.json"
+    local livery_config="shared/.config/black-atom/livery/config.json"
 
     if [[ -z $(git -C "$repo_path" status --porcelain "$livery_config" 2>/dev/null) ]]; then
         return 1
@@ -258,13 +258,13 @@ dots_stage_livery() {
 dots_stage_theme() {
     local repo_path="$1"
     local theme_files=(
-        "common/.config/ghostty/config"
-        "common/.config/lazygit/config.yml"
-        "common/.config/tmux/tmux.conf"
-        "common/.config/zed/settings.json"
-        "common/.config/tuicr/config.toml"
-        "arch/.config/waybar/theme.css"
-        "arch/.config/niri/theme.kdl"
+        "shared/.config/ghostty/config"
+        "shared/.config/lazygit/config.yml"
+        "shared/.config/tmux/tmux.conf"
+        "shared/.config/zed/settings.json"
+        "shared/.config/tuicr/config.toml"
+        "linux/.config/waybar/theme.css"
+        "linux/.config/niri/theme.kdl"
     )
 
     local has_changes=false
@@ -430,7 +430,7 @@ dots_stage_codex() {
 
 dots_stage_zoxide() {
     local repo_path="$1"
-    local zoxide_seed="common/.config/zoxide/seed.txt"
+    local zoxide_seed="shared/.config/zoxide/seed.txt"
 
     if [[ -z $(git -C "$repo_path" status --porcelain "$zoxide_seed" 2>/dev/null) ]]; then
         return 1
@@ -442,7 +442,7 @@ dots_stage_zoxide() {
 
 dots_stage_lazy_lock() {
     local repo_path="$1"
-    local lazy_lock_file="common/.config/nvim/nvim-pack-lock.json"
+    local lazy_lock_file="shared/.config/nvim/nvim-pack-lock.json"
 
     if [[ -z $(git -C "$repo_path" status --porcelain "$lazy_lock_file" 2>/dev/null) ]]; then
         return 1
@@ -454,7 +454,7 @@ dots_stage_lazy_lock() {
 
 dots_stage_bookmarks() {
     local repo_path="$1"
-    local bookmarks_file="common/.config/bm/bookmarks.db"
+    local bookmarks_file="shared/.config/bm/bookmarks.db"
 
     if [[ -z $(git -C "$repo_path" status --porcelain "$bookmarks_file" 2>/dev/null) ]]; then
         return 1
@@ -466,7 +466,7 @@ dots_stage_bookmarks() {
 
 dots_stage_gitconfig() {
     local repo_path="$1"
-    local gitconfig="common/.gitconfig"
+    local gitconfig="shared/.gitconfig"
 
     if [[ -z $(git -C "$repo_path" status --porcelain "$gitconfig" 2>/dev/null) ]]; then
         return 1
@@ -478,7 +478,7 @@ dots_stage_gitconfig() {
 
 dots_stage_gitconfig_delta() {
     local repo_path="$1"
-    local gitconfig_delta="common/.gitconfig.delta"
+    local gitconfig_delta="shared/.gitconfig.delta"
 
     if [[ -z $(git -C "$repo_path" status --porcelain "$gitconfig_delta" 2>/dev/null) ]]; then
         return 1
@@ -490,7 +490,7 @@ dots_stage_gitconfig_delta() {
 
 dots_stage_helm_config() {
     local repo_path="$1"
-    local helm_config="common/.config/black-atom/helm-tmux/config.yml"
+    local helm_config="shared/.config/black-atom/helm-tmux/config.yml"
 
     if [[ -z $(git -C "$repo_path" status --porcelain "$helm_config" 2>/dev/null) ]]; then
         return 1

@@ -12,8 +12,8 @@ pre-commit:
       glob:
         - "*.{sh,bash}"
         - "**/*.{sh,bash}"
-        - "common/.local/bin/*"
-        - "arch/.local/bin/*"
+        - "shared/.local/bin/*"
+        - "linux/.local/bin/*"
       file_types:
         - not symlink
         - text/x-shellscript
@@ -28,8 +28,8 @@ pre-push:
       glob:
         - "*.{sh,bash}"
         - "**/*.{sh,bash}"
-        - "common/.local/bin/*"
-        - "arch/.local/bin/*"
+        - "shared/.local/bin/*"
+        - "linux/.local/bin/*"
       file_types:
         - not symlink
         - text/x-shellscript

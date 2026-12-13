@@ -22,7 +22,7 @@ This dotfiles system uses a unified YAML configuration for symlink management:
 - Configuration files live in this repository organized by platform
 - Symlinks are defined in a single `symlinks.yml` file with OS-specific sections
 - Running `dots link` updates everything automatically (removes broken symlinks + creates new ones)
-- Supports wildcard patterns for flexible file management (e.g., `"common/.local/bin/*": "~/.local/bin"`)
+- Supports wildcard patterns for flexible file management (e.g., `"shared/.local/bin/*": "~/.local/bin"`)
 - Eliminates duplication with shared common entries across platforms
 
 ## Installation
@@ -61,7 +61,7 @@ cd ~/repos/nikbrunner/dots
 
 #### Adding a Configuration
 
-1. Place file in `common/` (cross-platform) or `macos/`/`arch/` (OS-specific), mirroring home directory structure
+1. Place file in `shared/` (cross-platform) or `macos/`/`linux/` (OS-specific), mirroring home directory structure
 2. Add entry to `symlinks.yml` in the appropriate section
 3. Run `dots link`
 
@@ -91,7 +91,7 @@ When you run `dots link`:
 3. **Processes entries**: Creates symlinks as defined in the configuration:
    - Directory symlinks for entire directories
    - File symlinks for individual files
-   - Wildcard expansion for patterns like `"common/.local/bin/*": "~/.local/bin"`
+   - Wildcard expansion for patterns like `"shared/.local/bin/*": "~/.local/bin"`
 4. **Backs up conflicts**: If a real file exists where a symlink should go, it's backed up with a timestamp (unless `--no-backup` is used)
 
 **Options:**
@@ -102,7 +102,7 @@ When you run `dots link`:
 
 ### OS-Specific Configurations
 
-Place OS-specific files in `macos/`, `linux/`, or `arch/` following the home directory structure. The system uses the `symlinks.yml` configuration file with OS-specific sections to define which files get symlinked.
+Place OS-specific files in `macos/` or `linux/` following the home directory structure. The system uses the `symlinks.yml` configuration file with OS-specific sections to define which files get symlinked.
 
 **Important**: The YAML section names must match the OS detection output:
 
@@ -116,6 +116,6 @@ The system always processes the `common` section first, then adds the platform-s
 
 ## Black Atom Theme Integration
 
-[Black Atom Livery](https://github.com/black-atom-industries/black-atom) owns theme provisioning. The tracked configuration at `common/.config/black-atom/livery/config.json` records the active theme and enabled app integrations.
+[Black Atom Livery](https://github.com/black-atom-industries/black-atom) owns theme provisioning. The tracked configuration at `shared/.config/black-atom/livery/config.json` records the active theme and enabled app integrations.
 
 `dots pull` runs `livery reapply` after linking files and refreshing repositories when the configuration contains setup data and an active theme. Run `livery apply` to choose a different theme interactively.

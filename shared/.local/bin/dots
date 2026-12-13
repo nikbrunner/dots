@@ -277,7 +277,7 @@ cmd_pull() {
 	# ── Phase 6: Reapply active Livery theme ──
 	echo ""
 	log_section "Phase 6: Reapply active Livery theme"
-	local livery_config="$DOTS_DIR/common/.config/black-atom/livery/config.json"
+	local livery_config="$DOTS_DIR/shared/.config/black-atom/livery/config.json"
 	if command -v livery >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 && [[ -f "$livery_config" ]] && jq -e '(.apps | type == "object" and length > 0) and (.active_theme | type == "string" and length > 0)' "$livery_config" >/dev/null 2>&1; then
 		livery reapply || log_warn "Livery reapply failed"
 	else
@@ -909,21 +909,26 @@ cmd_link() {
 	local current_os
 	current_os=$("$DOTS_DIR/scripts/dots/detect-os.sh")
 
+	local machine_folder=""
+	case "$current_os" in
+	macos) machine_folder=macos ;;
+	arch | linux) machine_folder=linux ;;
+	esac
+
+	local packages=(shared)
+	[[ -n "$machine_folder" ]] && packages+=("$machine_folder")
+
 	local stow_args=(--restow --target "$HOME" --dir "$DOTS_DIR")
 	[[ "$dry_run" == true ]] && stow_args+=(--simulate)
 
 	echo "→ Linking dotfiles..."
-	stow "${stow_args[@]}" common
+	stow "${stow_args[@]}" "${packages[@]}"
 
-	case "$current_os" in
-	macos) stow "${stow_args[@]}" macos ;;
-	arch)
-		stow "${stow_args[@]}" arch
+	if [[ "$machine_folder" == linux ]]; then
 		echo ""
 		echo "→ Linking files outside \$HOME..."
 		sudo stow --restow --target / --dir "$DOTS_DIR" root
-		;;
-	esac
+	fi
 
 	if [[ -x "$AGENTS_DIR/scripts/symlinks.sh" ]]; then
 		echo ""

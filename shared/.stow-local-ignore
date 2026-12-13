@@ -1,0 +1,4 @@
+# Replaces Stow's built-in list, which hides VCS files. This repo links
+# ~/.gitignore on purpose.
+\.git
+\.DS_Store
