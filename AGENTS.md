@@ -10,7 +10,6 @@ A symlink-based dotfiles management system for deploying configuration files acr
 
 ```
 dots/
-├── symlinks.yml          # Symlink definitions with OS-specific sections
 ├── shared/               # Configs every machine wants (mirrors ~/)
 │   ├── .config/          # Tool configurations
 │   ├── .local/bin/       # Custom scripts (wildcard-linked)
@@ -39,7 +38,7 @@ Full machine setup: follow `install/mac/README.md` or `install/linux/README.md`.
 the Mac, `linux/` the Arch desktop. Stow does the work and writes relative links, folding a whole
 directory into one link where a single package owns it.
 
-`dots clean` reads `symlinks.yml` for the directories where backup files can sit.
+`dots clean` removes `*.backup.*` files from the directories the packages write into.
 
 ### Managing Configurations
 
@@ -67,11 +66,10 @@ Black Atom Livery owns theme provisioning. The tracked `shared/.config/black-ato
 
 ## Key Files
 
-- Agent config (Claude Code, Pi, Codex, OpenCode, the global `AGENTS.md`, skills and Claude Code mods) lives in [nikbrunner/agents](https://github.com/nikbrunner/agents) at `~/repos/nikbrunner/agents`, which has its own `symlinks.yml` and a copy of `scripts/dots/symlinks.sh`. `dots link` runs that linker after its own, and `dots chores` commits the routine agent config changes there. A fix to the linker goes into both copies
+- Agent config (Claude Code, Pi, Codex, OpenCode, the global `AGENTS.md`, skills and Claude Code mods) lives in [nikbrunner/agents](https://github.com/nikbrunner/agents) at `~/repos/nikbrunner/agents`, which has its own `symlinks.yml` and `scripts/symlinks.sh`. `dots link` runs that linker after Stow, and `dots chores` commits the routine agent config changes there.
 - `shared/.local/bin/dots`: Main CLI implementation (dispatcher + `cmd_pull`, `cmd_push`, `cmd_chores`, `cmd_link`)
 - `scripts/dots/lib.sh` — Shared library (config loading, repo helpers, chore staging functions)
 - `scripts/dots/packages.sh` — Package installation, inventory, and confirmation-gated purge
-- `scripts/dots/symlinks.sh` — Symlink creation/cleanup logic (also sourceable as a library)
 - `scripts/dots/detect-os.sh` — OS detection (`macos`, `arch`, `linux`)
 - `scripts/log.sh` — Shared logging/UI functions
 - `install/mac/Brewfile`, `install/linux/pkglist.txt`: OS-specific native packages
@@ -88,7 +86,7 @@ Black Atom Livery owns theme provisioning. The tracked `shared/.config/black-ato
 ## Shell Conventions
 
 - All scripts use `set -e` (exit on error)
-- `yq` is required for YAML parsing (`symlinks.yml`, helm config)
+- `yq` is required for YAML parsing (helm config)
 - `gum` is optional but enhances UI (confirmations, spinners, styled output)
 - Scripts are linted with `shellcheck`
 

@@ -1,6 +1,6 @@
 # dots
 
-A clean, organized dotfiles repository using symlinks for easy management and deployment.
+A dotfiles repository linked into `$HOME` with GNU Stow, one folder per machine.
 
 ## 📚 Table of Contents
 
@@ -12,18 +12,17 @@ A clean, organized dotfiles repository using symlinks for easy management and de
   - [Core Commands](#core-commands)
   - [Managing Configurations](#managing-configurations)
 - [How It Works](#how-it-works)
-  - [OS-Specific Configurations](#os-specific-configurations)
+  - [One Folder Per Machine](#one-folder-per-machine)
 - [Black Atom Theme Integration](#black-atom-theme-integration)
 
 ## Overview
 
-This dotfiles system uses a unified YAML configuration for symlink management:
+Config files live in this repository, and `dots link` hands them to Stow:
 
-- Configuration files live in this repository organized by platform
-- Symlinks are defined in a single `symlinks.yml` file with OS-specific sections
-- Running `dots link` updates everything automatically (removes broken symlinks + creates new ones)
-- Supports wildcard patterns for flexible file management (e.g., `"shared/.local/bin/*": "~/.local/bin"`)
-- Eliminates duplication with shared common entries across platforms
+- `shared/` mirrors `~` and reaches every machine
+- `macos/` and `linux/` mirror `~` and reach one machine each
+- `install/` holds the bootstrap guides, the package lists, and the files that belong in `/etc`
+- Stow links a whole directory as one link where a single folder owns it, and links file by file where several do
 
 ## Installation
 
@@ -33,86 +32,69 @@ SSH access to GitHub via [ProtonPass](https://protonpass.github.io/pass-cli/) is
 
 ### Complete Machine Setup
 
-See **[install/README.md](install/README.md)** for the full bootstrap guide.
+Follow the guide for the machine: [install/mac/README.md](install/mac/README.md) or [install/linux/README.md](install/linux/README.md).
 
-Quick version:
-
-```bash
-git clone git@github.com:nikbrunner/dots.git ~/repos/nikbrunner/dots
-cd ~/repos/nikbrunner/dots
-./install/install.sh
-```
-
-**Flags**: `--dry-run` (preview), `--debug` (diagnostics)
+Both clone the repository to `~/repos/nikbrunner/dots`, install Stow, and run `dots link`.
 
 ## Usage
 
 ### Core Commands
 
-- **`dots`** — Dotfiles management (pull, push, link, chores, purge). Run `dots` with no args for usage.
-- **`dots pull`** — Installs missing mise and platform-native packages without upgrading existing packages. Add `--upgrade` to upgrade declared packages.
-- **`dots chores`** — Refreshes the mise lock metadata and stages `config.toml` with `mise.lock` alongside routine changes. It does not bump fuzzy version selectors.
-- **`dots purge`** — Reviews undeclared Homebrew, mise, and Arch entries. Nothing is selected by default; removal requires explicit selection and confirmation. Use `--dry-run` to inspect candidates without changes.
-- **`mole uninstall`** — Separate macOS application cleanup. It does not replace `dots purge` for package-manager entries.
-- **`shiplog`** — AI-powered git operations (commit, branch). Run `shiplog --help` for usage.
-- **`helm`** — External tool for multi-repo management. Invoked by `dots pull` and `dots push`.
+- **`dots`**: Dotfiles management (pull, push, link, chores, purge). Run `dots` with no args for usage.
+- **`dots link`**: Links the dotfiles into `$HOME` with Stow.
+- **`dots pull`**: Installs missing mise and platform-native packages without upgrading existing packages. Add `--upgrade` to upgrade declared packages.
+- **`dots chores`**: Refreshes the mise lock metadata and stages `config.toml` with `mise.lock` alongside routine changes. It does not bump fuzzy version selectors.
+- **`dots clean`**: Removes `*.backup.*` files from `$HOME`.
+- **`dots purge`**: Reviews undeclared Homebrew, mise, and Arch entries. Nothing is selected by default; removal requires explicit selection and confirmation. Use `--dry-run` to inspect candidates without changes.
+- **`mole uninstall`**: Separate macOS application cleanup. It does not replace `dots purge` for package-manager entries.
+- **`shiplog`**: AI-powered git operations (commit, branch). Run `shiplog --help` for usage.
+- **`helm`**: External tool for multi-repo management. Invoked by `dots pull` and `dots push`.
 
 ### Managing Configurations
 
 #### Adding a Configuration
 
-1. Place file in `shared/` (cross-platform) or `macos/`/`linux/` (OS-specific), mirroring home directory structure
-2. Add entry to `symlinks.yml` in the appropriate section
-3. Run `dots link`
+1. Place the file at its mirrored path in `shared/`, `macos/` or `linux/`
+2. Run `dots link`
 
 #### Removing a Configuration
 
 1. Delete the file from the repository
-2. Remove the entry from `symlinks.yml`
-3. Run `dots link` (broken symlinks are automatically cleaned up)
+2. Run `dots link` (the link goes with it)
 
 #### Renaming/Moving a Configuration
 
 1. Move the file in the repository
-2. Run `dots link` (old symlink removed, new one created)
+2. Run `dots link`
 
 #### Preview Changes
 
 ```bash
-dots link --dry-run --verbose
+dots link --dry-run
 ```
 
 ## How It Works
 
-When you run `dots link`:
+`dots link` asks `scripts/dots/detect-os.sh` for the OS, picks the machine folder, and runs one Stow call:
 
-1. **Loads configuration**: Reads the `symlinks.yml` file for your platform
-2. **Cleans up**: Removes any broken symlinks from previous configurations
-3. **Processes entries**: Creates symlinks as defined in the configuration:
-   - Directory symlinks for entire directories
-   - File symlinks for individual files
-   - Wildcard expansion for patterns like `"shared/.local/bin/*": "~/.local/bin"`
-4. **Backs up conflicts**: If a real file exists where a symlink should go, it's backed up with a timestamp (unless `--no-backup` is used)
+```bash
+stow --restow --target "$HOME" --dir "$DOTS_DIR" shared macos
+```
 
-**Options:**
+- **Folding**: a directory that one folder owns becomes a single link, so `~/.config/nvim` points at `shared/.config/nvim`. A directory that several folders contribute to stays a real directory, with links inside.
+- **Conflicts stop the run**: Stow names what stands in the way and changes nothing.
+- **Relative links**: each link points into the repository with a relative path, so the checkout can move.
+- **Restow**: `--restow` removes the package's links and writes them again.
 
-- `--dry-run`: Preview what would happen without making changes
-- `--no-backup`: Overwrite existing files instead of backing them up
-- `--verbose`: Show detailed output for each symlink operation
+### One Folder Per Machine
 
-### OS-Specific Configurations
+| Folder    | Links into | Machine          |
+| --------- | ---------- | ---------------- |
+| `shared/` | `~`        | every machine    |
+| `macos/`  | `~`        | the Mac          |
+| `linux/`  | `~`        | the Arch desktop |
 
-Place OS-specific files in `macos/` or `linux/` following the home directory structure. The system uses the `symlinks.yml` configuration file with OS-specific sections to define which files get symlinked.
-
-**Important**: The YAML section names must match the OS detection output:
-
-| Detected OS | YAML Section | Description                       |
-| ----------- | ------------ | --------------------------------- |
-| `common`    | `common:`    | Always processed on all platforms |
-| `macos`     | `macos:`     | macOS systems                     |
-| `arch`      | `arch:`      | Arch Linux systems                |
-
-The system always processes the `common` section first, then adds the platform-specific section if it exists. OS detection is handled by `scripts/dots/detect-os.sh`.
+`detect-os.sh` prints `macos` for macOS, `arch` for Arch, and `linux` for other distributions. `dots link` maps `arch` and `linux` both to the `linux` folder.
 
 ## Black Atom Theme Integration
 

@@ -6,7 +6,7 @@ argument-hint: "add <path> | remove <path>"
 
 # Dots Manage
 
-Add or remove a config file from the dots symlink management system.
+Add or remove a config file from the dotfiles repository.
 
 ## Usage
 
@@ -29,36 +29,32 @@ remove <path>  Remove a config from dots management
 
 ### 2. Determine Target Location
 
-Ask which section this belongs to: `shared/` (default), `linux/`, or `macos/`.
+Ask which folder this belongs to: `shared/` (default), `linux/`, or `macos/`.
 
-The file structure should mirror the home directory:
+The folder mirrors the home directory:
 
-- `~/.config/foo/bar.conf` → `<section>/.config/foo/bar.conf`
-- `~/.zshrc` → `<section>/.zshrc`
+- `~/.config/foo/bar.conf` → `<folder>/.config/foo/bar.conf`
+- `~/.zshrc` → `<folder>/.zshrc`
 
 ### 3. Copy File to Dots
 
 ```bash
-mkdir -p "$(dirname "$DOTS_DIR/<section>/<relative-path>")"
-cp "<source-file>" "$DOTS_DIR/<section>/<relative-path>"
+mkdir -p "$(dirname "$DOTS_DIR/<folder>/<relative-path>")"
+cp "<source-file>" "$DOTS_DIR/<folder>/<relative-path>"
 ```
 
-### 4. Update symlinks.yml
-
-Add entry to the appropriate section, keeping entries alphabetically sorted.
-
-### 5. Ask About Dependencies
+### 4. Ask About Dependencies
 
 If this config is for a specific tool/package, ask whether to add it as a dependency.
 
-### 6. Create Symlink
+### 5. Replace the File With the Link
 
 ```bash
 rm "<source-file>"
 dots link
 ```
 
-### 7. Verify
+### 6. Verify
 
 ```bash
 ls -la "<source-file>"
@@ -70,35 +66,31 @@ ls -la "<source-file>"
 
 ### 1. Identify the Config
 
-If given a symlink path or dots repo path, find the entry in `symlinks.yml`.
+Read `readlink` on the home path, or take the repo-relative path you were given.
 
 ### 2. Confirm Removal
 
-Ask for confirmation on removing from symlinks.yml, deleting the file from the repo, and removing related dependencies.
+Ask for confirmation on deleting the file from the repo and on removing related dependencies.
 
-### 3. Edit symlinks.yml
-
-Remove the entry from the appropriate section.
-
-### 4. Handle the Symlink
+### 3. Handle the Link
 
 ```bash
-rm "<symlink-path>"
+rm "<home-path>"
 ```
 
 If the user wants to keep using the config (just unmanaged):
 
 ```bash
-cp "$DOTS_DIR/<section>/<path>" "<original-path>"
+cp "$DOTS_DIR/<folder>/<path>" "<home-path>"
 ```
 
-### 5. Optionally Delete from Repo
+### 4. Delete From the Repo
 
 ```bash
-rm "$DOTS_DIR/<section>/<path>"
+rm "$DOTS_DIR/<folder>/<path>"
 ```
 
-### 6. Clean Up
+### 5. Clean Up
 
 ```bash
 dots link
@@ -112,4 +104,4 @@ Report what was done and which steps were skipped.
 
 ## Maintenance Note
 
-After running `dots link`, check for errors about missing sources — these indicate stale entries in `symlinks.yml`.
+`dots link --dry-run` lists what Stow would change. A conflict stops the run and names the path, so nothing moves until it is resolved.
