@@ -228,6 +228,12 @@ Only relevant if you'll be committing changes to this repo. Format selected file
 
 ### System Settings
 
+- [ ] **Hostname** - Give the Mac a fixed hostname, so the shell prompt shows it instead of a name the router assigns:
+
+  ```sh
+  sudo scutil --set HostName <name>
+  ```
+
 - [ ] **Neovim** - Run `bob install stable && bob use stable`
 - [ ] **Karabiner-Elements** - Grant permissions, import rules
 - [ ] **Keyboard** - Set key repeat rate / delay in System Settings
