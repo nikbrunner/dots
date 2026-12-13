@@ -11,31 +11,31 @@ gui:
   # Theme colors managed by Black Atom Livery
   theme:
     activeBorderColor:
-      - "#009044"
+      - "#4ec983"
       - bold
     inactiveBorderColor:
-      - "#a0a4a7"
+      - "#595e64"
     optionsTextColor:
-      - "#00848b"
+      - "#00b9c3"
     selectedLineBgColor:
-      - "#b8bec5"
+      - "#25292f"
     cherryPickedCommitBgColor:
-      - "#d4e1e2"
+      - "#1a3234"
     cherryPickedCommitFgColor:
-      - "#00848b"
+      - "#00b9c3"
     unstagedChangesColor:
-      - "#c23870"
+      - "#e97292"
     defaultFgColor:
-      - "#0e1217"
+      - "#e5ecf3"
     searchingActiveBorderColor:
-      - "#d07600"
+      - "#dd881b"
 
     markedBaseCommitBgColor:
-      - "#efe0d4"
+      - "#392918"
     markedBaseCommitFgColor:
-      - "#0e1217"
+      - "#e5ecf3"
   authorColors:
-    "*": "#da1d69"
+    "*": "#fb82a1"
   branchColors:
     "main": "#e74c3c"
     "master": "#e74c3c"

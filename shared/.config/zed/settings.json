@@ -112,7 +112,7 @@
   "theme": {
     "mode": "system",
     "light": "Black Atom — Dimmed Light",
-    "dark": "Black Atom — Minium ∷ Sienna Dark",
+    "dark": "Black Atom — Dark",
   },
   "base_keymap": "VSCode",
   "vim_mode": true,
