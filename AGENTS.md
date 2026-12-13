@@ -36,21 +36,19 @@ Full machine setup: follow `install/mac/README.md` or `install/arch/README.md`.
 
 ## Symlink Configuration
 
-The `symlinks.yml` file defines all symlinks with OS-specific sections:
+`dots link` links every file where it sits in the repo: `shared/` reaches every machine, `macos/`
+the Mac, `linux/` the Arch desktop. Stow does the work and writes relative links, folding a whole
+directory into one link where a single package owns it.
 
-- **Section names** must match OS detection output: `common`, `macos`, `arch`
-- **Processing order**: `common` section loads first, then platform-specific section
-- **Wildcard patterns**: `"shared/.local/bin/*": "~/.local/bin"` links individual files
-- **Backups**: Existing files are backed up as `.<name>.backup.YYYYMMDD_HHMMSS`
-- **Repo-internal targets**: When a target's directory resolves into the repo itself, the link is created repo-relative so it stays portable when committed
+`dots clean` reads `symlinks.yml` for the directories where backup files can sit.
 
 ### Managing Configurations
 
-**Add**: Place file in `shared/` or `<os>/` → add entry to `symlinks.yml` → `dots link`
+**Add**: Place file in `shared/`, `macos/` or `linux/` → `dots link`
 
-**Remove**: Delete file → remove from `symlinks.yml` → `dots link` (cleans broken links)
+**Remove**: Delete file → `dots link` (cleans the broken link)
 
-**Move/Rename**: Move file in repo → `dots link` (auto-removes old, creates new)
+**Move/Rename**: Move file in repo → `dots link`
 
 ## Architecture
 
