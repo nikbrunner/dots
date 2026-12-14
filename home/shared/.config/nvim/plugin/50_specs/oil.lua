@@ -6,9 +6,7 @@ Edit.later(function()
 		if not dir then
 			return ""
 		end
-		dir = dir:gsub("/+$", "")
-		local root = vim.fs.root(dir, ".git")
-		return (root and vim.fs.relpath(root, dir)) or dir
+		return vim.fn.fnamemodify((dir:gsub("/+$", "")), ":~")
 	end
 
 	local bookmarks = {
