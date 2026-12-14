@@ -1,8 +1,11 @@
 -- Apply a Black Atom theme from the palette, instead of `livery apply`'s own
--- picker in a popup. The server's PATH has no mise shims, so `livery` needs
--- that directory to be found.
+-- picker in a popup. The server's PATH has neither mise shims nor bob's Neovim,
+-- so `livery` and the `nvim` it calls to reload running instances need those
+-- directories.
 local env = {
-	PATH = os.getenv("HOME") .. "/.local/share/mise/shims:" .. os.getenv("PATH"),
+	PATH = os.getenv("HOME") .. "/.local/share/mise/shims:"
+		.. os.getenv("HOME") .. "/.local/share/bob/nvim-bin:"
+		.. os.getenv("PATH"),
 }
 
 local config = os.getenv("HOME") .. "/.config/black-atom/livery/config.json"
