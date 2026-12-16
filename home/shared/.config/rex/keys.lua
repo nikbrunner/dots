@@ -82,12 +82,26 @@ rex.bind("cmd+b", "bob_toggle")
 -- They don't fire while a popup has focus, so a key that has to work there
 -- binds an action instead.
 
+-- Rex reports lazygit as the foreground process while Neovim edits a file
+-- inside it, since both share lazygit's process group.
+local function runs_nvim(block_id)
+	local process = block_id and rex.block.call(terminal, "process", { block_id = block_id })
+	local foreground = process and process.foreground
+	if not foreground then
+		return false
+	end
+	if foreground.name == "lazygit" then
+		local found = rex.exec({ "/usr/bin/pgrep", "-g", tostring(foreground.pid), "-x", "nvim" }, { timeout = 2 })
+		return found ~= nil and found.ok
+	end
+	return foreground.name == "nvim"
+end
+
 -- Ctrl+hjkl moves between panes, except in Neovim, which gets the key and
 -- crosses back into Rex at its split edges (see nvim's navigator.lua).
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
 	rex.bind("ctrl+" .. key, function(ctx)
-		local process = ctx.block_id and rex.block.call(terminal, "process", { block_id = ctx.block_id })
-		if process and process.foreground and process.foreground.name == "nvim" then
+		if runs_nvim(ctx.block_id) then
 			return false
 		end
 		rex.session.focus_direction({ session_id = ctx.session_id, direction = direction })
