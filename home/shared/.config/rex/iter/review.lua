@@ -1,7 +1,6 @@
 -- iter.nvim's Rex module. The action `iter_review` reviews the changes in the
 -- repository of the pane it runs from, in Neovim, aimed at that pane: `H` in
--- the review hands the feedback or the approval back to the agent there. A
--- `path` reviews another repository and leaves the pane as the target.
+-- the review hands the feedback or the approval back to the agent there.
 --
 -- Written by `:Iter rex install`; run that again after updating iter.nvim.
 -- Load it from your Rex init.lua, bind a key, then run `rex config reload`:
@@ -22,21 +21,12 @@
 --                      back; default false
 -- For each key or `rex do` call only:
 --   base = 'main'      what the review compares with
---   path = '~/repos/shop-web.worktrees/x'
---                      the repository to review, taken from this folder
---                      instead of the pane's, and a relative one counts
---                      from the pane's; the hand back still goes to the
---                      pane
 --
 --   rex.bind('cmd+shift+r', 'iter_review', { placement = 'split', reuse = false })
 --
 -- An agent asks for a review from its own shell, for its own pane:
 --
 --   rex do iter_review -b "$REX_BLOCK"
---
--- A review of another folder, such as an agent's worktree:
---
---   rex do iter_review -b "$REX_BLOCK" path=~/repos/shop-web.worktrees/x
 
 ---@diagnostic disable-next-line: undefined-global
 local rex = rex
@@ -44,7 +34,7 @@ local rex = rex
 local M = {}
 
 -- Goes up whenever this file changes, so iter can tell an outdated module.
-M.version = 5
+M.version = 4
 
 -- Rex runs actions with a bare environment, so `:Iter rex install` fills in
 -- absolute paths, the temp folder and the user name.
@@ -86,11 +76,6 @@ local function launch(ctx, options)
     if options.base ~= nil then
         argv[#argv + 1] = '--base'
         argv[#argv + 1] = options.base
-    end
-
-    if options.path ~= nil then
-        argv[#argv + 1] = '--path'
-        argv[#argv + 1] = options.path
     end
 
     local r, err =
@@ -191,7 +176,6 @@ function M.run(opts, ctx, args)
         reuse = option('reuse'),
         toggle = option('toggle'),
         base = args.base,
-        path = args.path,
     }
 
     if
@@ -221,7 +205,6 @@ function M.setup(opts)
             reuse = 'boolean?',
             toggle = 'boolean?',
             base = 'string?',
-            path = 'string?',
         },
         run = function(ctx, args)
             M.run(opts, ctx, args)
