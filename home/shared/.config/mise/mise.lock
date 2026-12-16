@@ -1010,7 +1010,7 @@ checksum = "sha256:f0c0a0d33ba94f4d2c5dbc887334ce678b21813504ddb3aafcb06e60a5a66
 url = "https://dl.google.com/go/go1.27.0.windows-amd64.zip"
 
 [[tools."go:github.com/BRO3886/ical/cmd/ical"]]
-version = "0.12.2"
+version = "0.14.1"
 backend = "go:github.com/BRO3886/ical/cmd/ical"
 
 [[tools."go:golang.org/x/tools/gopls"]]
@@ -1824,7 +1824,7 @@ checksum = "sha256:dcc60d59a0746999f99064a01c020445d54d84228c691cdbf25b49ac3b591
 url = "https://nodejs.org/dist/v26.13.0/node-v26.13.0-win-x64.zip"
 
 [[tools."npm:@anthropic-ai/claude-code"]]
-version = "2.1.346"
+version = "2.1.348"
 backend = "npm:@anthropic-ai/claude-code"
 
 [tools."npm:@anthropic-ai/claude-code".options]
