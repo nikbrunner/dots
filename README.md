@@ -17,12 +17,16 @@ A dotfiles repository linked into `$HOME` with GNU Stow, one folder per machine.
 
 ## Overview
 
-Config files live in this repository, and `dots link` hands them to Stow:
+Config files and the agent setup live in this repository, and `dots link` hands them to Stow:
 
-- `home/shared/` mirrors `~` and reaches every machine
+- `home/shared/` mirrors `~` and reaches every machine; it holds the dotfiles and the agent setup: global instructions, skills, hook CLIs, Claude Code glue and mods, and Pi extensions
 - `home/macos/` and `home/linux/` mirror `~` and reach one machine each
+- `.claude-plugin/marketplace.json` defines the `nbr` Claude Code plugin marketplace
+- `scripts/install-skills.sh` restores third-party skills from `skills-lock.json` into `.agents/skills/` and links them into `home/shared/.agents/skills/`
 - `install/` holds the bootstrap guides, the package lists, and the files that belong in `/etc`
 - Stow links a whole directory as one link where a single folder owns it, and links file by file where several do
+
+The agent setup has its own guide in [docs/agents.md](docs/agents.md), with the tooling conventions in [docs/agents/AGENTS.md](docs/agents/AGENTS.md). The Node tooling at the repo root (`package.json`, `vite.config.ts`, `tsconfig.json`) runs its checks and tests with `npm run verify:full`.
 
 ## Installation
 
@@ -34,7 +38,7 @@ SSH access to GitHub via [ProtonPass](https://protonpass.github.io/pass-cli/) is
 
 Follow the guide for the machine: [install/mac/README.md](install/mac/README.md) or [install/linux/README.md](install/linux/README.md).
 
-Both clone the repository to `~/repos/nikbrunner/dots`, install Stow, and run `dots link`.
+Both clone the repository to `~/repos/nikbrunner/dots`, install Stow, run `dots link`, and restore the third-party skills with `scripts/install-skills.sh` or `dots pull`.
 
 ## Usage
 

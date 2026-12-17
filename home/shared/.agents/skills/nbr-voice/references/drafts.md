@@ -20,7 +20,7 @@ stay as they are.
 3. **Check.** Read it again for the tells that survive a rewrite: contrasts, closers, triads,
    dashes, bold labels. Compare it with the source: every claim kept, nothing added. Then run the
    linter on the draft, from stdin or a file path:
-   `~/repos/nikbrunner/agents/hooks/run voice --scope document`, plus `--scope procedure` for
+   `~/.agents/hooks/run voice --scope document`, plus `--scope procedure` for
    instructions. The CLI call works in every harness, where no voice hook runs. Done when the linter
    reports no hard finding.
 4. **Return.** When another skill runs this pass, hand back only the final text. When I ask for it

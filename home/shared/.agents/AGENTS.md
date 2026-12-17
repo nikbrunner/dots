@@ -130,10 +130,11 @@ result, not a failure.
 
 ### MCP servers
 
-My MCP servers come from two files in my agents repo: the `mcp` plugin's `.mcp.json`, which every
-Claude Code login gets, and `home/.pi/agent/mcp.json`, which Pi reads. To add, change or remove one,
-edit the file of that client and follow the plugin's README, from whatever project the request
-comes. `claude mcp add` stays unused: it writes to one login's `.claude.json` only.
+My MCP servers come from two files in this repo: `home/shared/.claude/mods/mcp/.mcp.json`, the
+`mcp` plugin every Claude Code login gets, and `home/shared/.pi/agent/mcp.json`, which Pi reads. To
+add, change or remove one, edit the file of that client and follow the plugin's README, from
+whatever project the request comes. `claude mcp add` stays unused: it writes to one login's
+`.claude.json` only.
 
 ### Visuals
 

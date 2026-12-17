@@ -31,7 +31,8 @@ and notes: one thing per bullet, so three changes are three bullets; and the act
 words, with no umbrella label (`foundations`, `improvements`, `polish`) standing in for them.
 
 [`references/rules.ts`](references/rules.ts) lists the words and patterns that mark machine-written
-text, each with its plain fix. Read it before a draft or durable prose goes out. `hooks/run voice`
-in the agents repo runs those rules. In Claude Code a Stop hook runs it on every reply, and a
+text, each with its plain fix. Read it before a draft or durable prose goes out.
+`~/.agents/hooks/run voice` runs those rules from `home/shared/.agents/hooks/` in this repo. In
+Claude Code a Stop hook runs it on every reply, and a
 document hook runs it on every Markdown file an agent writes. A phrase you discuss rather than use
 goes in backticks.

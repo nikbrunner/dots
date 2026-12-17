@@ -127,13 +127,18 @@ git remote set-url origin git@github.com:nikbrunner/dots.git
 
 ```sh
 ./home/shared/.local/bin/dots link
+./scripts/install-skills.sh
 ```
+
+`dots link` links the dotfiles and agent setup into `~` with Stow. `scripts/install-skills.sh`
+restores the third-party skills from `skills-lock.json`; `dots pull` runs both steps together with
+package installation and repository refreshes.
 
 After that, the dot binaries from `~/.local/bin` will be available in your `$PATH`.
 
 ## 9. Secrets
 
-Secrets stay in Proton Pass (vault `Nik`, item `.env`) and are referenced as `pass://Nik/.env/<FIELD>`. Nothing exports them globally; each consumer resolves its own reference (see "Secrets" in `home/.agents/AGENTS.md` of [nikbrunner/agents](https://github.com/nikbrunner/agents)). Log in once, then set up the tools that keep their own credentials:
+Secrets stay in Proton Pass (vault `Nik`, item `.env`) and are referenced as `pass://Nik/.env/<FIELD>`. Nothing exports them globally; each consumer resolves its own reference (see "Secrets" in [`home/shared/.agents/AGENTS.md`](../../home/shared/.agents/AGENTS.md)). Log in once, then set up the tools that keep their own credentials:
 
 ```sh
 pass-cli login
@@ -143,7 +148,7 @@ pi (`~/.pi/agent/auth.json`), the Claude and Pi MCP configs and `things` resolve
 
 ## 10. Repos
 
-Clone the repositories declared in `~/.config/lager/config.toml`. Lager builds with Cargo from the mise Rust toolchain, the config comes from the symlinks step. Post-clone hooks install the tools built from those repos (helm among them) and set up nikbrunner/agents: its agent skills and the agent config links (Claude Code, Pi). From then on `dots link` links both repos:
+Clone the repositories declared in `~/.config/lager/config.toml`. Lager builds with Cargo from the mise Rust toolchain, the config comes from the symlinks step. Post-clone hooks install the tools built from those repos (helm among them). `dots link` links the dotfiles and agent setup into `~`:
 
 ```sh
 cargo install --git https://github.com/nikbrunner/lager --locked

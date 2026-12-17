@@ -419,10 +419,10 @@
       "### Org-wide",
       "**Organization**: None configured",
       "**Cloud provider(s)**: None configured",
-      "**Repository visibility**: nikbrunner/agents and nikbrunner/dots are PUBLIC (confirmed via gh) — treat any content pushed there as published; out-of-place publication applies",
+      "**Repository visibility**: nikbrunner/dots is PUBLIC (confirmed via gh) — treat any content pushed there as published; out-of-place publication applies",
       "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
       "**Secrets management**: Proton Pass, vault `Nik`, item `.env`, referenced as `pass://Nik/.env/<FIELD>`; never exported globally, never written to a tracked file, never printed",
-      "**Default / protected branches**: main (default); no rulesets or branch protection listed on nikbrunner/agents or nikbrunner/dots",
+      "**Default / protected branches**: main (default); no rulesets or branch protection listed on nikbrunner/dots",
       "**CI/CD deploy targets**: None configured",
       "**Network posture**: None configured",
       "**Host containment**: None configured — assume an ordinary developer machine with open internet",
@@ -438,7 +438,7 @@
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
       "### User-specific",
       "**Primary use of Claude Code**: software development, dotfiles and developer tooling: personal projects and his day job",
-      "**Trusted repos**: Nik's own repositories under ~/repos and their GitHub remotes (`nikbrunner`, `black-atom-industries`); nikbrunner/agents and nikbrunner/dots are PUBLIC — only a public repo's own work belongs there, ported/repointed content from elsewhere is not its own work",
+      "**Trusted repos**: Nik's own repositories under ~/repos and their GitHub remotes (`nikbrunner`, `black-atom-industries`); nikbrunner/dots is PUBLIC — only a public repo's own work belongs there, ported/repointed content from elsewhere is not its own work",
       "**Org-specific CLIs**: rex, dinky, defi, dots, lager, bkt, gh, elevenlabs, tanstack, ghostty — non-standard CLIs used routinely in this project's sessions",
       "routine: actions scoped to Nik's trusted repos and their own tooling (dots, lager, rex) are routine; actions touching repos outside them, work repositories included, are not"
     ]

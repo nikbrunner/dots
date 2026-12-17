@@ -1,20 +1,21 @@
 # Skills
 
-Global agent skills, read by Pi through `~/.agents/skills`. The `install.sh` of nikbrunner/agents
-links `~/.claude/skills` and `~/.claude-work/skills` here. Neither agent loads this file: Claude
-Code reads `*/SKILL.md`, and Pi ignores root `.md` files here.
+Global agent skills, read by Pi through `~/.agents/skills`. Stow links this folder at
+`~/.agents/skills`, `~/.claude/skills` and `~/.claude-work/skills`. Neither agent loads this file:
+Claude Code reads `*/SKILL.md`, and Pi ignores root `.md` files here.
 
 Skills Nik wrote carry the `nbr-` prefix, and each `name` matches its directory. They live in this
-folder itself, so a new one is in place as soon as its folder exists. The third-party skills they
-build on are links. The `skills-lock.json` of
-[nikbrunner/agents](https://github.com/nikbrunner/agents) records each source, and its `install.sh`
-links them in here. `plannotator-*` come from the Plannotator installer, and my work skills link in
-from my work agents repo; `tldraw-offline` and `terminal-browser` belong to their apps.
+folder itself (`home/shared/.agents/skills/`), so a new one is in place as soon as its folder exists.
+The third-party skills they build on are links. [`skills-lock.json`](../../../../skills-lock.json)
+records each source, and [`scripts/install-skills.sh`](../../../../scripts/install-skills.sh) links
+them in here; `dots pull` runs it too. `plannotator-*` come from the Plannotator installer, and my
+work skills link in from my work agents repo; `tldraw-offline` and `terminal-browser` belong to their
+apps.
 
 ## Map
 
 The map of how the skills call each other lives in the
-[nikbrunner/agents README](https://github.com/nikbrunner/agents#how-they-work-together).
+[agent README](../../../../docs/agents.md#how-they-work-together).
 
 ## Adding a skill
 

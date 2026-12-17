@@ -1,4 +1,4 @@
-# agents
+# Agent setup
 
 My agent setup: skills for Claude Code, Pi and anything else that reads `SKILL.md`, Claude
 Code mods, and the config of the agents I run. The skills encode how I plan, commit, open PRs and
@@ -13,7 +13,7 @@ set up repos, so they are opinionated by design. Take what fits.
 - [Instructions for agents](#instructions-for-agents)
 - [What is here](#what-is-here)
 - [Install the skills](#install-the-skills)
-- [Working copy](#working-copy)
+- [My machines](#my-machines)
   - [Third-party skills](#third-party-skills)
 - [Skills](#skills)
   - [How they work together](#how-they-work-together)
@@ -22,6 +22,7 @@ set up repos, so they are opinionated by design. Take what fits.
 - [Mods](#mods)
   - [dash](#dash)
   - [play](#play)
+  - [mcp](#mcp)
   - [Installing mods](#installing-mods)
   - [Third-party mods](#third-party-mods)
 - [Claude Code settings](#claude-code-settings)
@@ -33,7 +34,7 @@ set up repos, so they are opinionated by design. Take what fits.
 To have your coding agent set up parts of this repo for you, paste this into it:
 
 ```text
-Read https://github.com/nikbrunner/agents, starting with its README, and help me adopt parts of it into my own setup. It is Nik's personal setup, so I take pieces of it, and my own config stays mine.
+Read https://github.com/nikbrunner/dots, starting with docs/agents.md, and help me adopt parts of it into my own setup. It is Nik's personal setup, so I take pieces of it, and my own config stays mine.
 
 1. Ask which pieces I want, and read what I already have: my settings.json, skills and plugins.
 2. Show the changes you plan, including anything of mine that would change, and wait for my yes.
@@ -43,24 +44,27 @@ For each piece:
 
 - Skills: use the commands under "Install the skills", and first install what each skill's compatibility field requires.
 - Mods: use the commands under "Installing mods".
-- Settings: merge the keys I choose into my settings.json and keep my existing values unless I say otherwise. Read home/.claude/settings.json only for reference, since its paths and pass:// secret references work only on Nik's machines.
-- Status line: follow "Status line". It needs a clone, so ask me where to put it, and replace ~/repos/nikbrunner/agents with that path.
-- Instructions: treat home/.agents/AGENTS.md as a source of ideas. It describes Nik, so adapt what I like into my own file.
+- Settings: merge the keys I choose into my settings.json and keep my existing values unless I say otherwise. Read home/shared/.claude/settings.json only for reference, since its paths and pass:// secret references work only on Nik's machines.
+- Status line: follow "Status line". It needs a clone, so ask me where to put it, and replace ~/repos/nikbrunner/dots with that path.
+- Instructions: treat home/shared/.agents/AGENTS.md as a source of ideas. It describes Nik, so adapt what I like into my own file.
 
-Everything else installs without a clone. Clone only for the status line, or if I want to edit the skills or mods.
+Everything else installs without a clone. Clone dots only for the status line, or if I want to edit the skills or mods.
 
-install.sh, symlinks.yml and scripts/ are for Nik's machines, and they replace global config with links into this repo. Use them only if I explicitly want the whole setup, after showing me what scripts/symlinks.sh --dry-run would change. scripts/migrate-to-agents.sh is a one-time move for his machines and never applies to anyone else.
+dots link and scripts/install-skills.sh are for Nik's machines, and they replace global config with links into this repo. Use them only if I explicitly want the whole setup, after showing me what dots link --dry-run would change.
 ```
 
 ## What is here
 
-| Folder                     | Holds                                                                      |
-| -------------------------- | -------------------------------------------------------------------------- |
-| [`hooks`](hooks)           | The logic of every hook, one rule per TypeScript CLI                       |
-| [`mods`](mods)             | Claude Code mods, published as the `nbr` plugin marketplace                |
-| [`plugins`](plugins)       | Claude Code plugins for my own setup, in the same `nbr` marketplace        |
-| [`statusline`](statusline) | A Claude Code status line for subagents and the hooks that feed it         |
-| [`home`](home)             | Agent config that mirrors `~`: global `AGENTS.md`, skills, Claude Code, Pi |
+| Folder                                                                | Holds                                                                                      |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [`home/shared/.agents/hooks`](../home/shared/.agents/hooks)           | The logic of every hook, one rule per TypeScript CLI                                       |
+| [`home/shared/.claude/mods`](../home/shared/.claude/mods)             | Claude Code mods and plugins, published as the `nbr` marketplace: `dash`, `play` and `mcp` |
+| [`home/shared/.claude/statusline`](../home/shared/.claude/statusline) | A Claude Code status line for subagents and the hooks that feed it                         |
+| [`home/shared`](../home/shared)                                       | Agent config that mirrors `~`: global `AGENTS.md`, skills, Claude Code, Pi                 |
+
+The Node tooling at the repo root (`package.json`, `vite.config.ts`, `tsconfig.json`) runs the
+checks and tests for the hooks, Claude Code glue and Pi extensions with `npm run verify:full`. The
+[agent tooling guide](agents/AGENTS.md) covers how hook logic and glue are laid out.
 
 ## Install the skills
 
@@ -69,50 +73,54 @@ install.sh, symlinks.yml and scripts/ are for Nik's machines, and they replace g
 > menu, you can find them by typing `/nbr`, and names like `/commit` stay free for yours. I wish
 > more third-party skills did this.
 
-The skills sit in [`home/.agents/skills`](home/.agents/skills), next to the few third-party skills
-tracked there. [Skills](#skills) lists what each one needs installed first.
+The skills sit in [`home/shared/.agents/skills`](../home/shared/.agents/skills), next to the
+third-party skills linked there. [The skills README](../home/shared/.agents/skills/README.md)
+describes the folder, and [Skills](#skills) lists what each one needs installed first.
 
 All of them:
 
 ```sh
-npx skills add nikbrunner/agents
+npx skills add nikbrunner/dots
 ```
 
 One skill:
 
 ```sh
-npx skills add nikbrunner/agents --skill nbr-git-commit
+npx skills add nikbrunner/dots --skill nbr-git-commit
 ```
 
-`npx skills add nikbrunner/agents --list` shows everything with its description.
+`npx skills add nikbrunner/dots --list` shows everything with its description.
 
-## Working copy
+## My machines
 
-My machines run from a clone. `install.sh` links everything into place:
+My machines run from a clone of this repo. `dots link` links the config into `~`, and
+`scripts/install-skills.sh` restores the third-party skills:
 
 ```sh
-git clone https://github.com/nikbrunner/agents ~/repos/nikbrunner/agents
-~/repos/nikbrunner/agents/install.sh
+git clone https://github.com/nikbrunner/dots ~/repos/nikbrunner/dots
+~/repos/nikbrunner/dots/home/shared/.local/bin/dots link
+~/repos/nikbrunner/dots/scripts/install-skills.sh
 ```
 
-What it does:
+`dots pull` runs both steps along with package installation and repository refreshes.
 
-- Links the config in `home/` into `~`, as listed in [`symlinks.yml`](symlinks.yml). An existing
-  file is moved aside as `<name>.backup.<timestamp>`; [`scripts/symlinks.sh`](scripts/symlinks.sh)
-  does the linking and runs on its own too, and its `--dry-run` shows what would change. It is a
-  copy of the linker in my dots repo, whose `dots link` runs this one after its own.
-- Links the third-party skills from `skills-lock.json` into `~/.agents/skills`, removing links whose
-  skill no longer exists and never replacing a real file or directory.
-- Points `~/.claude/skills` and `~/.claude-work/skills` at `~/.agents/skills`.
+- `dots link` runs one Stow call over `home/shared/` and the machine folder. `~/.agents` links to
+  `home/shared/.agents`, and the files in `home/shared/.claude` and `home/shared/.pi/agent` link
+  into `~/.claude` and `~/.pi/agent`. A new `nbr-` skill needs no run: it lives in
+  `home/shared/.agents/skills`, and `~/.agents` already reaches it.
+- `scripts/install-skills.sh` installs the third-party skills from `skills-lock.json` into the
+  gitignored `.agents/skills/` at the repo root and links each one into
+  `home/shared/.agents/skills/`. It removes links whose skill no longer exists and never replaces a
+  real file or directory.
 
-Run it again after changing a `symlinks.yml` entry or a third-party skill. A new `nbr-` skill needs
-no run: it lives in `home/.agents/skills`, and `~/.agents` already links to `home/.agents`.
+Run `scripts/install-skills.sh` again after updating `skills-lock.json`, and `dots link` after
+changing a file or link in the home tree.
 
 ### Third-party skills
 
 The third-party skills I use, including the ones these skills depend on, are recorded in
-`skills-lock.json`. `install.sh` restores them into `.agents/skills/` (gitignored) and links them
-next to mine. Manage them from the repo root, then commit the lock:
+`skills-lock.json` at the repo root. `scripts/install-skills.sh` restores them into `.agents/skills/`
+(gitignored) and links them next to mine. Manage them from the repo root, then commit the lock:
 
 ```sh
 npx skills add <source> --skill <name> -a pi      # -a pi installs into .agents/skills
@@ -173,15 +181,17 @@ flowchart LR
 #### Voice
 
 `nbr-voice` holds how agents talk to me and how prose in my name reads, with a rewrite pass that
-`nbr-plan`, `nbr-create-pr` and Bob run on their drafts. Its rules sit in `references/rules.ts`, and
-`hooks/run voice [--scope reply|document|procedure]` checks prose against them, reading stdin or
-file paths. In Claude Code four hooks keep it in force. `voice-context` puts the skill and its
-conversation guide in context at session start and after compaction. `voice-reminder` adds a short
-checklist to every prompt. `voice` sends a reply back when it has a hard finding, and `voice-docs`
-does the same for the Markdown an agent writes. A fifth, `clear-and-warm` at the end of a turn, asks
-Sonnet twice, side by side, whether the final reply is clear and warm, and sends it back once when
-both runs say it isn't. It logs every verdict with the session's model to the git-ignored
-`logs/clear-and-warm.jsonl`. Pi runs the same checks through its extensions.
+`nbr-plan`, `nbr-create-pr` and Bob run on their drafts. Its rules sit in
+[`references/rules.ts`](../home/shared/.agents/skills/nbr-voice/references/rules.ts), and
+`~/.agents/hooks/run voice [--scope reply|document|procedure]` checks prose against them, reading
+stdin or file paths. In Claude Code four hooks keep it in force. `voice-context` puts the skill and
+its conversation guide in context at session start and after compaction. `voice-reminder` adds a
+short checklist to every prompt. `voice` sends a reply back when it has a hard finding, and
+`voice-docs` does the same for the Markdown an agent writes. A fifth, `clear-and-warm` at the end of
+a turn, asks Sonnet twice, side by side, whether the final reply is clear and warm, and sends it
+back once when both runs say it isn't. It logs every verdict with the session's model to the
+git-ignored `home/shared/.agents/logs/clear-and-warm.jsonl`. Pi runs the same checks through its
+extensions.
 
 #### A day with Bob
 
@@ -193,8 +203,8 @@ watches how much runs at once, and at day close offers to tear down sessions who
 which it does only on my yes.
 
 Every hour a cron job sends Bob `Bob check-in`, and Bob works through its
-[`checkin.md`](home/.agents/skills/nbr-bob/checkin.md): meetings, sessions, PRs, tickets and mail,
-the weekly. It tells me only what changed or needs me.
+[`checkin.md`](../home/shared/.agents/skills/nbr-bob/checkin.md): meetings, sessions, PRs, tickets
+and mail, the weekly. It tells me only what changed or needs me.
 
 #### A PR review
 
@@ -265,7 +275,7 @@ Install these first:
 
 | Dependency                                                          | Install                                                              | Used by                                                                                                     |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `nbr-voice`                                                         | `npx skills add nikbrunner/agents --skill nbr-voice`                 | `nbr-plan`, `nbr-create-pr`                                                                                 |
+| `nbr-voice`                                                         | `npx skills add nikbrunner/dots --skill nbr-voice`                   | `nbr-plan`, `nbr-create-pr`                                                                                 |
 | [`documentation-writer`](https://github.com/github/awesome-copilot) | `npx skills add github/awesome-copilot --skill documentation-writer` | `nbr-git-commit`, and through it `-buckets` and `-rebuild`                                                  |
 | [Plannotator](https://github.com/backnotprop/plannotator)           | see its README, it ships `plannotator-annotate`                      | `nbr-plan`; optional review in `nbr-git-commit`, `nbr-create-pr`, `nbr-review-pr`, `nbr-afk-implementation` |
 | `gh` or [`bkt`](https://github.com/avivsinai/bitbucket-cli)         | your package manager                                                 | `nbr-create-pr`                                                                                             |
@@ -282,7 +292,7 @@ How agents write for me, Bob and the daily notes, tasks in Things 3, and speech 
 
 | Skill                  | What it does                                                   | Requires                                                                                                        |
 | ---------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `nbr-voice`            | How agents talk to me and write in my name                     | Node, which `hooks/run` starts its checks with                                                                  |
+| `nbr-voice`            | How agents talk to me and write in my name                     | Node, which `~/.agents/hooks/run` starts its checks with                                                        |
 | `nbr-bob`              | Run Bob, my digital assistant, through the day across circles  | Rex, lager, `gh`, `nbr-activity`, `nbr-log`, `nbr-dispatch`                                                     |
 | `nbr-report-to-bob`    | Send this session's state to Bob                               | Claude Code; Rex across accounts                                                                                |
 | `nbr-activity`         | Collect one day's commits and GitHub activity                  | macOS, git, jq, `gh`                                                                                            |
@@ -297,7 +307,7 @@ How agents write for me, Bob and the daily notes, tasks in Things 3, and speech 
 
 ## Mods
 
-[`mods`](mods) holds my Claude Code mods, one plugin per folder.
+[`mods`](../home/shared/.claude/mods) holds my Claude Code mods and plugins, one plugin per folder.
 
 ### dash
 
@@ -307,8 +317,8 @@ How agents write for me, Bob and the daily notes, tasks in Things 3, and speech 
 </picture>
 
 A session dashboard above the prompt: workspace, git, agent, tasks, limits, cost and what the
-conversation is working on. `/dash` hides and shows it. [Its README](mods/dash/README.md) has the
-settings and the cost.
+conversation is working on. `/dash` hides and shows it.
+[Its README](../home/shared/.claude/mods/dash/README.md) has the settings and the cost.
 
 The dash shows a red badge next to the account when `DASH_BADGE` is set, with its value as the text.
 I set `DASH_BADGE=WORK` in the shell function that starts Claude Code with my work account.
@@ -316,16 +326,25 @@ I set `DASH_BADGE=WORK` in the shell function that starts Claude Code with my wo
 ### play
 
 `/play` reads the last reply aloud through ElevenLabs. It needs an ElevenLabs API key, `mpv` and
-`nc`; [its README](mods/play/README.md) has the setup.
+`nc`; [its README](../home/shared/.claude/mods/play/README.md) has the setup.
+
+### mcp
+
+The `mcp` plugin gives every Claude Code login the MCP servers defined in
+[`.mcp.json`](../home/shared/.claude/mods/mcp/.mcp.json). [Its README](../home/shared/.claude/mods/mcp/README.md)
+covers adding and changing one.
 
 ### Installing mods
 
-The repo is a plugin marketplace named `nbr`. Add it once, then install the mods you want:
+The repo is a plugin marketplace named `nbr`, defined in
+[`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json). Add it once, then install
+the mods you want:
 
 ```sh
-claude plugin marketplace add nikbrunner/agents
+claude plugin marketplace add nikbrunner/dots
 claude plugin install dash@nbr
 claude plugin install play@nbr   # optional: needs an ElevenLabs key, mpv and nc
+claude plugin install mcp@nbr
 ```
 
 To update, refresh the marketplace and then each mod:
@@ -342,7 +361,7 @@ To edit a mod and use it live, load it from a clone instead, as a colon-separate
 block of `~/.claude/settings.json`:
 
 ```json
-"CLAUDE_CODE_PLUGIN_DIRS": "~/repos/nikbrunner/agents/mods/dash:~/repos/nikbrunner/agents/mods/play",
+"CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/dash:~/.claude/mods/play",
 "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1"
 ```
 
@@ -358,7 +377,8 @@ claude plugin install cache-tax@claude-code-mods
 
 ## Claude Code settings
 
-My full settings are in [`home/.claude/settings.json`](home/.claude/settings.json). The main ones:
+My full settings are in
+[`home/shared/.claude/settings.json`](../home/shared/.claude/settings.json). The main ones:
 
 ```json
 {
@@ -403,22 +423,23 @@ for running subagents.
 Turning it off takes no setting of its own. `settings.json` has no `statusLine` block, and without
 one Claude Code shows only its footer. To do the same, delete the block.
 
-The subagent tracker is in [`statusline`](statusline): each running subagent gets a progress bar
-built from the `PROGRESS: n/m · step` lines it writes. Two hooks make subagents write them:
-`subagent-start.sh` asks for the lines when a subagent starts, and `post-tool-batch.sh` reminds it
-after 20 tool calls without one. They need `bash` and `jq`.
+The subagent tracker is in
+[`home/shared/.claude/statusline`](../home/shared/.claude/statusline): each running subagent gets a
+progress bar built from the `PROGRESS: n/m · step` lines it writes. Two hooks make subagents write
+them: `subagent-start.sh` asks for the lines when a subagent starts, and `post-tool-batch.sh`
+reminds it after 20 tool calls without one. They need `bash` and `jq`.
 
 Clone the repo, then point the settings at the scripts in the clone:
 
 ```sh
-git clone https://github.com/nikbrunner/agents ~/repos/nikbrunner/agents
+git clone https://github.com/nikbrunner/dots ~/repos/nikbrunner/dots
 ```
 
 ```json
 {
   "subagentStatusLine": {
     "type": "command",
-    "command": "~/repos/nikbrunner/agents/statusline/claude-subagent-statusline"
+    "command": "~/repos/nikbrunner/dots/home/shared/.claude/statusline/claude-subagent-statusline"
   },
   "hooks": {
     "SubagentStart": [
@@ -426,7 +447,7 @@ git clone https://github.com/nikbrunner/agents ~/repos/nikbrunner/agents
         "hooks": [
           {
             "type": "command",
-            "command": "~/repos/nikbrunner/agents/statusline/subagent-start.sh",
+            "command": "~/repos/nikbrunner/dots/home/shared/.claude/statusline/subagent-start.sh",
             "timeout": 5
           }
         ]
@@ -437,7 +458,7 @@ git clone https://github.com/nikbrunner/agents ~/repos/nikbrunner/agents
         "hooks": [
           {
             "type": "command",
-            "command": "~/repos/nikbrunner/agents/statusline/post-tool-batch.sh",
+            "command": "~/repos/nikbrunner/dots/home/shared/.claude/statusline/post-tool-batch.sh",
             "timeout": 5
           }
         ]
@@ -451,4 +472,4 @@ With a `hooks` block already in the file, add the two events to it.
 
 ## License
 
-MIT
+MIT. See [`LICENSE`](../LICENSE).
