@@ -80,16 +80,16 @@ describes the folder, and [Skills](#skills) lists what each one needs installed 
 All of them:
 
 ```sh
-npx skills add nikbrunner/dots
+npx skills add nikbrunner/dots --full-depth
 ```
 
 One skill:
 
 ```sh
-npx skills add nikbrunner/dots --skill nbr-git-commit
+npx skills add nikbrunner/dots --full-depth --skill nbr-git-commit
 ```
 
-`npx skills add nikbrunner/dots --list` shows everything with its description.
+`npx skills add nikbrunner/dots --full-depth --list` shows everything with its description.
 
 ## My machines
 
@@ -275,7 +275,7 @@ Install these first:
 
 | Dependency                                                          | Install                                                              | Used by                                                                                                     |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `nbr-voice`                                                         | `npx skills add nikbrunner/dots --skill nbr-voice`                   | `nbr-plan`, `nbr-create-pr`                                                                                 |
+| `nbr-voice`                                                         | `npx skills add nikbrunner/dots --full-depth --skill nbr-voice`      | `nbr-plan`, `nbr-create-pr`                                                                                 |
 | [`documentation-writer`](https://github.com/github/awesome-copilot) | `npx skills add github/awesome-copilot --skill documentation-writer` | `nbr-git-commit`, and through it `-buckets` and `-rebuild`                                                  |
 | [Plannotator](https://github.com/backnotprop/plannotator)           | see its README, it ships `plannotator-annotate`                      | `nbr-plan`; optional review in `nbr-git-commit`, `nbr-create-pr`, `nbr-review-pr`, `nbr-afk-implementation` |
 | `gh` or [`bkt`](https://github.com/avivsinai/bitbucket-cli)         | your package manager                                                 | `nbr-create-pr`                                                                                             |
