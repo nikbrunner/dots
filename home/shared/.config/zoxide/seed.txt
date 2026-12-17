@@ -28,7 +28,6 @@
 ~/repos/imfusion/projects
 ~/repos/imfusion/suite
 ~/repos/imfusion/websdk
-~/repos/nikbrunner/agents
 ~/repos/nikbrunner/bc-desktop-client
 ~/repos/nikbrunner/bc-web-client
 ~/repos/nikbrunner/bm
