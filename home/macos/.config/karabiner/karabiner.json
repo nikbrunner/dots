@@ -166,7 +166,7 @@
                         ]
                     },
                     {
-                        "description": "Space held + h/j/k/l to Arrows",
+                        "description": "Space (Internal Keyboard) or ` (Lofree HYZEN67) held + h/j/k/l to Arrows",
                         "manipulators": [
                             {
                                 "conditions": [
@@ -257,6 +257,56 @@
                                     {
                                         "halt": true,
                                         "key_code": "spacebar"
+                                    }
+                                ],
+                                "to_if_held_down": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            {
+                                                "product_id": 36,
+                                                "vendor_id": 14477
+                                            },
+                                            {
+                                                "product_id": 37,
+                                                "vendor_id": 14477
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "grave_accent_and_tilde",
+                                    "modifiers": {}
+                                },
+                                "parameters": {
+                                    "basic.to_delayed_action_delay_milliseconds": 180,
+                                    "basic.to_if_alone_timeout_milliseconds": 180,
+                                    "basic.to_if_held_down_threshold_milliseconds": 180
+                                },
+                                "to_after_key_up": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "to_delayed_action": { "to_if_canceled": [{ "key_code": "grave_accent_and_tilde" }] },
+                                "to_if_alone": [
+                                    {
+                                        "halt": true,
+                                        "key_code": "grave_accent_and_tilde"
                                     }
                                 ],
                                 "to_if_held_down": [
