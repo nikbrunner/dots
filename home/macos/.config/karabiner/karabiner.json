@@ -105,6 +105,67 @@
                         ]
                     },
                     {
+                        "description": "Right Alt: HYPER, Right Shift: MEH (Lofree HYZEN67)",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            {
+                                                "product_id": 36,
+                                                "vendor_id": 14477
+                                            },
+                                            {
+                                                "product_id": 37,
+                                                "vendor_id": 14477
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "right_option",
+                                    "modifiers": {}
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_shift",
+                                        "modifiers": ["left_command", "left_control", "left_option"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            {
+                                                "product_id": 36,
+                                                "vendor_id": 14477
+                                            },
+                                            {
+                                                "product_id": 37,
+                                                "vendor_id": 14477
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "right_shift",
+                                    "modifiers": {}
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_shift",
+                                        "modifiers": ["left_control", "left_option"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "description": "Space held + h/j/k/l to Arrows",
                         "manipulators": [
                             {
