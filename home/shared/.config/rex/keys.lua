@@ -21,6 +21,7 @@ local terminal = require("panes").terminal
 
 -- App
 rex.bind("cmd+;", "client.palette.toggle")
+rex.bind("alt+space", "pane.view_activity")
 rex.bind("shift+cmd+r", "client.config.reload")
 rex.bind("ctrl+shift+space", "client.quick_terminal.toggle")
 rex.bind("alt+o", "client.navigate.back")
@@ -44,7 +45,6 @@ rex.bind("alt+shift+l", "client.tab.move.forward")
 -- Panes
 rex.bind("alt+=", "pane.balance")
 rex.bind("alt+z", "pane.zoom")
-rex.bind("alt+a", "pane.view_activity")
 rex.bind("alt+esc", "pane.copy_mode.enter")
 rex.bind("cmd+space", "pane.go_to")
 rex.bind("ctrl+shift+h", "pane.move.left")
