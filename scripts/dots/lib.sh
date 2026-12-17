@@ -368,7 +368,7 @@ dots_stage_pi() {
     local repo_path="$1"
     local pi_sessions_dir="$HOME/.pi/agent/sessions"
     local pi_paths=(
-        "home/.pi/agent/settings.json"
+        "home/shared/.pi/agent/settings.json"
     )
 
     # Clean up old sessions (>2 days)
@@ -414,7 +414,7 @@ dots_stage_pi() {
 
 dots_stage_codex() {
     local repo_path="$1"
-    local codex_config="home/.codex/config.toml"
+    local codex_config="home/shared/.codex/config.toml"
 
     if [[ -z $(git -C "$repo_path" status --porcelain "$codex_config" 2>/dev/null) ]]; then
         return 1
@@ -502,7 +502,7 @@ dots_stage_helm_config() {
 
 dots_stage_claude_settings() {
     local repo_path="$1"
-    local claude_settings="home/.claude/settings.json"
+    local claude_settings="home/shared/.claude/settings.json"
 
     if [[ -z $(git -C "$repo_path" status --porcelain "$claude_settings" 2>/dev/null) ]]; then
         return 1

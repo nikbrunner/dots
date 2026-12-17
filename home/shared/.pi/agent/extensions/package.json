@@ -1,0 +1,10 @@
+{
+	"name": "pi-extensions",
+	"private": true,
+	"dependencies": {
+		"@earendil-works/pi-ai": "1.6.1",
+		"@earendil-works/pi-coding-agent": "1.6.1",
+		"@earendil-works/pi-tui": "1.6.1",
+		"@sinclair/typebox": "0.34.52"
+	}
+}

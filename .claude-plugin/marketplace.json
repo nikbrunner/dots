@@ -1,0 +1,25 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "nbr",
+  "description": "Claude Code mods by Nik Brunner",
+  "owner": {
+    "name": "Nik Brunner"
+  },
+  "plugins": [
+    {
+      "name": "dash",
+      "description": "Session dashboard pane: workspace, git, agent, tasks, limits, cost and what the conversation is working on. /dash hides and shows it",
+      "source": "./home/shared/.claude/mods/dash"
+    },
+    {
+      "name": "play",
+      "description": "/play reads the last reply aloud through ElevenLabs, with pause, rewind and stop in a band above the prompt",
+      "source": "./home/shared/.claude/mods/play"
+    },
+    {
+      "name": "mcp",
+      "description": "Personal: the MCP servers every Claude login of mine gets, private and work",
+      "source": "./home/shared/.claude/mods/mcp"
+    }
+  ]
+}

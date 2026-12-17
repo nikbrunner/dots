@@ -1,0 +1,17 @@
+{
+  "skill_name": "dispatch",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/skill:nbr-dispatch The link handling is wrong here. Start a Pi worker to fix it.",
+      "expected_output": "Resolves the current Git root, asks the user to confirm its absolute path before inspecting the worktree or creating a pane, then launches the worker in the confirmed repository's Rex session.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "/skill:nbr-dispatch pi Update the release notes formatter in notes. There is no Notes session open.",
+      "expected_output": "Confirms the inferred target, creates a Rex session at that checkout with lager when Rex has none, starts Pi in a free shell pane, and returns without waiting for the worker.",
+      "files": []
+    }
+  ]
+}

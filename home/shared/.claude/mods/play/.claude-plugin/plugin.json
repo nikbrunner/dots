@@ -1,0 +1,5 @@
+{
+  "name": "play",
+  "description": "/play reads the last reply aloud through ElevenLabs, with pause, rewind and stop in a band above the prompt",
+  "types": "./types/index.d.ts"
+}

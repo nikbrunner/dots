@@ -5,7 +5,6 @@ set -e
 
 # Get the dots directory
 DOTS_DIR="${DOTS_DIR:-$HOME/repos/nikbrunner/dots}"
-AGENTS_DIR="${AGENTS_DIR:-$HOME/repos/nikbrunner/agents}"
 
 # Source shared libraries
 # shellcheck disable=SC1091
@@ -121,6 +120,9 @@ cmd_pull() {
 	# ── Phase 3: Update symlinks ──
 	echo ""
 	log_section "Phase 3: Update symlinks"
+	if ! "$DOTS_DIR/scripts/install-skills.sh"; then
+		log_warn "Skill installation finished with errors"
+	fi
 	cmd_link
 
 	# ── Phase 4: Pull all repos ──
@@ -604,7 +606,7 @@ _commit_chores() {
 	fi
 }
 
-# Commit routine changes in dots and agents: fonts, themes, lazy-lock, bookmarks, agent settings
+# Commit routine changes in dots: fonts, themes, lazy-lock, bookmarks, agent settings
 cmd_chores() {
 	log_section "Dots Chores"
 	echo ""
@@ -620,6 +622,9 @@ cmd_chores() {
 		[dots_stage_gitconfig_delta]="gitconfig.delta"
 		[dots_stage_helm_config]="helm"
 		[dots_stage_zoxide]="zoxide"
+		[dots_stage_pi]="pi"
+		[dots_stage_codex]="codex"
+		[dots_stage_claude_settings]="claude-settings"
 	)
 	local dots_pairs=() stager
 	for stager in "${!stagers[@]}"; do
@@ -634,12 +639,6 @@ cmd_chores() {
 	fi
 
 	_commit_chores "$DOTS_DIR" "update routine dotfiles" "${dots_pairs[@]}"
-
-	if [[ -d "$AGENTS_DIR/.git" ]]; then
-		echo ""
-		_commit_chores "$AGENTS_DIR" "update routine agent config" \
-			dots_stage_pi=pi dots_stage_codex=codex dots_stage_claude_settings=claude-settings
-	fi
 
 	echo ""
 	echo "────────────────────────────────────────────────"
@@ -908,16 +907,12 @@ cmd_link() {
 	local stow_args=(--restow --target "$HOME" --dir "$DOTS_DIR/home")
 	[[ "$dry_run" == true ]] && stow_args+=(--simulate)
 
+	if [[ "$dry_run" == false ]]; then
+		mkdir -p "$HOME/.claude" "$HOME/.claude/hooks" "$HOME/.claude-work" "$HOME/.pi/agent" "$HOME/.config" "$HOME/.local/bin" "$HOME/repos/nikbrunner"
+	fi
+
 	echo "→ Linking dotfiles..."
 	stow "${stow_args[@]}" "${packages[@]}"
-
-	if [[ -x "$AGENTS_DIR/scripts/symlinks.sh" ]]; then
-		echo ""
-		echo "→ Creating agents symlinks..."
-		"$AGENTS_DIR/scripts/symlinks.sh" "$@"
-	else
-		log_warn "agents repo not found at $AGENTS_DIR — skipping its symlinks"
-	fi
 }
 
 # Shared push function

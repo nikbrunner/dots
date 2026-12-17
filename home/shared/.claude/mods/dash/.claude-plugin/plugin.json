@@ -1,0 +1,5 @@
+{
+  "name": "dash",
+  "description": "Session dashboard pane: workspace, git, agent, tasks, limits, cost and what the conversation is working on. /dash hides and shows it",
+  "types": "./types/index.d.ts"
+}

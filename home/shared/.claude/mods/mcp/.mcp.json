@@ -1,0 +1,61 @@
+{
+  "mcpServers": {
+    "fff": {
+      "type": "stdio",
+      "command": "/Users/brunner/.local/bin/fff-mcp",
+      "args": [],
+      "env": {}
+    },
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "/Users/brunner/.local/bin/chrome-dev",
+      "args": ["mcp"],
+      "env": {}
+    },
+    "claude-design": {
+      "type": "http",
+      "url": "https://api.anthropic.com/v1/design/mcp"
+    },
+    "exa": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "-c",
+        "EXA_API_KEY=$(pass-cli item view pass://Nik/.env/EXA_API_KEY) || exit 1; export EXA_API_KEY; exec exa-mcp-server"
+      ],
+      "env": {}
+    },
+    "superlogical": {
+      "type": "http",
+      "url": "https://www.superlogical.com/rex/community-mcp"
+    },
+    "details": {
+      "type": "http",
+      "url": "https://api.details.so/mcp"
+    },
+    "apple-music": {
+      "type": "stdio",
+      "command": "/Users/brunner/.local/bin/applemusic-mcp",
+      "args": ["serve", "--level", "api"],
+      "env": {}
+    },
+    "FLUX": {
+      "type": "http",
+      "url": "https://mcp.bfl.ai"
+    },
+    "mobbin": {
+      "type": "http",
+      "url": "https://api.mobbin.com/mcp"
+    },
+    "excalidraw": {
+      "type": "http",
+      "url": "https://api.excalidraw.com/api/v1/mcp"
+    },
+    "paper": {
+      "type": "stdio",
+      "command": "/Applications/Paper.app/Contents/Resources/app.asar.unpacked/dist/cli-bin/darwin-arm64/paper",
+      "args": ["mcp"],
+      "env": {}
+    }
+  }
+}

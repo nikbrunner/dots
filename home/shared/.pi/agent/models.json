@@ -1,0 +1,41 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "delta": {
+      "name": "ImFusion:Delta",
+      "baseUrl": "http://delta.imfusion.com:8000/v1",
+      "api": "openai-completions",
+      "apiKey": "!pass-cli item view pass://Nik/.env/DELTA_API_KEY",
+      "models": [
+        {
+          "id": "Qwen/Qwen4-35B-A3B",
+          "name": "Qwen4-35B-A3B",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+          "contextWindow": 307200,
+          "maxTokens": 32768
+        }
+      ]
+    },
+    "openrouter": {
+      "modelOverrides": {
+        "anthropic/claude-opus-5": {
+          "promptCache": { "short": 300, "long": 3600 }
+        },
+        "anthropic/claude-sonnet-5.5": {
+          "promptCache": { "short": 300, "long": 3600 }
+        },
+        "anthropic/claude-haiku-5.5": {
+          "promptCache": { "short": 300, "long": 3600 }
+        },
+        "google/gemini-4-neon": {
+          "promptCache": { "short": 300, "long": 300 }
+        },
+        "deepseek/deepseek-v4.1-flash-1017": {
+          "promptCache": { "short": 7200, "long": 7200 }
+        }
+      }
+    }
+  }
+}

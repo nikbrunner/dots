@@ -1,0 +1,63 @@
+{
+  "theme": "system",
+  "lastChangelogVersion": "1.10.0",
+  "packages": [
+    "npm:pi-web-access",
+    "npm:@ff-labs/pi-fff",
+    {
+      "source": "npm:@plannotator/pi-extension",
+      "skills": []
+    },
+    "npm:pi-ask-user",
+    "npm:pi-mcp-adapter",
+    "npm:pi-subagents",
+    "npm:@narumitw/pi-accounts",
+    "npm:@narumitw/pi-usage",
+    "npm:@juicesharp/rpiv-advisor",
+    "npm:pi-zentui",
+    "npm:pi-lens",
+    "npm:@juicesharp/rpiv-todo",
+    "npm:@nilskluewer/pi-cache-guard",
+    "npm:@jadelclemens/pi-vim",
+    "npm:pi-fzfp"
+  ],
+  "extensions": ["extensions/ask-user-inline.ts", "extensions/model-price.ts", "-builtin:mcp"],
+  "defaultProvider": "openrouter",
+  "enabledModels": [
+    "openrouter/google/gemini-4-neon",
+    "openrouter/anthropic/claude-opus-5",
+    "openrouter/anthropic/claude-sonnet-5.5",
+    "openrouter/anthropic/claude-haiku-5.5",
+    "delta/Qwen/Qwen4-35B-A3B",
+    "openrouter/deepseek/deepseek-v4.1-flash-1214"
+  ],
+  "hideThinkingBlock": true,
+  "compaction": {
+    "enabled": true
+  },
+  "defaultThinkingLevel": "high",
+  "tuiMode": "fullscreen",
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "quietStartup": true,
+  "enableInstallTelemetry": false,
+  "enableSkillCommands": true,
+  "editorPaddingX": 1,
+  "collapseChangelog": true,
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:@narumitw/pi-accounts\",\"scope\":\"user\"}": "0.54.13",
+    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.71.3",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.2"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  },
+  "defaultModel": "deepseek/deepseek-v4.1-flash-1214"
+}
