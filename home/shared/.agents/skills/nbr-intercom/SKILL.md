@@ -8,7 +8,7 @@ description:
   or turns up an issue that belongs there.
 compatibility:
   Requires Claude Code cross-session messaging (ListAgents and SendMessage); the rex CLI to find
-  panes and reach Pi, Codex or sessions under another Claude config dir.
+  panes and reach Pi or sessions under another Claude config dir.
 ---
 
 # Intercom
@@ -57,7 +57,7 @@ dir and harness:
 
 Use Rex to settle which `ListAgents` name belongs to which repo, to read a peer's state when that
 saves a question, and to find a peer `ListAgents` misses: a session under another
-`CLAUDE_CONFIG_DIR` (such as `cc work`), or a Pi or Codex agent.
+`CLAUDE_CONFIG_DIR` (such as `cc work`), or a Pi agent.
 
 When neither lists a session in that repo, the message has no receiver. Tell the user.
 

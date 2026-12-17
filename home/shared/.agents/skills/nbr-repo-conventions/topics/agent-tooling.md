@@ -58,12 +58,9 @@ keep a description that names their triggers.
 ## Agent hooks
 
 - Read the host's current hook docs before adding or adapting a hook:
-  [Claude Code](https://code.claude.com/docs/en/hooks),
-  [Codex](https://learn.chatgpt.com/docs/hooks).
+  [Claude Code](https://code.claude.com/docs/en/hooks).
 - Read existing registrations first. When the project already covers an event, adapt that
   registration instead of stacking a second hook on it.
-- Codex runs project hooks only after the project is trusted and each script is approved through
-  `/hooks`. A changed hook script needs that review again.
 
 ## Feedback loops
 

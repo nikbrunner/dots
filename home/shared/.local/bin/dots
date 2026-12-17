@@ -623,7 +623,6 @@ cmd_chores() {
 		[dots_stage_helm_config]="helm"
 		[dots_stage_zoxide]="zoxide"
 		[dots_stage_pi]="pi"
-		[dots_stage_codex]="codex"
 		[dots_stage_claude_settings]="claude-settings"
 	)
 	local dots_pairs=() stager

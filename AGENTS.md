@@ -64,7 +64,7 @@ Black Atom Livery owns theme provisioning. The tracked `home/shared/.config/blac
 
 ## Key Files
 
-- Agent config (Claude Code, Pi, Codex, OpenCode, the global `AGENTS.md`, skills and Claude Code mods) lives in [nikbrunner/agents](https://github.com/nikbrunner/agents) at `~/repos/nikbrunner/agents`, which has its own `symlinks.yml` and `scripts/symlinks.sh`. `dots link` runs that linker after Stow, and `dots chores` commits the routine agent config changes there.
+- Agent config (Claude Code, Pi, the global `AGENTS.md`, skills and Claude Code mods) lives in [nikbrunner/agents](https://github.com/nikbrunner/agents) at `~/repos/nikbrunner/agents`, which has its own `symlinks.yml` and `scripts/symlinks.sh`. `dots link` runs that linker after Stow, and `dots chores` commits the routine agent config changes there.
 - `home/shared/.local/bin/dots`: Main CLI implementation (dispatcher + `cmd_pull`, `cmd_push`, `cmd_chores`, `cmd_link`)
 - `scripts/dots/lib.sh` — Shared library (config loading, repo helpers, chore staging functions)
 - `scripts/dots/packages.sh` — Package installation, inventory, and confirmation-gated purge

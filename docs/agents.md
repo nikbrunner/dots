@@ -1,6 +1,6 @@
 # agents
 
-My agent setup: skills for Claude Code, Pi, Codex and anything else that reads `SKILL.md`, Claude
+My agent setup: skills for Claude Code, Pi and anything else that reads `SKILL.md`, Claude
 Code mods, and the config of the agents I run. The skills encode how I plan, commit, open PRs and
 set up repos, so they are opinionated by design. Take what fits.
 
@@ -54,13 +54,13 @@ install.sh, symlinks.yml and scripts/ are for Nik's machines, and they replace g
 
 ## What is here
 
-| Folder                     | Holds                                                                             |
-| -------------------------- | --------------------------------------------------------------------------------- |
-| [`hooks`](hooks)           | The logic of every hook, one rule per TypeScript CLI                              |
-| [`mods`](mods)             | Claude Code mods, published as the `nbr` plugin marketplace                       |
-| [`plugins`](plugins)       | Claude Code plugins for my own setup, in the same `nbr` marketplace               |
-| [`statusline`](statusline) | A Claude Code status line for subagents and the hooks that feed it                |
-| [`home`](home)             | Agent config that mirrors `~`: global `AGENTS.md`, skills, Claude Code, Pi, Codex |
+| Folder                     | Holds                                                                      |
+| -------------------------- | -------------------------------------------------------------------------- |
+| [`hooks`](hooks)           | The logic of every hook, one rule per TypeScript CLI                       |
+| [`mods`](mods)             | Claude Code mods, published as the `nbr` plugin marketplace                |
+| [`plugins`](plugins)       | Claude Code plugins for my own setup, in the same `nbr` marketplace        |
+| [`statusline`](statusline) | A Claude Code status line for subagents and the hooks that feed it         |
+| [`home`](home)             | Agent config that mirrors `~`: global `AGENTS.md`, skills, Claude Code, Pi |
 
 ## Install the skills
 
@@ -115,7 +115,7 @@ The third-party skills I use, including the ones these skills depend on, are rec
 next to mine. Manage them from the repo root, then commit the lock:
 
 ```sh
-npx skills add <source> --skill <name> -a codex   # -a codex installs into .agents/skills
+npx skills add <source> --skill <name> -a pi      # -a pi installs into .agents/skills
 npx skills update -p
 npx skills remove <name>
 ```

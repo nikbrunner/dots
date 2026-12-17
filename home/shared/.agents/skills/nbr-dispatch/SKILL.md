@@ -2,8 +2,8 @@
 name: nbr-dispatch
 description:
   Start a coding agent in a repository's Rex session, or close that session once its work is done.
-  Use when the user or a skill dispatches, spawns or hands off a task to Claude Code, Pi or Codex,
-  or tears a session down.
+  Use when the user or a skill dispatches, spawns or hands off a task to Claude Code or Pi, or tears
+  a session down.
 compatibility: Requires Rex and lager.
 ---
 
@@ -72,7 +72,7 @@ iter.nvim review, for one) belongs to the tab too, and a split of it lands insid
 one line into the pane:
 
 ```sh
-line="claude -n '$name' \"\$(cat '$brief')\""    # with config_dir: env CLAUDE_CONFIG_DIR='$config_dir' claude …; Pi or Codex: $harness "$(cat '$brief')"
+line="claude -n '$name' \"\$(cat '$brief')\""    # with config_dir: env CLAUDE_CONFIG_DIR='$config_dir' claude …; Pi: $harness "$(cat '$brief')"
 rex send -s "$session" -b "$block" "$line" && rex send-key -s "$session" -b "$block" Enter
 ```
 

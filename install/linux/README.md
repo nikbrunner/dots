@@ -108,14 +108,13 @@ Secrets stay in Proton Pass (vault `Nik`, item `.env`) and are referenced as `pa
 
 ```sh
 pass-cli login
-opencode auth login   # once per provider (OpenRouter, Cerebras, OpenCode); paste the key from: pass-cli item view pass://Nik/.env/<FIELD>
 ```
 
-pi (`~/.pi/agent/auth.json`), the Codex and Claude MCP configs and `things` resolve their `pass://` references on their own.
+pi (`~/.pi/agent/auth.json`), the Claude and Pi MCP configs and `things` resolve their `pass://` references on their own.
 
 ## 8. Repos
 
-Clone the repositories declared in `~/.config/lager/config.toml`. Lager builds with Cargo from the mise Rust toolchain, the config comes from the symlinks step. Post-clone hooks install the tools built from those repos (helm among them) and set up nikbrunner/agents: its agent skills and the agent config links (Claude Code, Pi, Codex, OpenCode). From then on `dots link` links both repos:
+Clone the repositories declared in `~/.config/lager/config.toml`. Lager builds with Cargo from the mise Rust toolchain, the config comes from the symlinks step. Post-clone hooks install the tools built from those repos (helm among them) and set up nikbrunner/agents: its agent skills and the agent config links (Claude Code, Pi). From then on `dots link` links both repos:
 
 ```sh
 cargo install --git https://github.com/nikbrunner/lager --locked
