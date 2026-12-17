@@ -80,6 +80,7 @@ The agent setup lives under `home/shared/` at the paths it links to in `~`:
 - `home/shared/.pi/agent/`: Pi settings, MCP, keybindings and `extensions/`
 - `.claude-plugin/marketplace.json`: `nbr` marketplace manifest for `home/shared/.claude/mods/*`
 - `scripts/install-skills.sh`: restores third-party skills from `skills-lock.json` into repo-root `.agents/skills/` and links them into `home/shared/.agents/skills/`; `dots pull` runs it
+- `.agents/skills/`: project skills for this repo: `manage-dots` adds or removes config files in the home tree; `agent-tooling` wires MCP servers, hooks, plugins, extensions and skills for Claude Code and Pi
 - `docs/agents.md`, `docs/agents/AGENTS.md`: agent setup README and tooling guide
 
 ### Black Atom Theme Integration

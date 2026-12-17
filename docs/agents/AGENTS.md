@@ -4,6 +4,10 @@ My agent setup: skills in `home/shared/.agents/skills/`, hooks in `home/shared/.
 `home/shared/.claude/mods/` and harness config in `home/shared/`. The [agent README](../agents.md)
 says what each part is.
 
+Project skills for this repo live in `.agents/skills/`: `manage-dots` adds or removes config files
+in the home tree, and `agent-tooling` wires MCP servers, hooks, plugins, extensions and skills for
+Claude Code and Pi.
+
 ## This repo is public
 
 Nothing from my employer goes in: no company name, repo, ticket key, colleague or work path.

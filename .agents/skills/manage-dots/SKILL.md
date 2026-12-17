@@ -1,12 +1,13 @@
 ---
-name: dots-manage
-description: Add or remove a config file from dots symlink management
+name: manage-dots
+description: Add or remove a config file from the dots home tree
 argument-hint: "add <path> | remove <path>"
 ---
 
-# Dots Manage
+# Manage dots
 
-Add or remove a config file from the dotfiles repository.
+Add or remove a config file from the dotfiles repository. For agent capabilities such as MCP
+servers, hooks, plugins, extensions or skills, use `agent-tooling` instead.
 
 ## Usage
 
