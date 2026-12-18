@@ -331,6 +331,3 @@ it.
   Check the `superlogical` MCP first for an existing feedback post and link it. Reproduce a
   suspected Rex bug in isolation before calling it one or offering to report it: the cause may sit
   in my own tool or a dependency.
-- **Standalone Claude Design** (until 2026-12-14, when it shuts down). Remnants of older design work
-  may sit in standalone projects (claude.ai/design, the `claude-design` MCP tools). Read them there
-  when I point at one; all new work is a design artifact.
