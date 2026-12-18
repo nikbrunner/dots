@@ -1,6 +1,6 @@
 // Records a web page as a looping animated WebP on a virtual clock. Usage: see ../references/browser.md.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -102,25 +102,11 @@ try {
     if (step.press) await page.keyboard.press(step.press);
   }
 
-  const encode =
-    values.quality === "lossless"
-      ? ["-define", "webp:lossless=true"]
-      : ["-quality", values.quality];
-  execFileSync("magick", [
-    "-delay",
-    `1x${values.fps}`,
-    "-loop",
-    "0",
-    join(work, "f*.png"),
-    ...encode,
-    "-define",
-    "webp:method=4",
-    values.out,
-  ]);
-  const kb = Math.round(statSync(values.out).size / 1024);
-  console.log(
-    `${values.out}: ${count} frames at ${values.fps} fps, ${(t / 1000).toFixed(2)}s, ${kb} KB`,
-  );
+  const encoder = join(import.meta.dirname, "encode.mjs");
+  const quality = values.quality === "lossless" ? [] : [values.quality];
+  execFileSync(process.execPath, [encoder, work, values.fps, values.out, ...quality], {
+    stdio: "inherit",
+  });
 } finally {
   await browser.close();
   rmSync(work, { recursive: true, force: true });

@@ -4,7 +4,7 @@
 and steps a virtual clock 20 ms per frame, then encodes the clip. Before each screenshot it pauses
 every CSS animation and transition and sets it to the clock, so transitions show every in-between
 state however long a screenshot takes. It needs `playwright` resolvable from the working directory
-and `magick` on the path, and never starts the app: ask the person to start the dev server or
+and `img2webp` on the path, and never starts the app: ask the person to start the dev server or
 Storybook when nothing is listening.
 
 Animation driven by JavaScript timers or `requestAnimationFrame` runs on the real clock, so its

@@ -6,7 +6,7 @@ description:
   animate a terminal or Neovim session, a web page, or a native app window, or to make a video
   walkthrough."
 compatibility:
-  Requires ImageMagick. Terminal clips need VHS and ffmpeg, browser clips Node and Playwright,
+  Requires Node, `img2webp` (brew `webp`) and ImageMagick. Terminal clips need VHS and ffmpeg, browser clips Node and Playwright,
   native app clips ffmpeg on macOS (AVFoundation) or Cap's `cap` CLI. Videos need `cap`.
 argument-hint: "<terminal | browser | native> [what to show]"
 allowed-tools: Read Write Bash
@@ -40,9 +40,8 @@ in `nbr-repo-conventions` describes. Each lane's reference says how it switches 
 3. Record each scheme into a fresh directory in the scratchpad; the lane's reference writes
    `<out>.webp`.
 4. Encode lossless first, as below. Flat UI and terminal text compress best that way. When the clip
-   is too large, encode again with `-quality 80` in place of `-define webp:lossless=true` and keep
-   the smaller file. Still too large: shorten the motion, or keep every second frame and encode with
-   `1x<fps/2>`.
+   is too large, encode again with the quality `80` as a last argument and keep the smaller file.
+   Still too large: shorten the motion, or keep every second frame and encode with half the `<fps>`.
 5. Split the clip into frames in the scratchpad and look at four or five across it:
 
    ```sh
@@ -71,10 +70,12 @@ A README clip whose behavior a release changed is recorded again in the same rel
 Every lane ends in this command, with `<fps>` matching the capture:
 
 ```sh
-magick -delay 1x<fps> -loop 0 '<frames>/f*.png' -define webp:lossless=true -define webp:method=4 <out>.webp
+node <skill-dir>/scripts/encode.mjs <frames> <fps> <out>.webp
 ```
 
-`magick` merges identical consecutive frames into one longer frame, so pauses cost almost nothing.
+It merges identical consecutive frames into one longer frame, so pauses cost almost nothing, and it
+feeds `img2webp` one frame at a time. Encode with this script only: `magick` loads every frame of a
+clip at once, and two large clips fill the machine's memory and swap.
 
 ## Video
 
