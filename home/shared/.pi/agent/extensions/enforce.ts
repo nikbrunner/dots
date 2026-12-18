@@ -14,9 +14,7 @@ export default function (pi: ExtensionAPI) {
       weekday: "long",
     });
 
-    return {
-      systemPrompt:
-        (event.systemPrompt ?? "") + `\n\nCurrent date/time: ${datetime}\n\n${REMINDER}`,
-    };
+    event.systemPromptOptions.sections["skills-reminder"] =
+      `Current date/time: ${datetime}\n\n${REMINDER}`;
   });
 }

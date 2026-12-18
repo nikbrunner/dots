@@ -8,6 +8,7 @@ home/shared/.config/bm/organize-cache.json
 home/shared/.config/bm/sort-cache.json
 home/shared/.config/bm/*.db-shm
 home/shared/.config/bm/*.db-wal
+home/shared/.config/ponytail/band/
 home/linux/.config/clipse/clipboard_history.json
 home/linux/.config/clipse/clipse.log
 home/linux/.config/clipse/tmp_files

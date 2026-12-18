@@ -1,12 +1,31 @@
 import { test } from "vite-plus/test";
-import { addPromptReactionInstruction } from "../lib/prompt-reaction.ts";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import enforce from "../enforce.ts";
+import promptReaction from "../prompt-reaction.ts";
 
-test("preserves the system prompt and adds the opening reaction rules", () => {
-	const result = addPromptReactionInstruction("Base system prompt");
+type Handler = (event: object, ctx: object) => unknown;
 
-	if (!result.startsWith("Base system prompt\n\n")) {
-		throw new Error("Expected the base system prompt to remain unchanged");
+const start = async (extension: (pi: ExtensionAPI) => void) => {
+	const handlers: Record<string, Handler> = {};
+	extension({ on: (name: string, h: Handler) => (handlers[name] = h) } as unknown as ExtensionAPI);
+	const sections: Record<string, string> = {};
+	const returned = await handlers.before_agent_start({ systemPrompt: "Base", systemPromptOptions: { sections } }, {});
+	if (returned !== undefined) {
+		throw new Error("Expected a prompt section, since a returned systemPrompt drops every other section");
 	}
+	return sections;
+};
+
+test("adds the date and the skills reminder as a prompt section", async () => {
+	const result = (await start(enforce))["skills-reminder"];
+	if (!/^Current date\/time: .+\n\n.+/.test(result)) {
+		throw new Error("Expected the date followed by the reminder");
+	}
+});
+
+test("adds the opening reaction rules as a prompt section", async () => {
+	const result = (await start(promptReaction))["prompt-reaction"];
+
 	if (!result.includes("Before any tool call")) {
 		throw new Error("Expected reactions to precede tool calls");
 	}
