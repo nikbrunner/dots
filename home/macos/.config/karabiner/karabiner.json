@@ -250,9 +250,9 @@
                                     "modifiers": { "optional": ["any"] }
                                 },
                                 "parameters": {
-                                    "basic.to_delayed_action_delay_milliseconds": 165,
-                                    "basic.to_if_alone_timeout_milliseconds": 165,
-                                    "basic.to_if_held_down_threshold_milliseconds": 165
+                                    "basic.to_delayed_action_delay_milliseconds": 120,
+                                    "basic.to_if_alone_timeout_milliseconds": 300,
+                                    "basic.to_if_held_down_threshold_milliseconds": 120
                                 },
                                 "to_after_key_up": [
                                     {
@@ -265,7 +265,6 @@
                                 "to_delayed_action": { "to_if_canceled": [{ "key_code": "spacebar" }] },
                                 "to_if_alone": [
                                     {
-                                        "halt": true,
                                         "key_code": "spacebar"
                                     }
                                 ],
@@ -300,9 +299,9 @@
                                     "modifiers": {}
                                 },
                                 "parameters": {
-                                    "basic.to_delayed_action_delay_milliseconds": 165,
-                                    "basic.to_if_alone_timeout_milliseconds": 165,
-                                    "basic.to_if_held_down_threshold_milliseconds": 165
+                                    "basic.to_delayed_action_delay_milliseconds": 120,
+                                    "basic.to_if_alone_timeout_milliseconds": 300,
+                                    "basic.to_if_held_down_threshold_milliseconds": 120
                                 },
                                 "to_after_key_up": [
                                     {
@@ -315,7 +314,6 @@
                                 "to_delayed_action": { "to_if_canceled": [{ "key_code": "grave_accent_and_tilde" }] },
                                 "to_if_alone": [
                                     {
-                                        "halt": true,
                                         "key_code": "grave_accent_and_tilde"
                                     }
                                 ],
