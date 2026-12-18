@@ -64,6 +64,7 @@ rex.bind("alt+cmd+r", "popup_plannotator")
 rex.bind("cmd+t", "livery_apply")
 
 -- Review in iter.nvim (iter/review.lua, written by `:Iter rex install`), aimed at this pane.
+require("iter.review").setup({ placement = "popup", toggle = true, width = 1, height = 1 })
 rex.bind("cmd+r", "iter_review")
 
 -- Annotate (plannotator/annotate.lua). A key's options choose where its review opens; with toggle, the key also hides a popup it opened and brings it back.
