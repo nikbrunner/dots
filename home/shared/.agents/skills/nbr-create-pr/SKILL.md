@@ -3,7 +3,8 @@ name: nbr-create-pr
 description:
   "Write or update a pull request in a fixed shape: a slice title, a flat trigger-word list for what
   changed, tests added (e2e per scenario), how to test, optional screenshots and design-file
-  changes, open decisions. Drafts locally, waits for approval, then publishes."
+  changes, open decisions. Drafts locally, waits for approval, then publishes. Also use to merge a
+  PR."
 compatibility: Requires the gh CLI for GitHub or bkt for Bitbucket, and the nbr-voice skill.
 argument-hint: "[optional PR number or URL]"
 user-invocable: true
@@ -43,6 +44,9 @@ merge. Everything in it is a short bullet a reviewer scans top to bottom.
    when publishing.
 5. **Publish** only after explicit approval: push the branch if commits are local (ask first), set
    the title and body with the platform CLI, and give the PR link.
+6. **Merge** only when the user asks: check the PR's merge state, rebase only when the platform
+   requires it, confirm with the user, then merge with the platform CLI (`bkt pr merge`,
+   `gh pr merge`), so the PR closes as merged.
 
 ## Template
 
