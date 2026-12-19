@@ -250,9 +250,9 @@
                                     "modifiers": { "optional": ["any"] }
                                 },
                                 "parameters": {
-                                    "basic.to_delayed_action_delay_milliseconds": 120,
+                                    "basic.to_delayed_action_delay_milliseconds": 135,
                                     "basic.to_if_alone_timeout_milliseconds": 300,
-                                    "basic.to_if_held_down_threshold_milliseconds": 120
+                                    "basic.to_if_held_down_threshold_milliseconds": 135
                                 },
                                 "to_after_key_up": [
                                     {
@@ -265,6 +265,13 @@
                                 "to_delayed_action": { "to_if_canceled": [{ "key_code": "spacebar" }] },
                                 "to_if_alone": [
                                     {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "halt": true,
                                         "key_code": "spacebar"
                                     }
                                 ],
