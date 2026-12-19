@@ -20,6 +20,7 @@
     "dark": "github"
   },
   "displayOptions": {
-    "inputMethod": "drag"
+    "inputMethod": "pinpoint",
+    "textSize": 15
   }
 }
