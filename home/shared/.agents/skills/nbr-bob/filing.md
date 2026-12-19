@@ -69,7 +69,8 @@ Every change to a note follows these, whether it comes from a report, a paste, o
 - **Parents follow children.** All children ticked: tick the parent. A child reopened or added: the
   parent goes back to `[~]`. Done work takes no new children: a merged PR or a resolved ticket stays
   `[x]`, whatever follow-ups come after it.
-- **Deferred work** is `[>]` and carries into the next note.
+- **Migration** moves a todo into the next note and turns it `[>]` in the note it left, in one step,
+  whatever its state. No past note keeps an open `[ ]` or `[~]`.
 - **Nik's part decides the box.** A started todo is `[~]`; it is `[x]` once Nik's part is over, at
   least for today, even when others still have to act. A nested bullet then says what it waits on,
   such as `waits on review`.
