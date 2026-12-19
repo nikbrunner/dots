@@ -8,7 +8,8 @@ description:
   hooks, Lefthook, migrating from Husky or native hooks), releases, a changelog, or dependency
   upgrades. Inspect first, propose concrete files, and write only what is approved. Use
   nbr-repo-audit for read-only checks."
-argument-hint: "[full | agent-tooling | git | npm-project | docs-structure | releases | dependencies | free text]"
+argument-hint:
+  "[full | agent-tooling | git | npm-project | docs-structure | releases | dependencies | free text]"
 ---
 
 # Set up a repo

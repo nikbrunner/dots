@@ -6,8 +6,9 @@ description:
   animate a terminal or Neovim session, a web page, or a native app window, or to make a video
   walkthrough."
 compatibility:
-  Requires Node, `img2webp` (brew `webp`) and ImageMagick. Terminal clips need VHS and ffmpeg, browser clips Node and Playwright,
-  native app clips ffmpeg on macOS (AVFoundation) or Cap's `cap` CLI. Videos need `cap`.
+  Requires Node, `img2webp` (brew `webp`) and ImageMagick. Terminal clips need VHS and ffmpeg,
+  browser clips Node and Playwright, native app clips ffmpeg on macOS (AVFoundation) or Cap's `cap`
+  CLI. Videos need `cap`.
 argument-hint: "<terminal | browser | native> [what to show]"
 allowed-tools: Read Write Bash
 ---

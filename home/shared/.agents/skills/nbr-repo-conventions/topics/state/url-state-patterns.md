@@ -70,11 +70,7 @@ hydration and DOM side effects.
 ```tsx
 // use-color-mode.ts
 import { useHydrated, useRouter, useSearch } from "@tanstack/react-router";
-import {
-  colorModeSchema,
-  defaultColorMode,
-  type ColorMode,
-} from "@/types/style";
+import { colorModeSchema, defaultColorMode, type ColorMode } from "@/types/style";
 
 export function useColorMode() {
   const router = useRouter();
@@ -82,8 +78,7 @@ export function useColorMode() {
   const hydrated = useHydrated();
 
   // Priority: URL param > localStorage > default
-  const colorMode =
-    search.colorMode ?? getFromStorage(hydrated) ?? defaultColorMode;
+  const colorMode = search.colorMode ?? getFromStorage(hydrated) ?? defaultColorMode;
 
   useEffect(
     function applyColorModeAfterHydration() {

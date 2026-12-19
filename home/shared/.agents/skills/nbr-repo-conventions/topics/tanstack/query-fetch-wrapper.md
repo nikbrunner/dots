@@ -12,10 +12,7 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
 }
 
-export async function apiClient(
-  endpoint: string,
-  options: RequestOptions = {},
-): Promise<unknown> {
+export async function apiClient(endpoint: string, options: RequestOptions = {}): Promise<unknown> {
   const { body, headers, ...rest } = options;
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {

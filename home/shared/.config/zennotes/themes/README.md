@@ -1,8 +1,7 @@
 # ZenNotes themes
 
-Each subfolder here is a theme. Drop one in and it shows up under
-**Settings → Appearance → Custom themes** (edits apply live). The folder name is
-the theme's id, so `my-theme/` → "my-theme".
+Each subfolder here is a theme. Drop one in and it shows up under **Settings → Appearance → Custom
+themes** (edits apply live). The folder name is the theme's id, so `my-theme/` → "my-theme".
 
 ## Layout
 
@@ -26,14 +25,14 @@ my-theme/
 }
 ```
 
-`modes` is `"light"`, `"dark"`, or `"both"`. `preview` colors are only used for
-the swatch on the Settings card. A missing manifest is fine — the theme is then
-named after its folder and assumed to support both modes.
+`modes` is `"light"`, `"dark"`, or `"both"`. `preview` colors are only used for the swatch on the
+Settings card. A missing manifest is fine — the theme is then named after its folder and assumed to
+support both modes.
 
 ## theme.css
 
-Only the **active** theme's CSS is loaded, so you can use `:root` unscoped.
-Put dark-mode overrides under `[data-theme-mode="dark"]`:
+Only the **active** theme's CSS is loaded, so you can use `:root` unscoped. Put dark-mode overrides
+under `[data-theme-mode="dark"]`:
 
 ```css
 :root {
@@ -53,8 +52,8 @@ You can also write any other CSS (fonts, backgrounds, component tweaks).
 
 ## Fonts & images
 
-Reference files that live beside `theme.css` with the `zen-theme://` scheme
-(the host is your folder name). Remote URLs are not loaded.
+Reference files that live beside `theme.css` with the `zen-theme://` scheme (the host is your folder
+name). Remote URLs are not loaded.
 
 ```css
 @font-face {

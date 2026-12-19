@@ -32,18 +32,9 @@ type Props = React.ButtonHTMLAttributes<HTMLButtonElement> &
     children: React.ReactNode;
   };
 
-export function Button({
-  variant,
-  size,
-  className,
-  children,
-  ...props
-}: Props) {
+export function Button({ variant, size, className, children, ...props }: Props) {
   return (
-    <button
-      className={cx(buttonVariants({ variant, size }), className)}
-      {...props}
-    >
+    <button className={cx(buttonVariants({ variant, size }), className)} {...props}>
       {children}
     </button>
   );

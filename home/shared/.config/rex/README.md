@@ -1,16 +1,24 @@
 # Rex
 
-The Lua in this folder (`init.lua` and the modules it requires) is read by the Rex server, so it works in every client.
+The Lua in this folder (`init.lua` and the modules it requires) is read by the Rex server, so it
+works in every client.
 
 ## Where a binding goes
 
-Every key binding is a `rex.bind` in `keys.lua`. The top of that file says how to find an action's name, bind or unbind a key, and load the change.
+Every key binding is a `rex.bind` in `keys.lua`. The top of that file says how to find an action's
+name, bind or unbind a key, and load the change.
 
 - A key for an action, with or without arguments: `rex.bind(key, action, args)`.
-- A key that decides at press time whether Rex or the focused program gets it: `rex.bind` with a Lua function. Returning `false` hands the key to the program.
+- A key that decides at press time whether Rex or the focused program gets it: `rex.bind` with a Lua
+  function. Returning `false` hands the key to the program.
 - New behavior is a `rex.action` in a module, and its key goes in `keys.lua`.
 
-The Mac app's Settings → Shortcuts stays empty. A shortcut set there wins over `keys.lua` for the same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes those shortcuts to `shortcuts.json`, which lives in dots at `macos/Library/Application Support/com.superlogical.rex/Shortcuts/` and is linked into `~/Library/Application Support/com.superlogical.rex/`, so one set by accident shows up in `git diff`.
+The Mac app's Settings → Shortcuts stays empty. A shortcut set there wins over `keys.lua` for the
+same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes those shortcuts to
+`shortcuts.json`, which lives in dots at
+`macos/Library/Application Support/com.superlogical.rex/Shortcuts/` and is linked into
+`~/Library/Application Support/com.superlogical.rex/`, so one set by accident shows up in
+`git diff`.
 
 ## Files
 
@@ -29,8 +37,10 @@ The Mac app's Settings → Shortcuts stays empty. A shortcut set there wins over
 ## Working on it
 
 - Lua changes take effect with `rex config reload` or Reload Config in the palette.
-- The app holds `shortcuts.json` in memory and rewrites the whole file on every change in Settings. Quit Rex before editing it by hand, and start it again afterwards.
-- `rex actions` lists the server's action names. The app's actions (palette, tabs, sidebar, settings, navigation) come from its client:
+- The app holds `shortcuts.json` in memory and rewrites the whole file on every change in Settings.
+  Quit Rex before editing it by hand, and start it again afterwards.
+- `rex actions` lists the server's action names. The app's actions (palette, tabs, sidebar,
+  settings, navigation) come from its client:
 
   ```sh
   rex -C "$(rex client ls --json | jq -r '.clients[] | select(.info.kind == "app") | .client_id' | head -1)" actions

@@ -248,11 +248,7 @@ export const FilterContextProvider = ({
     setMobileFiltersOpen,
   };
 
-  return (
-    <FilterContext.Provider value={value}>
-      {children(value)}
-    </FilterContext.Provider>
-  );
+  return <FilterContext.Provider value={value}>{children(value)}</FilterContext.Provider>;
 };
 
 // Usage in a route/container:

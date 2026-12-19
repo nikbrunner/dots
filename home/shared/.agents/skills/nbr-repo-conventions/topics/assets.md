@@ -52,10 +52,7 @@ is the fallback:
 
 ```html
 <picture>
-  <source
-    media="(prefers-color-scheme: dark)"
-    srcset="docs/assets/banner-dark.svg"
-  />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg" />
   <img alt="<project>: <tagline>" src="docs/assets/banner-light.svg" />
 </picture>
 ```

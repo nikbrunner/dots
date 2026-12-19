@@ -44,10 +44,7 @@ Single query + derived memoized values + multiple mutations. Returns
 const TOPIC = "brands" as const;
 const queryKey = (keys: string[] = []) => [TOPIC, ...keys] as const;
 
-type UseBrandsOptions = Omit<
-  Partial<UseQueryOptions<Brand[]>>,
-  "queryKey" | "queryFn"
->;
+type UseBrandsOptions = Omit<Partial<UseQueryOptions<Brand[]>>, "queryKey" | "queryFn">;
 
 export const useBrands = (options: UseBrandsOptions = {}) => {
   const query = useQuery({
@@ -120,8 +117,7 @@ const useSetCustomization = (options = {}) => {
   return useMutation({
     ...options,
     mutationKey: queryKey(["customization"]),
-    mutationFn: (customization) =>
-      storeSetting(["customization"], customization),
+    mutationFn: (customization) => storeSetting(["customization"], customization),
   });
 };
 
@@ -153,9 +149,7 @@ export const useSetSettings = {
 
 ```tsx
 // use-settings.lib.ts -- pure functions, no hooks
-const assortmentPriceSettings = (
-  settings: Settings,
-): AssortmentPriceSettings => {
+const assortmentPriceSettings = (settings: Settings): AssortmentPriceSettings => {
   const hasAutomatic = settings.assortment.type === AssortmentType.Automatic;
   return hasAutomatic ? settings.assortment.priceSettings : fallbackSettings;
 };
@@ -402,9 +396,7 @@ function RouteComponent() {
   const { api } = Route.useRouteContext();
 
   // Suspense query — guaranteed data, no loading states
-  const { data } = useSuspenseQuery(
-    api.products.getBySlug({ variables: { slug: params.slug } }),
-  );
+  const { data } = useSuspenseQuery(api.products.getBySlug({ variables: { slug: params.slug } }));
 
   return <ProductDetail product={data} />;
 }

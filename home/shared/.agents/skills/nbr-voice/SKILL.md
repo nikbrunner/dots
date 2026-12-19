@@ -33,6 +33,5 @@ words, with no umbrella label (`foundations`, `improvements`, `polish`) standing
 [`references/rules.ts`](references/rules.ts) lists the words and patterns that mark machine-written
 text, each with its plain fix. Read it before a draft or durable prose goes out.
 `~/.agents/hooks/run voice` runs those rules from `home/shared/.agents/hooks/` in this repo. In
-Claude Code a Stop hook runs it on every reply, and a
-document hook runs it on every Markdown file an agent writes. A phrase you discuss rather than use
-goes in backticks.
+Claude Code a Stop hook runs it on every reply, and a document hook runs it on every Markdown file
+an agent writes. A phrase you discuss rather than use goes in backticks.

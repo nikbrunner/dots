@@ -35,9 +35,9 @@ frames; record it again.
 ## Capture with Cap
 
 `cap` takes a window's ID and needs no crop or Retina math. It films the screen area of that window,
-so whatever covers the window lands in the clip, the person's other work included. Keep the window in
-front for the whole capture, and look at the frames before anything else happens to them. Delete a
-recording that caught another window. `cap doctor` confirms the permission.
+so whatever covers the window lands in the clip, the person's other work included. Keep the window
+in front for the whole capture, and look at the frames before anything else happens to them. Delete
+a recording that caught another window. `cap doctor` confirms the permission.
 
 ```sh
 cd <scratchpad-dir>
@@ -63,8 +63,8 @@ sips --matchTo '/System/Library/ColorSync/Profiles/sRGB Profile.icc' frames/f000
 `sips` converts from the display's color profile, which the WebP encode drops. Give each still its
 own duration with `img2webp -loop 0 -d <ms> -lossless <still> ... -o <out>.webp`.
 
-A terminal app that draws pixels through the Kitty graphics protocol needs this lane, since VHS shows
-none. Run it in a kitty panel, which stays on top and leaves the keyboard focus where it is:
+A terminal app that draws pixels through the Kitty graphics protocol needs this lane, since VHS
+shows none. Run it in a kitty panel, which stays on top and leaves the keyboard focus where it is:
 
 ```sh
 kitten panel --edge=none --layer=overlay --focus-policy=not-allowed --columns=1300px --lines=725px \
