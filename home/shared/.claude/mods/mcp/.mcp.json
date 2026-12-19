@@ -21,7 +21,7 @@
       "command": "sh",
       "args": [
         "-c",
-        "EXA_API_KEY=$(pass-cli item view pass://Nik/.env/EXA_API_KEY) || exit 1; export EXA_API_KEY; exec exa-mcp-server"
+        "EXA_API_KEY=$(pass-cli item view pass://Nik/.env/EXA_API_KEY) || exit 1; export EXA_API_KEY; exec exa-mcp-server tools=web_search_exa,web_search_advanced_exa,web_fetch_exa"
       ],
       "env": {}
     },
