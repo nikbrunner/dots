@@ -103,29 +103,29 @@ Held back
 
 Afterwards: `make chores` commits the held-back routine files (from AGENTS.md)
 
-Reply: "go" (all) · "go fix" (all + every finding) · "go 1,2" · "F1 yes / F2 no" ·
-"merge 1+2" · "move 45f9ae4 to [1]" · "reword 2: ..." · "drop 2" · "include mise.lock"
+Reply: "go" (all buckets and findings) · "go 1,2" · "F1 no" · "merge 1+2" ·
+"move 45f9ae4 to [1]" · "reword 2: ..." · "drop 2" · "include mise.lock"
 ```
 
 Each bucket shows its commit message exactly as it will be written (subject line; add the body
 indented below it when there is one) and every path with either "whole file" or its hunk IDs plus a
 short hint. Findings sit under the bucket they belong to. Leave out sections that are empty.
 
-Two reviews can answer the report:
+The last line of the reply is one question in prose. In Rex (`REX_BLOCK` is set) it reads "Do you
+want to review the commits in iter before I make them?" A "no" counts as "go". A "yes" approves the
+split and starts the [iter review](#review-in-iter), one bucket at a time. Outside Rex it reads
+"Shall I commit these buckets?"
 
-- "review": when `command -v plannotator` succeeds, the Reply line also offers `· "review"`. It runs
-  `plannotator review --diff-type uncommitted` over the whole worktree diff.
-- iter, in Rex: the report opens an iter review first, as `nbr-git-commit` step 4 describes. An iter
-  approval counts as "go".
+When `command -v plannotator` succeeds, the Reply line also offers `· "review"`. It runs
+`plannotator review --diff-type uncommitted` over the whole worktree diff. Its annotations are
+checked against the code. Fix one on a bucket's hunk where it holds. Answer one on a Held back file,
+without an edit. Edits from annotations are new hunks that belong to no bucket: assign each to a
+bucket or to Held back. The hunk IDs change, so run `hunks.py list` again, re-review the changed
+files, and print the report again.
 
-Their annotations are checked against the code. Fix one on a bucket's hunk where it holds. Answer
-one on a Held back file, without an edit. Edits from annotations are new hunks that belong to no
-bucket: assign each to a bucket or to Held back. The hunk IDs change, so run `hunks.py list` again,
-re-review the changed files, and print the report again.
-
-Unanswered findings count as declined; "go fix" accepts every finding along with every bucket. A
-prior approval does not carry to a re-planned report: after "merge", "move" or "reword", print the
-changed buckets again and wait.
+Approving a bucket accepts its findings too; name one to decline it ("F1 no"). Unanswered findings
+on approved buckets are fixed before the commit. A prior approval does not carry to a re-planned
+report: after "merge", "move" or "reword", print the changed buckets again and wait.
 
 **Autocommit.** Only when the user's invoking message explicitly says to commit without asking:
 still print the report, then commit every bucket that carries no finding. Buckets with findings wait
@@ -134,13 +134,28 @@ for an answer.
 ## 6. Commit
 
 The reply to the report approves every bucket it names: commit them in a row without asking again
-per commit. When the pre-staged bucket [0] is not approved, `git restore --staged` its paths before
-the first commit.
+per commit, unless the user chose the [iter review](#review-in-iter). When the pre-staged bucket [0]
+is not approved, `git restore --staged` its paths before the first commit.
 
 For each approved bucket, in order, run nbr-git-commit's Commit section with the bucket as the
 approved paths. Stage hunks with `hunks.py stage`, whole files with `git add` / `git rm`. After each
 commit, also check that the remaining buckets' IDs still appear in `hunks.py list`; a missing one
 means a hook pulled it in, so stop and report before the next bucket.
+
+### Review in iter
+
+Each bucket is reviewed on its own, right before its commit:
+
+1. Apply the bucket's accepted findings and stage it, and nothing else.
+2. Load `review-with-iter` and run its call without a `base`. End the turn with the bucket's number,
+   its commit message, and the hint that `gs` in iter's file tree shows only the staged changes.
+3. An iter approval commits this bucket. Then stage the next one and open its review.
+4. On iter feedback, check each annotation against the code. Fix the ones that hold, stage the fixes
+   by fresh `hunks.py list` IDs, and open the review of the same bucket again.
+
+"Commit the rest" ends the reviews and commits the remaining buckets in a row.
+
+### Keep commits apart
 
 **Untracked files of later buckets.** Hook runners such as lefthook stash unstaged edits before
 running, but leave untracked files in place, so a later bucket's new test runs against this bucket's
@@ -169,8 +184,8 @@ uncommitted, the push saves nothing, and a pop would apply an older stash. A fai
 run: report the bucket and the failure, and offer to fold the fix into that commit with
 `git commit --amend` before the next bucket.
 
-After the last bucket, run the routine from step 2 when the reply approved it ("go" or "go fix" for
-all, or naming it).
+After the last bucket, run the routine from step 2 when the reply approved it ("go" for all, or
+naming it).
 
 Finish with `git log --oneline -<n>` for the commits just made and `git status --short` for what is
 left.

@@ -177,8 +177,8 @@ The answer decides what comes next:
 - An approval that may refer to something else, such as a reply to a later message or a side topic:
   ask again.
 
-Accepted findings are applied before the commit; unanswered findings count as declined. A prior
-approval does not carry over to a changed plan. A caller with its own gate
+An approval accepts the findings too, and they are applied before the commit; name one to decline it
+("F1 no"). A prior approval does not carry over to a changed plan. A caller with its own gate
 (`nbr-git-commit-buckets`) replaces this step.
 
 "Commit and push" approves the message in advance: skip the stop, commit, push, and report the
