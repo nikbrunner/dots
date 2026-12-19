@@ -1,8 +1,8 @@
 # Agent setup
 
-My agent setup: skills for Claude Code, Pi and anything else that reads `SKILL.md`, Claude
-Code mods, and the config of the agents I run. The skills encode how I plan, commit, open PRs and
-set up repos, so they are opinionated by design. Take what fits.
+My agent setup: skills for Claude Code, Pi and anything else that reads `SKILL.md`, Claude Code
+mods, and the config of the agents I run. The skills encode how I plan, commit, open PRs and set up
+repos, so they are opinionated by design. Take what fits.
 
 > [!TIP]
 > Want to use parts of this with your own agent? Paste it
@@ -69,18 +69,18 @@ checks and tests for the hooks, Claude Code glue and Pi extensions with `npm run
 ## Install the skills
 
 > [!NOTE]
-> Every skill here starts with `nbr-`. That prefix is a namespace: my skills sit together in the `/`
-> menu, you can find them by typing `/nbr`, and names like `/commit` stay free for yours. I wish
-> more third-party skills did this.
+> Every skill I publish here starts with `nbr-`. That prefix is a namespace: my skills sit together
+> in the `/` menu, you can find them by typing `/nbr`, and names like `/commit` stay free for yours.
+> I wish more third-party skills did this.
 
 The skills sit in [`home/shared/.agents/skills`](../home/shared/.agents/skills), next to the
 third-party skills linked there. [The skills README](../home/shared/.agents/skills/README.md)
 describes the folder, and [Skills](#skills) lists what each one needs installed first.
 
-All of them:
+All of mine:
 
 ```sh
-npx skills add nikbrunner/dots --full-depth
+npx skills add nikbrunner/dots --full-depth --skill 'nbr-*'
 ```
 
 One skill:
@@ -89,7 +89,8 @@ One skill:
 npx skills add nikbrunner/dots --full-depth --skill nbr-git-commit
 ```
 
-`npx skills add nikbrunner/dots --full-depth --list` shows everything with its description.
+`npx skills add nikbrunner/dots --full-depth --list` shows every skill in the repo with its
+description, the third-party ones included.
 
 ## My machines
 
@@ -109,9 +110,8 @@ git clone https://github.com/nikbrunner/dots ~/repos/nikbrunner/dots
   into `~/.claude` and `~/.pi/agent`. A new `nbr-` skill needs no run: it lives in
   `home/shared/.agents/skills`, and `~/.agents` already reaches it.
 - `scripts/install-skills.sh` installs the third-party skills from `skills-lock.json` into the
-  gitignored `.agents/skills/` at the repo root and links each one into
-  `home/shared/.agents/skills/`. It removes links whose skill no longer exists and never replaces a
-  real file or directory.
+  tracked `.agents/skills/` at the repo root and links each one into `home/shared/.agents/skills/`.
+  It removes links whose skill no longer exists and never replaces a real file or directory.
 
 Run `scripts/install-skills.sh` again after updating `skills-lock.json`, and `dots link` after
 changing a file or link in the home tree.
@@ -119,8 +119,9 @@ changing a file or link in the home tree.
 ### Third-party skills
 
 The third-party skills I use, including the ones these skills depend on, are recorded in
-`skills-lock.json` at the repo root. `scripts/install-skills.sh` restores them into `.agents/skills/`
-(gitignored) and links them next to mine. Manage them from the repo root, then commit the lock:
+`skills-lock.json` at the repo root. `scripts/install-skills.sh` restores them into
+`.agents/skills/` and links them next to mine. Manage them from the repo root, then commit the lock
+together with the skill files and links:
 
 ```sh
 npx skills add <source> --skill <name> -a pi      # -a pi installs into .agents/skills
@@ -246,30 +247,31 @@ note from it, and `nbr-changelog-things` logs it as Things items.
 
 How I plan, commit, open PRs, set up repos and run coding agents.
 
-| Skill                    | What it does                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| `nbr-plan`               | Grill an idea, then write a plan I can read without the code, one slice per commit  |
-| `nbr-afk-implementation` | Finish approved implementation work autonomously while you are away                 |
-| `nbr-git-commit`         | Commit with selective staging, a review pass and an approval gate                   |
-| `nbr-git-commit-buckets` | Sort a dirty working tree into atomic commits                                       |
-| `nbr-git-commit-rebuild` | Rewrite a run of commits into clean atomic ones                                     |
-| `nbr-create-pr`          | Draft and publish a pull request                                                    |
-| `nbr-how-to-test`        | Write a black-box acceptance testing checklist                                      |
-| `nbr-repo-conventions`   | Conventions for personal projects, by topic                                         |
-| `nbr-repo-setup`         | Set up repo tooling from those conventions                                          |
-| `nbr-repo-audit`         | Audit a repo against those conventions without changing it                          |
-| `nbr-glossary`           | Extract a DDD-style glossary from the conversation                                  |
-| `nbr-adr`                | Record decisions as small ADRs, or migrate a repo's docs into them                  |
-| `nbr-handoff`            | Compact the conversation into a handoff document                                    |
-| `nbr-ootl`               | Bring me back into the loop: the initial brief and what happened since              |
-| `nbr-self-reflection`    | Turn a correction into a durable improvement                                        |
-| `nbr-slow-mode`          | Slow down for learning and human decisions                                          |
-| `nbr-record-clip`        | Record motion as a dark and light looping WebP, or a video with `cap`               |
-| `nbr-dispatch`           | Start a coding agent in a Rex session, and close the session without losing work    |
-| `nbr-review-pr`          | Review a GitHub PR or a branch against the repo conventions                         |
-| `nbr-intercom`           | Talk directly to an agent session running in another repo                           |
-| `nbr-nvim-dev`           | Neovim and Lua development workflow                                                 |
-| `nbr-bkt`                | Bitbucket in my setup: token auth, Data Center limits, PR screenshots, landing a PR |
+| Skill                    | What it does                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| `nbr-plan`               | Grill an idea, then write a plan I can read without the code, one slice per commit |
+| `nbr-afk-implementation` | Finish approved implementation work autonomously while you are away                |
+| `nbr-git-commit`         | Commit with selective staging, a review pass and an approval gate                  |
+| `nbr-git-commit-buckets` | Sort a dirty working tree into atomic commits                                      |
+| `nbr-git-commit-rebuild` | Rewrite a run of commits into clean atomic ones                                    |
+| `nbr-create-pr`          | Draft and publish a pull request                                                   |
+| `nbr-how-to-test`        | Write a black-box acceptance testing checklist                                     |
+| `nbr-repo-conventions`   | Conventions for personal projects, by topic                                        |
+| `nbr-repo-setup`         | Set up repo tooling from those conventions                                         |
+| `nbr-repo-audit`         | Audit a repo against those conventions without changing it                         |
+| `nbr-glossary`           | Extract a DDD-style glossary from the conversation                                 |
+| `nbr-adr`                | Record decisions as small ADRs, or migrate a repo's docs into them                 |
+| `nbr-handoff`            | Compact the conversation into a handoff document                                   |
+| `nbr-research`           | Investigate a question against primary sources and save a cited note               |
+| `nbr-ootl`               | Bring me back into the loop: the initial brief and what happened since             |
+| `nbr-self-reflection`    | Turn a correction into a durable improvement                                       |
+| `nbr-slow-mode`          | Slow down for learning and human decisions                                         |
+| `nbr-record-clip`        | Record motion as a dark and light looping WebP, or a video with `cap`              |
+| `nbr-dispatch`           | Start a coding agent in a Rex session, and close the session without losing work   |
+| `nbr-review-pr`          | Review a GitHub PR or a branch against the repo conventions                        |
+| `nbr-intercom`           | Talk directly to an agent session running in another repo                          |
+| `nbr-nvim-dev`           | Neovim and Lua development workflow                                                |
+| `nbr-bkt`                | Bitbucket in my setup: token auth, Data Center limits                              |
 
 Install these first:
 
@@ -331,8 +333,8 @@ I set `DASH_BADGE=WORK` in the shell function that starts Claude Code with my wo
 ### mcp
 
 The `mcp` plugin gives every Claude Code login the MCP servers defined in
-[`.mcp.json`](../home/shared/.claude/mods/mcp/.mcp.json). [Its README](../home/shared/.claude/mods/mcp/README.md)
-covers adding and changing one.
+[`.mcp.json`](../home/shared/.claude/mods/mcp/.mcp.json).
+[Its README](../home/shared/.claude/mods/mcp/README.md) covers adding and changing one.
 
 ### Installing mods
 
@@ -377,8 +379,8 @@ claude plugin install cache-tax@claude-code-mods
 
 ## Claude Code settings
 
-My full settings are in
-[`home/shared/.claude/settings.json`](../home/shared/.claude/settings.json). The main ones:
+My full settings are in [`home/shared/.claude/settings.json`](../home/shared/.claude/settings.json).
+The main ones:
 
 ```json
 {
@@ -423,11 +425,10 @@ for running subagents.
 Turning it off takes no setting of its own. `settings.json` has no `statusLine` block, and without
 one Claude Code shows only its footer. To do the same, delete the block.
 
-The subagent tracker is in
-[`home/shared/.claude/statusline`](../home/shared/.claude/statusline): each running subagent gets a
-progress bar built from the `PROGRESS: n/m · step` lines it writes. Two hooks make subagents write
-them: `subagent-start.sh` asks for the lines when a subagent starts, and `post-tool-batch.sh`
-reminds it after 20 tool calls without one. They need `bash` and `jq`.
+The subagent tracker is in [`home/shared/.claude/statusline`](../home/shared/.claude/statusline):
+each running subagent gets a progress bar built from the `PROGRESS: n/m · step` lines it writes. Two
+hooks make subagents write them: `subagent-start.sh` asks for the lines when a subagent starts, and
+`post-tool-batch.sh` reminds it after 20 tool calls without one. They need `bash` and `jq`.
 
 Clone the repo, then point the settings at the scripts in the clone:
 
@@ -472,4 +473,5 @@ With a `hooks` block already in the file, add the two events to it.
 
 ## License
 
-MIT. See [`LICENSE`](../LICENSE).
+MIT. See [`LICENSE`](../LICENSE). The installed skills in `.agents/skills/` keep their authors'
+licenses, listed in [`THIRD_PARTY_LICENSES`](../THIRD_PARTY_LICENSES).
