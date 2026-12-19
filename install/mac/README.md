@@ -238,6 +238,13 @@ Only relevant if you'll be committing changes to this repo. Format selected file
   sudo scutil --set HostName <name>
   ```
 
+- [ ] **Tailscale next to a work VPN** - Turn off "Use Tailscale DNS" in Tailscale and send only the tailnet's names to it, so Rex still finds its remote hosts. `tailscale dns status` shows the tailnet name as the suffix:
+
+  ```sh
+  sudo mkdir -p /etc/resolver
+  echo "nameserver 100.100.100.100" | sudo tee /etc/resolver/<tailnet>.ts.net
+  ```
+
 - [ ] **Neovim** - Run `bob install stable && bob use stable`
 - [ ] **Karabiner-Elements** - Grant permissions, import rules
 - [ ] **Keyboard** - Set key repeat rate / delay in System Settings
