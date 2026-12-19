@@ -256,6 +256,7 @@ How I plan, commit, open PRs, set up repos and run coding agents.
 | `nbr-git-commit-rebuild` | Rewrite a run of commits into clean atomic ones                                    |
 | `nbr-create-pr`          | Draft and publish a pull request                                                   |
 | `nbr-how-to-test`        | Write a black-box acceptance testing checklist                                     |
+| `nbr-qa`                 | Send testers through a web or terminal app and get a graded report                 |
 | `nbr-repo-conventions`   | Conventions for personal projects, by topic                                        |
 | `nbr-repo-setup`         | Set up repo tooling from those conventions                                         |
 | `nbr-repo-audit`         | Audit a repo against those conventions without changing it                         |
@@ -285,8 +286,8 @@ Install these first:
 `nbr-record-clip` needs ImageMagick, plus VHS, ffmpeg, Playwright or [Cap](https://cap.so) depending
 on what it records. `nbr-dispatch` needs [Rex](https://www.superlogical.com/rex) and
 [lager](https://github.com/nikbrunner/lager) with a `[session]` section. `nbr-review-pr` needs `gh`,
-`nbr-intercom` needs Claude Code, `nbr-nvim-dev` needs Neovim and ripgrep, and `nbr-bkt` needs `bkt`
-and `pass-cli`.
+`nbr-intercom` needs Claude Code, `nbr-qa` needs the Chrome DevTools MCP, Playwright or tmux,
+`nbr-nvim-dev` needs Neovim and ripgrep, and `nbr-bkt` needs `bkt` and `pass-cli`.
 
 ### Personal
 
