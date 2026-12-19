@@ -130,11 +130,11 @@ result, not a failure.
 
 ### MCP servers
 
-My MCP servers come from two files in this repo: `home/shared/.claude/mods/mcp/.mcp.json`, the
-`mcp` plugin every Claude Code login gets, and `home/shared/.pi/agent/mcp.json`, which Pi reads. To
-add, change or remove one, edit the file of that client and follow the plugin's README, from
-whatever project the request comes. `claude mcp add` stays unused: it writes to one login's
-`.claude.json` only.
+My MCP servers come from two files in this repo: `home/shared/.claude/mods/mcp/.mcp.json`, the `mcp`
+plugin every Claude Code login gets, and `home/shared/.pi/agent/mcp.json`, which Pi reads. To add,
+change or remove one, edit the file of that client and follow the plugin's README, from whatever
+project the request comes. `claude mcp add` stays unused: it writes to one login's `.claude.json`
+only.
 
 ### Visuals
 
@@ -159,14 +159,24 @@ as a Design canvas (Artifact tool, `quickstart` with intent `design`).
 
 ### Markdown to read
 
-A Markdown file you show me (a doc, a plan, a README, notes) opens rendered in `mdd` (mddog), in a
-Rex pane beside yours, so my focus stays in the conversation:
+A Markdown file you show me to read, such as a doc, README, research note or report, opens rendered
+in `mdd` (mddog), in a Rex pane beside yours, so my focus stays in the conversation:
 
 ```sh
 rex split -b "$REX_BLOCK" --focus=false --label "<file name>" -- mdd <absolute path>
 ```
 
 The reply names the pane. Outside Rex, the reply gives the file's absolute path.
+
+When I ask you to open a file, the pane takes the focus: leave out `--focus=false`. When I name no
+file, open the picker in the working directory:
+
+```sh
+rex split -b "$REX_BLOCK" --label "mdd" -c "$PWD" -- mdd
+```
+
+Files that have their own review or editing surface, such as a plan in Plannotator or a file open
+for annotation, go there instead.
 
 ## My Projects
 
