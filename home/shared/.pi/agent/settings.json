@@ -23,6 +23,22 @@
     "npm:@dietrichgebert/ponytail"
   ],
   "extensions": ["extensions/ask-user-inline.ts", "extensions/model-price.ts", "-builtin:mcp"],
+  "subagents": {
+    "agentOverrides": {
+      "researcher": {
+        "tools": [
+          "read",
+          "write",
+          "web_search",
+          "fetch_content",
+          "get_search_content",
+          "source_check",
+          "mcp",
+          "mcp__exa"
+        ]
+      }
+    }
+  },
   "defaultProvider": "openrouter",
   "enabledModels": [
     "openrouter/google/gemini-4-neon",
