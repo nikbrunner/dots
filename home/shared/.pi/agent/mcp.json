@@ -14,6 +14,13 @@
       "command": "/Applications/Paper.app/Contents/Resources/app.asar.unpacked/dist/cli-bin/darwin-arm64/paper",
       "args": ["mcp"],
       "description": "Paper design canvas: read and write documents, frames and layers"
+    },
+    "exa": {
+      "command": "exa-mcp-server",
+      "args": ["tools=web_search_exa,web_search_advanced_exa,web_fetch_exa"],
+      "env": {
+        "EXA_API_KEY": "!pass-cli item view pass://Nik/.env/EXA_API_KEY"
+      }
     }
   }
 }
