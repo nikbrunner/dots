@@ -291,6 +291,9 @@ Applies when the repo has a `package.json`.
 
 - [ ] `README.md` says what the project is, how to set it up, and its scripts; `docs/` holds one
       reader goal per page, with an index when there are several. (docs-structure.md#the-shape)
+- [ ] `README.md` goes from the idea to the details: what the project does, its concepts, features
+      from everyday to specialized, install and quick start, then links into `docs/`.
+      (docs-structure.md#readme)
 - [ ] Decisions that pass the ADR bar are ADRs in `docs/adr/`, and the topic page holds each as a
       one-line rule with a link. A topic doc that buries such a decision takes `nbr-adr`'s migration
       as its fix. (docs-structure.md#the-shape)

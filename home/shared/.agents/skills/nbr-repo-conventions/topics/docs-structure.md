@@ -21,6 +21,20 @@ in one line with a link to the ADR. A decision below the bar lives on that page 
 domain glossary, when one earns its place, is `GLOSSARY.md` (`nbr-glossary` writes it); it covers
 what a `CONTEXT.md` would.
 
+## README
+
+A README is written for someone who has never heard of the project. It goes from the idea to the
+details:
+
+1. One sentence on what the project does for its user, then a picture if it has a UI.
+2. The concepts a reader needs before any feature makes sense, with the smallest real example.
+3. Features, everyday ones first, specialized ones last.
+4. Install and quick start, for every interface the project has.
+5. Links into `docs/` for full option lists, key lists and edge cases.
+
+Load `documentation-writer` before writing or restructuring a README or a docs page, and agree on
+the outline before the prose.
+
 ## What goes in
 
 Repo docs hold what is unique to the repo. A rule true for every personal project lives in these
