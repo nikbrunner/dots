@@ -27,9 +27,11 @@ export default defineConfig({
       "home/macos/**",
       "home/shared/.config/**",
       "home/shared/.local/**",
-      "home/shared/.agents/skills/*/**",
-      "!home/shared/.agents/skills/nbr-*/**",
-      "**/*.md",
+      // A file inside an ignored folder cannot be re-included, so the folders come first
+      "!**/",
+      "!**/*.md",
+      "**/skills/*/**",
+      "!**/skills/{nbr,repo}-*/**",
     ],
   },
 });

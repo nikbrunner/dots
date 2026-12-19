@@ -1,12 +1,7 @@
 pre-commit:
   jobs:
-    - name: markdown
-      glob:
-        - "*.md"
-        - "**/*.md"
-      file_types:
-        - not symlink
-      run: prettier --check {staged_files}
+    - name: format
+      run: npm run verify:format -- --no-error-on-unmatched-pattern {staged_files}
 
     - name: shell
       glob:
@@ -14,6 +9,8 @@ pre-commit:
         - "**/*.{sh,bash}"
         - "home/shared/.local/bin/*"
         - "home/linux/.local/bin/*"
+      exclude:
+        - ".agents/skills/**"
       file_types:
         - not symlink
         - text/x-shellscript
@@ -22,14 +19,16 @@ pre-commit:
 
 pre-push:
   jobs:
-    - name: markdown
-      run: prettier --check "**/*.md"
+    - name: verify
+      run: npm run verify:full
     - name: shell
       glob:
         - "*.{sh,bash}"
         - "**/*.{sh,bash}"
         - "home/shared/.local/bin/*"
         - "home/linux/.local/bin/*"
+      exclude:
+        - ".agents/skills/**"
       file_types:
         - not symlink
         - text/x-shellscript

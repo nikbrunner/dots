@@ -35,7 +35,8 @@ rm -rf "$TMP_DIR"
 
 ## 3. Dependencies & Runtimes
 
-Install system packages from the curated `pkglist.txt` via paru. It contains packages mise cannot provide, such as system dependencies and desktop applications.
+Install system packages from the curated `pkglist.txt` via paru. It contains packages mise cannot
+provide, such as system dependencies and desktop applications.
 
 ```sh
 paru -S --needed --noconfirm $(grep -v '^\s*#\|^\s*$' install/linux/pkglist.txt)
@@ -47,7 +48,8 @@ Install [mise](https://mise.jdx.dev/) (runtime + CLI tool manager):
 curl https://mise.run | sh
 ```
 
-Trust the checked-out config, generate the committed lockfile when tool declarations change, then install from it:
+Trust the checked-out config, generate the committed lockfile when tool declarations change, then
+install from it:
 
 ```sh
 mise trust
@@ -55,7 +57,9 @@ mise lock --global
 mise install --cd home/shared/.config/mise --locked
 ```
 
-`dots chores` refreshes the lock metadata and stages `config.toml` with `mise.lock`. It does not bump fuzzy version selectors. After bootstrap, `dots pull` installs missing declared packages without upgrading existing ones. Use `dots pull --upgrade` when upgrades are intended.
+`dots chores` refreshes the lock metadata and stages `config.toml` with `mise.lock`. It does not
+bump fuzzy version selectors. After bootstrap, `dots pull` installs missing declared packages
+without upgrading existing ones. Use `dots pull --upgrade` when upgrades are intended.
 
 ## 4. ProtonPass + SSH
 
@@ -98,7 +102,8 @@ After that, the dot binaries from `~/.local/bin` will be available in your `$PAT
 
 ### GPU power limit and fan curve
 
-Two files under `install/linux/etc/` belong in `/etc`, which `dots link` leaves alone. Link them once and start the unit:
+Two files under `install/linux/etc/` belong in `/etc`, which `dots link` leaves alone. Link them
+once and start the unit:
 
 ```sh
 sudo ln -sf ~/repos/nikbrunner/dots/install/linux/etc/systemd/system/nvidia-power-limit.service /etc/systemd/system/
@@ -109,17 +114,23 @@ sudo systemctl enable --now nvidia-power-limit.service
 
 ## 7. Secrets
 
-Secrets stay in Proton Pass (vault `Nik`, item `.env`) and are referenced as `pass://Nik/.env/<FIELD>`. Nothing exports them globally; each consumer resolves its own reference (see "Secrets" in [`home/shared/.agents/AGENTS.md`](../../home/shared/.agents/AGENTS.md)). Log in once, then set up the tools that keep their own credentials:
+Secrets stay in Proton Pass (vault `Nik`, item `.env`) and are referenced as
+`pass://Nik/.env/<FIELD>`. Nothing exports them globally; each consumer resolves its own reference
+(see "Secrets" in [`home/shared/.agents/AGENTS.md`](../../home/shared/.agents/AGENTS.md)). Log in
+once, then set up the tools that keep their own credentials:
 
 ```sh
 pass-cli login
 ```
 
-pi (`~/.pi/agent/auth.json`), the Claude and Pi MCP configs and `things` resolve their `pass://` references on their own.
+pi (`~/.pi/agent/auth.json`), the Claude and Pi MCP configs and `things` resolve their `pass://`
+references on their own.
 
 ## 8. Repos
 
-Clone the repositories declared in `~/.config/lager/config.toml`. Lager builds with Cargo from the mise Rust toolchain, the config comes from the symlinks step. Post-clone hooks install the tools built from those repos (helm among them). `dots link` links the dotfiles and agent setup into `~`:
+Clone the repositories declared in `~/.config/lager/config.toml`. Lager builds with Cargo from the
+mise Rust toolchain, the config comes from the symlinks step. Post-clone hooks install the tools
+built from those repos (helm among them). `dots link` links the dotfiles and agent setup into `~`:
 
 ```sh
 cargo install --git https://github.com/nikbrunner/lager --locked
@@ -144,7 +155,8 @@ nvim --headless "+Lazy! sync" +qa
 Enter Neovim to see if plugins are installed.
 
 > [!NOTE]
-> On entering Neovim, the Mason plugins configured in `home/shared/.config/nvim/lua/specs/mason.lua` will be installed.
+> On entering Neovim, the Mason plugins configured in `home/shared/.config/nvim/lua/specs/mason.lua`
+> will be installed.
 
 ## 10. Claude Code MCP Servers
 
@@ -157,7 +169,9 @@ claude mcp add --scope user chrome-devtools -- npx chrome-devtools-mcp@latest --
 ```
 
 > [!NOTE]
-> **Pi MCP:** Pi includes `pi-mcp-adapter`. Its MCP config imports the Claude Code configuration, so Chrome DevTools is available in Pi without a second registration. The `--isolated` setting is retained. Start Pi and run `/mcp` to verify the server.
+> **Pi MCP:** Pi includes `pi-mcp-adapter`. Its MCP config imports the Claude Code configuration, so
+> Chrome DevTools is available in Pi without a second registration. The `--isolated` setting is
+> retained. Start Pi and run `/mcp` to verify the server.
 
 ## 11. Fonts
 
@@ -196,13 +210,19 @@ Log out and back in for the group change to take effect.
 
 ## 14. Git Hooks (contributing to dots)
 
-Install the repository's Lefthook hooks once per clone, after `mise install`. Pre-commit checks formatting of staged Markdown and shell files. Pre-push checks all Markdown and shell files in the outgoing changes:
+Install the Node dependencies and the repository's Lefthook hooks once per clone, after
+`mise install`. Pre-commit checks the formatting of staged files. Pre-push runs
+`npm run verify:full` and checks the shell files in the outgoing changes:
 
 ```sh
+npm ci
 lefthook install
 ```
 
-Only relevant if you'll be committing changes to this repo. Format selected files with `prettier --write <files>` or `shfmt -w <files>`. Run checks across tracked files with `lefthook run pre-push --all-files`. Markdown checks respect `.prettierignore`. File-scoped checks exclude symlinks.
+Only relevant if you'll be committing changes to this repo. Format with `npm run format`, and shell
+files with `shfmt -w <files>`. Run checks across tracked files with
+`lefthook run pre-push --all-files`. `vite.config.ts` lists what formatting ignores. Shell checks
+exclude symlinks and installed skills.
 
 ---
 
@@ -210,7 +230,8 @@ Only relevant if you'll be committing changes to this repo. Format selected file
 
 `gamemode`, `lib32-gamemode`, `steam`, and `protonup-rs-bin` are tracked in `pkglist.txt`.
 
-Install latest GE-Proton (community Proton fork — better game compat than stock Proton Experimental):
+Install latest GE-Proton (community Proton fork — better game compat than stock Proton
+Experimental):
 
 ```sh
 # Quit Steam first — it scans compatibility tools only on startup
@@ -222,7 +243,8 @@ protonup-rs --quick-download
 
 Tarballs land in `~/.local/share/Steam/compatibilitytools.d/` (Steam-managed, outside dots).
 
-Restart Steam → Settings → Compatibility → set default to `GE-Proton-X-Y`, or per-game via Properties → Compatibility.
+Restart Steam → Settings → Compatibility → set default to `GE-Proton-X-Y`, or per-game via
+Properties → Compatibility.
 
 Per-game launch options pattern (use `gamemoderun` for CPU/IO tuning, skip launcher splashes):
 
