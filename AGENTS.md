@@ -1,10 +1,16 @@
 # AGENTS.md
 
-This file provides guidance to Claude Code and Pi when working with code in this repository. The canonical global instructions live in `home/shared/.agents/AGENTS.md` (linked to `~/.claude/CLAUDE.md` and `~/.pi/agent/AGENTS.md`). This file supplements it with repo-specific context.
+This file provides guidance to Claude Code and Pi when working with code in this repository. The
+canonical global instructions live in `home/shared/.agents/AGENTS.md` (linked to
+`~/.claude/CLAUDE.md` and `~/.pi/agent/AGENTS.md`). This file supplements it with repo-specific
+context.
 
 ## Repository Overview
 
-A symlink-based dotfiles repository for macOS and Arch Linux. It is also the single home for my agent setup: global instructions, skills, hook CLIs, Claude Code glue and mods, and Pi extensions. Configuration files live in this repository and are linked to their expected home directory locations by Stow.
+A symlink-based dotfiles repository for macOS and Arch Linux. It is also the single home for my
+agent setup: global instructions, skills, hook CLIs, Claude Code glue and mods, and Pi extensions.
+Configuration files live in this repository and are linked to their expected home directory
+locations by Stow.
 
 ## Directory Structure
 
@@ -31,20 +37,33 @@ dots/
 
 ## Commands
 
-- **`dots`**: Dotfiles management. Run `dots` with no args for usage. See `home/shared/.local/bin/dots`.
-- **`bob_ask`**: Rex action Bob uses to ask Nik in the command palette (`rex do bob_ask --args -`), prints the answer as JSON. See `home/shared/.config/rex/bob_ask.lua`.
-- **`bob-ask`**: native question dialog, prints the answer as JSON. See `home/shared/.local/bin/bob-ask`.
-- **`shiplog`**: AI-powered git operations (commit, branch). Run `shiplog --help` for usage. See [nikbrunner/shiplog](https://github.com/nikbrunner/shiplog).
-- **`helm`**: External tool for multi-repo management (pull, push, status, rebuild). Invoked by `dots pull` and `dots push`.
-- **`npm run verify:full`**: Formats, lints, typechecks and tests the hook CLIs, Claude Code glue and Pi extensions. Run it after changing any TypeScript.
+- **`dots`**: Dotfiles management. Run `dots` with no args for usage. See
+  `home/shared/.local/bin/dots`.
+- **`bob_ask`**: Rex action Bob uses to ask Nik in the command palette (`rex do bob_ask --args -`),
+  prints the answer as JSON. See `home/shared/.config/rex/bob_ask.lua`.
+- **`bob-ask`**: native question dialog, prints the answer as JSON. See
+  `home/shared/.local/bin/bob-ask`.
+- **`shiplog`**: AI-powered git operations (commit, branch). Run `shiplog --help` for usage. See
+  [nikbrunner/shiplog](https://github.com/nikbrunner/shiplog).
+- **`helm`**: External tool for multi-repo management (pull, push, status, rebuild). Invoked by
+  `dots pull` and `dots push`.
+- **`npm run verify:full`**: Formats, lints, typechecks and tests the hook CLIs, Claude Code glue
+  and Pi extensions. Run it after changing any TypeScript.
 
-When sorting a dirty working tree into commits, run `dots chores` last, after the real changes are committed. It stages its files whole and commits them as one routine commit, so run earlier it would sweep real edits in those files along. What counts as routine is the `dots_stage_*` list in `cmd_chores`.
+When sorting a dirty working tree into commits, run `dots chores` last, after the real changes are
+committed. It stages its files whole and commits them as one routine commit, so run earlier it would
+sweep real edits in those files along. What counts as routine is the `dots_stage_*` list in
+`cmd_chores`.
 
 Full machine setup: follow `install/mac/README.md` or `install/linux/README.md`.
 
 ## Symlink Configuration
 
-`dots link` creates the runtime directories that carry state (`~/.claude`, `~/.claude-work`, `~/.pi/agent`, `~/.config`, `~/.local/bin`), then links every file where it sits in the repo: `home/shared/` reaches every machine, `home/macos/` the Mac, `home/linux/` the Arch desktop. Stow does the work and writes relative links, folding a whole directory into one link where a single package owns it.
+`dots link` creates the runtime directories that carry state (`~/.claude`, `~/.claude-work`,
+`~/.pi/agent`, `~/.config`, `~/.local/bin`), then links every file where it sits in the repo:
+`home/shared/` reaches every machine, `home/macos/` the Mac, `home/linux/` the Arch desktop. Stow
+does the work and writes relative links, folding a whole directory into one link where a single
+package owns it.
 
 `dots clean` removes `*.backup.*` files from the directories the packages write into.
 
@@ -62,49 +81,68 @@ Full machine setup: follow `install/mac/README.md` or `install/linux/README.md`.
 
 The `dots` CLI sources shared libraries:
 
-1. `scripts/log.sh`: logging functions (`log_section`, `log_success`, `log_warning`, `log_error`, `log_info`), plus `has_gum`, `confirm`, `choose` helpers. Uses `gum` for enhanced output when available.
-2. `scripts/dots/lib.sh`: config loading (`load_config`), git URL parsing, repo state detection, and automated chore staging functions. Each stages its files; `cmd_chores` rolls them into one commit.
-3. `scripts/dots/packages.sh`: mise tools, mise bootstrap packages, Homebrew, and Arch package installation and confirmation-gated purge.
+1. `scripts/log.sh`: logging functions (`log_section`, `log_success`, `log_warning`, `log_error`,
+   `log_info`), plus `has_gum`, `confirm`, `choose` helpers. Uses `gum` for enhanced output when
+   available.
+2. `scripts/dots/lib.sh`: config loading (`load_config`), git URL parsing, repo state detection, and
+   automated chore staging functions. Each stages its files; `cmd_chores` rolls them into one
+   commit.
+3. `scripts/dots/packages.sh`: mise tools, mise bootstrap packages, Homebrew, and Arch package
+   installation and confirmation-gated purge.
 
-`lib.sh` requires `DOTS_DIR` to be set before sourcing and reads helm config from `~/.config/helm/config.yml` for `REPOS_BASE_PATH`.
+`lib.sh` requires `DOTS_DIR` to be set before sourcing and reads helm config from
+`~/.config/helm/config.yml` for `REPOS_BASE_PATH`.
 
 ### Agent Tooling
 
 The agent setup lives under `home/shared/` at the paths it links to in `~`:
 
-- `home/shared/.agents/AGENTS.md`: global instructions, linked as `~/.claude/CLAUDE.md` and `~/.pi/agent/AGENTS.md`
+- `home/shared/.agents/AGENTS.md`: global instructions, linked as `~/.claude/CLAUDE.md` and
+  `~/.pi/agent/AGENTS.md`
 - `home/shared/.agents/skills/`: personal skills and the third-party skill links
 - `home/shared/.agents/hooks/`: shared hook rule CLIs, `run`, `lib/` and tests
-- `home/shared/.claude/`: Claude Code `settings.json`, `keybindings.json`, `hooks/` glue, `statusline/` and `mods/` (`dash`, `play`, `mcp`)
+- `home/shared/.claude/`: Claude Code `settings.json`, `keybindings.json`, `hooks/` glue,
+  `statusline/` and `mods/` (`dash`, `play`, `mcp`)
 - `home/shared/.claude-work/`: links for the work Claude config dir
 - `home/shared/.pi/agent/`: Pi settings, MCP, keybindings and `extensions/`
 - `.claude-plugin/marketplace.json`: `nbr` marketplace manifest for `home/shared/.claude/mods/*`
-- `scripts/install-skills.sh`: restores third-party skills from `skills-lock.json` into repo-root `.agents/skills/` and links them into `home/shared/.agents/skills/`; `dots pull` runs it
-- `.agents/skills/`: project skills for this repo: `manage-dots` adds or removes config files in the home tree; `agent-tooling` wires MCP servers, hooks, plugins, extensions and skills for Claude Code and Pi
+- `scripts/install-skills.sh`: restores third-party skills from `skills-lock.json` into repo-root
+  `.agents/skills/` and links them into `home/shared/.agents/skills/`; `dots pull` runs it
+- `.agents/skills/`: installed third-party skills, and the project skills for this repo:
+  `repo-manage-dots` adds or removes config files in the home tree; `repo-agent-tooling` wires MCP
+  servers, hooks, plugins, extensions and skills for Claude Code and Pi
 - `docs/agents.md`, `docs/agents/AGENTS.md`: agent setup README and tooling guide
 
 ### Black Atom Theme Integration
 
-Black Atom Livery owns theme provisioning. The tracked `home/shared/.config/black-atom/livery/config.json` records the active theme and enabled app integrations; `dots pull` reapplies it after repository refreshes when setup data and an active theme are present.
+Black Atom Livery owns theme provisioning. The tracked
+`home/shared/.config/black-atom/livery/config.json` records the active theme and enabled app
+integrations; `dots pull` reapplies it after repository refreshes when setup data and an active
+theme are present.
 
 ## Key Files
 
 - `home/shared/.agents/AGENTS.md`: Canonical global agent instructions
-- `home/shared/.agents/skills/`: Agent skills, including third-party links restored by `scripts/install-skills.sh`
+- `home/shared/.agents/skills/`: Agent skills, including third-party links restored by
+  `scripts/install-skills.sh`
 - `home/shared/.agents/hooks/`: Shared hook rule CLIs, `run`, `lib/` and tests
 - `home/shared/.claude/`: Claude Code settings, hooks glue, statusline and mods
 - `home/shared/.pi/agent/`: Pi settings, MCP, keybindings and extensions
-- `home/shared/.local/bin/dots`: Main CLI implementation (dispatcher + `cmd_pull`, `cmd_push`, `cmd_chores`, `cmd_link`)
+- `home/shared/.local/bin/dots`: Main CLI implementation (dispatcher + `cmd_pull`, `cmd_push`,
+  `cmd_chores`, `cmd_link`)
 - `scripts/dots/lib.sh`: Shared library (config loading, repo helpers, chore staging functions)
 - `scripts/dots/packages.sh`: Package installation, inventory, and confirmation-gated purge
 - `scripts/dots/detect-os.sh`: OS detection (`macos`, `arch`, `linux`)
-- `scripts/install-skills.sh`: Restores third-party skills from `skills-lock.json` and links them into `home/shared/.agents/skills/`
+- `scripts/install-skills.sh`: Restores third-party skills from `skills-lock.json` and links them
+  into `home/shared/.agents/skills/`
 - `scripts/log.sh`: Shared logging/UI functions
 - `.claude-plugin/marketplace.json`: `nbr` Claude Code plugin marketplace manifest
 - `docs/agents.md`, `docs/agents/AGENTS.md`: Agent setup README and tooling guide
-- `package.json`, `vite.config.ts`, `tsconfig.json`: Node checks and tests for the hook, glue and extension TypeScript (`npm run verify:full`)
+- `package.json`, `vite.config.ts`, `tsconfig.json`: Node checks and tests for the hook, glue and
+  extension TypeScript (`npm run verify:full`)
 - `install/mac/Brewfile`, `install/linux/pkglist.txt`: OS-specific native packages
-- `home/shared/.config/mise/config.toml`: Cross-platform CLI tools + runtimes (via mise), plus Mac apps without a Homebrew cask under `[bootstrap.packages]`
+- `home/shared/.config/mise/config.toml`: Cross-platform CLI tools + runtimes (via mise), plus Mac
+  apps without a Homebrew cask under `[bootstrap.packages]`
 
 ## Environment Variables
 
@@ -123,4 +161,5 @@ Black Atom Livery owns theme provisioning. The tracked `home/shared/.config/blac
 
 ### Issue tracker
 
-Track issues and specs in GitHub Issues for `nikbrunner/dots`. Before tracker operations, read `docs/agents/issue-tracker.md`.
+Track issues and specs in GitHub Issues for `nikbrunner/dots`. Before tracker operations, read
+`docs/agents/issue-tracker.md`.

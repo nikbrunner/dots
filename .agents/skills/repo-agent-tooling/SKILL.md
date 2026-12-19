@@ -1,5 +1,5 @@
 ---
-name: agent-tooling
+name: repo-agent-tooling
 description:
   Add, change or remove an agent capability in dots, an MCP server, hook, plugin, extension or
   skill, wired for Claude Code and Pi together. Use when a task touches agent tooling in this repo,
@@ -12,7 +12,7 @@ Agent capabilities in this repo are wired for Claude Code and Pi in the same cha
 harness has no equivalent, or its shape is unclear, ask Nik before guessing.
 
 This skill covers MCP servers, hooks, plugins or extensions and skills. Plain config files under
-`home/shared/` belong to `manage-dots`.
+`home/shared/` belong to `repo-manage-dots`.
 
 Everything lives under `home/shared/` at the path it takes in `~`. `dots link` keeps the two in
 sync, so a repo edit is live through the link.
@@ -28,8 +28,8 @@ sync, so a repo edit is live through the link.
 
 ## Adding a capability
 
-1. Check both harnesses first: read the files above and find whether the capability exists in one
-   of them or has an equivalent. Say what you found before changing anything.
+1. Check both harnesses first: read the files above and find whether the capability exists in one of
+   them or has an equivalent. Say what you found before changing anything.
 2. Add the shared piece once where it belongs: hook logic in `home/shared/.agents/hooks/`, the MCP
    server entry, the skill folder, or the plugin folder.
 3. Wire Claude Code and Pi. When one harness cannot express the capability, or needs a different
@@ -44,9 +44,9 @@ sync, so a repo edit is live through the link.
 
 ## Hooks
 
-The contract, file layout and exit codes are in `docs/agents/AGENTS.md`. Follow them: one
-TypeScript CLI per rule in `home/shared/.agents/hooks/`, a pure `check()` with a test beside it, and
-thin glue for each harness: Claude's registration in `settings.json` plus a file in
+The contract, file layout and exit codes are in `docs/agents/AGENTS.md`. Follow them: one TypeScript
+CLI per rule in `home/shared/.agents/hooks/`, a pure `check()` with a test beside it, and thin glue
+for each harness: Claude's registration in `settings.json` plus a file in
 `home/shared/.claude/hooks/`, Pi's extension in `home/shared/.pi/agent/extensions/` importing
 `check()` directly.
 

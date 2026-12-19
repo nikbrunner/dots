@@ -1,12 +1,12 @@
 # agents
 
-My agent setup: skills in `home/shared/.agents/skills/`, hooks in `home/shared/.agents/hooks/`, mods in
-`home/shared/.claude/mods/` and harness config in `home/shared/`. The [agent README](../agents.md)
-says what each part is.
+My agent setup: skills in `home/shared/.agents/skills/`, hooks in `home/shared/.agents/hooks/`, mods
+in `home/shared/.claude/mods/` and harness config in `home/shared/`. The
+[agent README](../agents.md) says what each part is.
 
-Project skills for this repo live in `.agents/skills/`: `manage-dots` adds or removes config files
-in the home tree, and `agent-tooling` wires MCP servers, hooks, plugins, extensions and skills for
-Claude Code and Pi.
+Project skills for this repo live in `.agents/skills/` and carry the `repo-` prefix:
+`repo-manage-dots` adds or removes config files in the home tree, and `repo-agent-tooling` wires MCP
+servers, hooks, plugins, extensions and skills for Claude Code and Pi.
 
 ## This repo is public
 
@@ -34,14 +34,15 @@ skill's script, and a skill never imports from the shared hooks.
   import `test` from `vite-plus/test`.
 - Each check exports a pure `check()`, or an equivalent, that returns its finding. Its `main` only
   reads the input and writes the answer, through `run()` in `home/shared/.agents/hooks/lib/cli.ts`.
-- `home/shared/.agents/hooks/lib/` holds what several CLIs share: the contract below, shell
-  parsing, and the masking of the voice checks.
+- `home/shared/.agents/hooks/lib/` holds what several CLIs share: the contract below, shell parsing,
+  and the masking of the voice checks.
 
 ### The contract
 
-A settings entry calls `~/.agents/hooks/run <name> [--field <dot.path>] [--skip-if <dot.path>] [flags]`,
-which runs `home/shared/.agents/hooks/run`. The runner starts the CLI with the lts Node of mise,
-whatever Node the current repo pins.
+A settings entry calls
+`~/.agents/hooks/run <name> [--field <dot.path>] [--skip-if <dot.path>] [flags]`, which runs
+`home/shared/.agents/hooks/run`. The runner starts the CLI with the lts Node of mise, whatever Node
+the current repo pins.
 
 - `--field tool_input.command` makes the CLI read its input from that field of the JSON payload on
   stdin. A string arrives as it is, any other value as JSON. Without `--field`, the CLI reads stdin

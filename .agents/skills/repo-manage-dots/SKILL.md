@@ -1,5 +1,5 @@
 ---
-name: manage-dots
+name: repo-manage-dots
 description: Add or remove a config file from the dots home tree
 argument-hint: "add <path> | remove <path>"
 ---
@@ -7,7 +7,7 @@ argument-hint: "add <path> | remove <path>"
 # Manage dots
 
 Add or remove a config file from the dotfiles repository. For agent capabilities such as MCP
-servers, hooks, plugins, extensions or skills, use `agent-tooling` instead.
+servers, hooks, plugins, extensions or skills, use `repo-agent-tooling` instead.
 
 ## Usage
 
@@ -105,4 +105,5 @@ Report what was done and which steps were skipped.
 
 ## Maintenance Note
 
-`dots link --dry-run` lists what Stow would change. A conflict stops the run and names the path, so nothing moves until it is resolved.
+`dots link --dry-run` lists what Stow would change. A conflict stops the run and names the path, so
+nothing moves until it is resolved.
