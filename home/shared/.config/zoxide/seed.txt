@@ -35,7 +35,6 @@
 ~/repos/nikbrunner/fff-snacks.nvim
 ~/repos/nikbrunner/flux.nvim
 ~/repos/nikbrunner/fonts
-~/repos/nikbrunner/glab-tui
 ~/repos/nikbrunner/imfusion-coding-assignment
 ~/repos/nikbrunner/koyo
 ~/repos/nikbrunner/lager
