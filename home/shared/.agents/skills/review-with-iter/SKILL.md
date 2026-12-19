@@ -30,6 +30,7 @@ Pass a parameter as `KEY=VALUE` after the action, such as `rex do iter_review -b
 - `placement`: `tab`, `split` or `popup`. Where a new review opens.
 - `reuse`: `true` or `false`. `false` opens a new pane, even when a Neovim in this session already has the repository open.
 - `toggle`: `true` or `false`. With popups, the key hides the tab's review popup and brings it back.
+- `width`, `height`: the size of a new popup, as fractions of the window, such as `width=0.6`.
 - `base`: a branch, tag or commit to review against. Without it the review keeps its base.
 
 ## Another folder in Rex
@@ -41,9 +42,11 @@ rex api call -s "$REX_BLOCK" session.new_layer - <<'EOF'
 {"bounds": [0.05, 0.075, 0.9, 0.85], "focus": true,
  "layout": {"block": {"flavor": "com.superlogical.terminal.shell",
    "label": "review · settings",
-   "options": {"command": ["nvim", "iter://review"], "cwd": "/Users/me/repos/shop-web.worktrees/settings"}}}}
+   "options": {"command": ["/usr/bin/env", "ITER_REX_OWNED=1", "nvim", "iter://review"], "cwd": "/Users/me/repos/shop-web.worktrees/settings"}}}}
 EOF
 ```
+
+`ITER_REX_OWNED=1` tells iter that this Neovim exists for the review, so the popup closes after an approval.
 
 This review has no target, so `H` asks the user which agent gets the verdict, and the user picks your pane.
 
