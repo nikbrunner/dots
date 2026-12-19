@@ -1,5 +1,5 @@
 import { test } from "vite-plus/test";
-import { extractAssistantText } from "../pi-topbar/lib/messages.ts";
+import { extractAssistantText } from "../goal-now/lib/messages.ts";
 
 test("extracts text blocks from an assistant message", () => {
 	const text = extractAssistantText({

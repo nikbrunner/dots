@@ -1,0 +1,8 @@
+{
+  "summary": {
+    "enabled": true,
+    "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+    "minIntervalMs": 10000,
+    "maxTokens": 40
+  }
+}

@@ -5,9 +5,11 @@ export interface SummaryConfig {
 	maxTokens: number;
 }
 
-interface SummaryProviderSlot {
-	provider: string;
-	summary?: Partial<SummaryConfig>;
+export interface SummaryConfigInput {
+	enabled?: boolean;
+	model?: string;
+	minIntervalMs?: number;
+	maxTokens?: number;
 }
 
 interface FocusPromptInput {
@@ -28,13 +30,12 @@ interface SummaryDelayInput {
 	minIntervalMs: number;
 }
 
-export function getConversationStateSummaryConfig(slots: readonly SummaryProviderSlot[]): SummaryConfig {
-	const summary = slots.find((slot) => slot.provider === "conversation-state")?.summary;
+export function getSummaryConfig(input: SummaryConfigInput | undefined): SummaryConfig {
 	return {
-		enabled: summary?.enabled ?? false,
-		model: summary?.model ?? "",
-		minIntervalMs: summary?.minIntervalMs ?? 60_000,
-		maxTokens: summary?.maxTokens ?? 80,
+		enabled: input?.enabled ?? false,
+		model: input?.model ?? "",
+		minIntervalMs: input?.minIntervalMs ?? 60_000,
+		maxTokens: input?.maxTokens ?? 40,
 	};
 }
 
@@ -71,8 +72,8 @@ export function extractToolActivity(message: unknown): string | undefined {
 export function buildFocusPrompt({ request, recentConversation }: FocusPromptInput): string {
 	const conversation = recentConversation.length > 0 ? recentConversation.join("\n") : "(none)";
 	return [
-		"Infer the user's underlying goal from the recent conversation and latest request.",
-		"Return one concise goal phrase, not a verbatim request, progress update, or explanation.",
+		"Name the user's coding goal in 2 to 6 words.",
+		"Not a request, status, or explanation.",
 		`Latest request: ${request}`,
 		`Recent conversation:\n${conversation}`,
 	].join("\n\n");
@@ -90,9 +91,9 @@ export function getSummaryDelay({ lastSummaryAt, now, minIntervalMs }: SummaryDe
 export function buildSummaryPrompt({ request, focus, lastResponse, recentActivity }: SummaryPromptInput): string {
 	const activity = recentActivity.length > 0 ? recentActivity.join("\n") : "(none)";
 	return [
-		"Write one short sentence describing the current progress and likely next step in this coding session.",
-		"Do not rewrite or restate the Focus. Return only the progress sentence, with no label or quotation marks.",
-		`Focus: ${focus}`,
+		"One line of 8 words or fewer: where the work stands or what comes next.",
+		"Do not restate the goal. No label, no quotes.",
+		`Goal: ${focus}`,
 		`Latest request: ${request}`,
 		`Last response: ${lastResponse ?? "(none)"}`,
 		`Recent activity:\n${activity}`,

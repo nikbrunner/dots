@@ -14,10 +14,10 @@
     "npm:@narumitw/pi-accounts",
     "npm:@narumitw/pi-usage",
     "npm:@juicesharp/rpiv-advisor",
-    "npm:pi-zentui",
     "npm:pi-lens",
     "npm:@juicesharp/rpiv-todo",
     "npm:@nilskluewer/pi-cache-guard",
+    "npm:pi-atelier",
     "npm:@jadelclemens/pi-vim",
     "npm:pi-fzfp",
     "npm:@dietrichgebert/ponytail"
@@ -52,7 +52,8 @@
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
     "{\"source\":\"npm:@narumitw/pi-accounts\",\"scope\":\"user\"}": "0.54.14",
     "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.71.4",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.2"
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.2",
+    "{\"source\":\"npm:pi-atelier\",\"scope\":\"user\"}": "0.22.0"
   },
   "notices": {
     "cacheMisses": true,

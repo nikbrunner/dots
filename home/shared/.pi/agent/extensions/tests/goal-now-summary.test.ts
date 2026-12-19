@@ -1,32 +1,30 @@
 import { test } from "vite-plus/test";
 import {
 	buildFocusPrompt,
-	getConversationStateSummaryConfig,
 	buildSummaryPrompt,
 	extractUserText,
+	getSummaryConfig,
 	getSummaryDelay,
 	shouldRefreshSummary,
-} from "../pi-topbar/lib/summary.ts";
+} from "../goal-now/lib/summary.ts";
 
-test("reads summary settings from the conversation-state provider", () => {
-	const config = getConversationStateSummaryConfig([
-		{ provider: "session-name" },
-		{
-			provider: "conversation-state",
-			summary: {
-				enabled: true,
-				model: "openai-codex/gpt-5.6-luna",
-				minIntervalMs: 10000,
-				maxTokens: 80,
-			},
-		},
-	]);
+test("reads summary settings and falls back to defaults", () => {
+	const config = getSummaryConfig({
+		enabled: true,
+		model: "openai-codex/gpt-5.6-luna",
+		minIntervalMs: 10000,
+		maxTokens: 40,
+	});
 	if (!config.enabled || config.model !== "openai-codex/gpt-5.6-luna" || config.minIntervalMs !== 10000) {
-		throw new Error(`Unexpected conversation-state summary config: ${JSON.stringify(config)}`);
+		throw new Error(`Unexpected summary config: ${JSON.stringify(config)}`);
+	}
+	const defaults = getSummaryConfig(undefined);
+	if (defaults.enabled || defaults.model !== "" || defaults.maxTokens !== 40) {
+		throw new Error(`Unexpected default summary config: ${JSON.stringify(defaults)}`);
 	}
 });
 
-test("extracts the latest user focus from string and text-block messages", () => {
+test("extracts the latest user goal from string and text-block messages", () => {
 	if (extractUserText({ role: "user", content: "  Fix the overlay  " }) !== "Fix the overlay") {
 		throw new Error("Did not extract a string user message");
 	}
@@ -34,26 +32,26 @@ test("extracts the latest user focus from string and text-block messages", () =>
 	const message = {
 		role: "user",
 		content: [
-			{ type: "text", text: "Add the stable focus line" },
+			{ type: "text", text: "Add the stable goal line" },
 			{ type: "image", data: "ignored", mimeType: "image/png" },
 		],
 	};
-	if (extractUserText(message) !== "Add the stable focus line") {
+	if (extractUserText(message) !== "Add the stable goal line") {
 		throw new Error("Did not extract text blocks from a user message");
 	}
 });
 
-test("builds an inferred goal prompt instead of requesting verbatim text", () => {
+test("asks for a short inferred goal instead of verbatim text", () => {
 	const prompt = buildFocusPrompt({
 		request: "Please clean up the topbar and make the reminder useful across sessions.",
 		recentConversation: ["User: We are improving the Pi topbar.", "Assistant: The current bar shows the last response."],
 	});
 
-	if (!prompt.includes("Infer the user's underlying goal")) {
-		throw new Error("Prompt does not request an inferred goal");
+	if (!prompt.includes("2 to 6 words")) {
+		throw new Error("Prompt does not limit the goal length");
 	}
-	if (prompt.includes("Return the user request verbatim")) {
-		throw new Error("Prompt allows verbatim focus text");
+	if (prompt.includes("verbatim")) {
+		throw new Error("Prompt allows verbatim goal text");
 	}
 	if (!prompt.includes("clean up the topbar")) {
 		throw new Error("Prompt does not include the latest request");
@@ -81,7 +79,7 @@ test("refreshes on turns but not individual tool calls", () => {
 	}
 });
 
-test("builds a progress-only summary prompt", () => {
+test("asks for a short progress line without restating the goal", () => {
 	const prompt = buildSummaryPrompt({
 		request: "Please rework the topbar summary.",
 		focus: "Rework the topbar summary",
@@ -89,11 +87,14 @@ test("builds a progress-only summary prompt", () => {
 		recentActivity: ["tool: read config.json", "tool: deno test"],
 	});
 
-	if (!prompt.includes("Do not rewrite or restate the Focus")) {
-		throw new Error("Prompt does not protect the stable focus");
+	if (!prompt.includes("8 words or fewer")) {
+		throw new Error("Prompt does not limit the summary length");
+	}
+	if (!prompt.includes("Do not restate the goal")) {
+		throw new Error("Prompt does not protect the stable goal");
 	}
 	if (!prompt.includes("Rework the topbar summary")) {
-		throw new Error("Prompt does not include the focus");
+		throw new Error("Prompt does not include the goal");
 	}
 	if (!prompt.includes("The implementation is ready for testing.")) {
 		throw new Error("Prompt does not include the last response");
