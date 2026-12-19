@@ -128,5 +128,7 @@ agent build and verify it.
 
 When the session is already in plan mode, present the plan there; exiting plan mode opens it in
 Plannotator. Otherwise offer plan mode once, with a recommendation, and enter it only on a yes. On a
-no, or in a host without plan mode, write the plan to a file and open it with
-`plannotator-annotate`. Address every annotation, revise, and present again until the user approves.
+no, or in a host without plan mode, write the plan to a file and open it through
+`plannotator-annotate` with the approval gate: `plannotator annotate --gate <file>`. Address every
+annotation, revise, and present again until the user approves. Only an explicit approval counts, by
+the Approve button or in the session; a review closed without one leaves the plan open.
