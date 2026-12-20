@@ -14,9 +14,10 @@ the next. The map is what you cover.
   enough only where the reason is plain on the same screen. Press it in each state where it can't
   work.
 - **Repetition.** Double-click every action that creates, sends or deletes: it happens once. Press a
-  movement key five times fast: it moves five steps. Hold a key, and press one during a save: the
-  app ends in the right state. Do the main action five times at a calm pace: each one shows its
-  feedback.
+  movement key five times fast: it moves five steps. Then vary the gap between two presses over the
+  whole length of the transition. Some bugs show only when the second press falls at its very end.
+  Hold a key, and press one during a save: the app ends in the right state. Do the main action five
+  times at a calm pace: each one shows its feedback.
 - **Modifiers.** Press Cmd or Ctrl with the letter of each single-key shortcut, Cmd+C first. The
   shortcut doesn't run.
 - **The selection stays in sight.** Move by key through a list longer than the window. Close a
@@ -31,7 +32,8 @@ the next. The map is what you cover.
   refused cleanly.
 - **Position.** The first, a middle and the last item, for moving, editing, approving and deleting.
   Deleting the last one left.
-- **Order.** Undo, redo, undo after a reload.
+- **Undo and redo.** After a reload, from another screen, with a field open elsewhere, and after a
+  newer answer has arrived.
 - **Interruption.** At every step that saves: reload, go back and forward, close and reopen, let the
   request fail, go offline, let it take ten seconds. Move on before the save has answered, and look
   at what the answer does to the next screen.
@@ -40,8 +42,8 @@ the next. The map is what you cover.
 - **Half-done work.** With text half typed, a panel open or a draft hidden: resize across each
   breakpoint, switch the mode, leave and return.
 - **Every way in.** Open the same panel by click, by key and by link. The same keys work afterwards.
-- **Two tabs** in the same browser context. Change the same thing in both. Neither loses work
-  without saying so.
+- **Two tabs** in the same browser context. Change the same thing in both. End the work in one while
+  the other holds typed text. Neither loses work without saying so.
 - **Old data.** Use the version from before the change, then open the new one on the same data. It
   starts, and nothing is missing.
 - **Keys in the wrong place.** Shortcuts while typing, in a dialog, in another region, with a menu

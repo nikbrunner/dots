@@ -1,6 +1,7 @@
-// Records the box, look and content of elements on every frame, and the input in between, so a
-// flicker or jump between two screenshots shows up in numbers. Paste the function into the browser
-// tool, or pass it to Playwright's page.evaluate. It installs window.qaProbe:
+// Records the box, look, scroll position, aria state and content of elements on every frame, and
+// the input in between, so a flicker or jump between two screenshots shows up in numbers. Paste the
+// function into the browser tool, or pass it to Playwright's page.evaluate. It installs
+// window.qaProbe:
 //   qaProbe.start({ stage: "#stage", header: "header *" })   names to CSS selectors
 //   ...act on the page...
 //   qaProbe.stop()                                           the input, and only what changed
@@ -21,7 +22,17 @@ function installProbe() {
     // A parent leaves the content to the children that are watched themselves.
     const nested = [...el.children].some((child) => watched.has(child));
     const content = nested ? "" : (el.currentSrc || el.textContent || "").trim().slice(0, 60);
-    return { x: round(x), y: round(y), w: round(width), h: round(height), ...look, content };
+    const aria = [...el.attributes].filter((attribute) => attribute.name.startsWith("aria-"));
+    return {
+      x: round(x),
+      y: round(y),
+      w: round(width),
+      h: round(height),
+      ...look,
+      scroll: `${round(el.scrollLeft)},${round(el.scrollTop)}`,
+      aria: aria.map(({ name, value }) => `${name}=${value}`).join(" "),
+      content,
+    };
   };
 
   // An element keeps its label while it lives. A new label beside a missing one is a remount.

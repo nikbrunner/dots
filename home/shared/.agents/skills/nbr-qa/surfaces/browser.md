@@ -27,12 +27,16 @@ test, since it blocks most tools until it is answered.
 ## Headless
 
 Use Playwright from the project, or install it in the scratchpad. Run the engines your brief names,
-at most four browsers at once. Write one short script per question, under a minute each.
+at most four browsers at once. Write one short script per question, under a minute each. Scripts
+that share the data of one server run one after the other.
 
 - Record a video of the flow (`recordVideo`), so a finding about motion has its evidence.
 - Emulate reduced motion and the colour scheme through the context options.
 - With `tsx`, add `await page.addInitScript("globalThis.__name = (f) => f")`. Without it, functions
   passed to the page fail silently.
+- `press("Y")` sends a capital letter without Shift. Use `press("Shift+Y")`.
+- A timeout of `getByRole` doesn't prove that a control is missing, since the element can be hidden
+  from the accessibility tree. Look at the screenshot and the DOM first.
 - Headless WebKit is Safari's engine, not Safari. Say so in a finding that appears only there.
 
 ## See motion

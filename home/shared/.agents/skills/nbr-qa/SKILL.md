@@ -59,10 +59,10 @@ one white box tester with all three checks, quick, in headless Chromium, and don
 report. Nobody is there to keep a visible tab in front. Name the choices and their reasons in the
 report.
 
-| Intensity | Scope                                                   | Conditions                                         | Ends when                                    |
-| --------- | ------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------- |
-| Quick     | What changed and what touches it; no diff: the top task | One window size, one colour scheme, "Quick" checks | Each quick check has a result for that scope |
-| Thorough  | The whole app                                           | Every condition, "Quick" and "Thorough" checks     | Each check has a result for each screen      |
+| Intensity | Scope                                                   | Conditions                                         | Ends when                                                   |
+| --------- | ------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| Quick     | What changed and what touches it; no diff: the top task | One window size, one colour scheme, "Quick" checks | Each quick check has a result for that scope                |
+| Thorough  | The whole app                                           | Every condition, "Quick" and "Thorough" checks     | Each check has a result for each screen and its main states |
 
 ## 3. Prepare the target
 

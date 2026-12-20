@@ -44,7 +44,8 @@ that.
 - What happens, and what should happen.
 - How often it happens, how much it hurts, and whether it keeps annoying once you know it.
 - Evidence: the absolute path of a screenshot, a recording, a frame log, or the numbers. A finding
-  about motion needs a recording, a frame log, or a screenshot from the middle of it.
+  about motion needs a recording, a frame log, or a screenshot from the middle of it. Save frame
+  logs in the evidence folder.
 
 Leave the severity open. It is decided when all findings are in.
 

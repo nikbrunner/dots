@@ -4,12 +4,12 @@
 
 Weigh how often it happens, how much it hurts, and whether it keeps annoying once the user knows it.
 
-| Severity | Meaning                                          |
-| -------- | ------------------------------------------------ |
-| Blocker  | The user can't finish a main task, or loses work |
-| Major    | The user gets stuck, misled or annoyed often     |
-| Minor    | The user notices, and gets on with it            |
-| Cosmetic | Only a careful eye notices                       |
+| Severity | Meaning                                                                     |
+| -------- | --------------------------------------------------------------------------- |
+| Blocker  | The user can't finish a main task, or loses more than a few minutes of work |
+| Major    | The user gets stuck, misled or annoyed often, or loses a little work        |
+| Minor    | The user notices, and gets on with it                                       |
+| Cosmetic | Only a careful eye notices                                                  |
 
 Design questions get no severity and don't count for the grade. They are decisions for the user.
 

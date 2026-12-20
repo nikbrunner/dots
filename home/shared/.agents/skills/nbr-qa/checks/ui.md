@@ -25,8 +25,9 @@ Motion, measure, then judge:
 Clipping, overlap and contrast, measure:
 
 - List the elements whose scroll size is larger than their client size while the overflow is hidden,
-  and sibling boxes that intersect. Look at each hit before you report it. A shortened text is fine
-  when the full text is one step away.
+  and sibling boxes that intersect. Skip visually hidden elements, such as text for screen readers.
+  Look at each hit before you report it. A shortened text is fine when the full text is one step
+  away.
 - Contrast of the text in scope, with the limits under Colour.
 
 Leftovers, judge:
@@ -68,8 +69,8 @@ Keyboard and access:
 - Every function works by keyboard, without a trap. The order follows the reading order.
 - Focus is always visible, and never hidden behind a bar.
 - Click targets are 24 by 24 px, or so far apart that a 24 px circle on each touches no other target
-  or circle. Links in a sentence and unstyled browser controls are exempt. The clickable area
-  matches the visible one.
+  or circle. Links in a sentence, unstyled browser controls and visually hidden elements are exempt.
+  The clickable area matches the visible one.
 - Single-letter shortcuts stay quiet in text fields, and can be turned off, changed, or work only
   where the focus is.
 - Hover content closes with Esc, and stays while the pointer is on it.
