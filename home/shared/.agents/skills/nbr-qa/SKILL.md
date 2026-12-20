@@ -143,9 +143,8 @@ such file. Follow the template.
 
 ## Sources of truth
 
-- [Nielsen's ten heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) and
-  [severity ratings](https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/)
-- [First Principles of Interaction Design](https://asktog.com/atc/principles-of-interaction-design/)
+- UX: the sources at the end of [`checks/ux.md`](checks/ux.md)
+- [Severity ratings](https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/)
 - [WCAG 2.2 quick reference](https://www.w3.org/WAI/WCAG22/quickref/) and the
   [ARIA keyboard guide](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
 - [Web Interface Guidelines](https://vercel.com/design/guidelines)

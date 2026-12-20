@@ -46,6 +46,13 @@ Layout, measure:
 - No sideways page scrolling at 320 px, except for content that needs two dimensions.
 - The layout holds with no content, one item, very many items, and short and very long titles.
 
+Order and grouping:
+
+- Measure: the gaps inside a group are smaller than the gaps between groups. Things that belong
+  together look alike or share an area.
+- Judge: name what the eye meets first, second and third. It matches what matters most on this
+  screen.
+
 States, judge with a screenshot of each:
 
 - Default, hover, focus, pressed, selected, disabled, loading, empty, error. Selected and focused

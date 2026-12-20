@@ -35,15 +35,23 @@ value the user had to carry along.
 - **Language.** Words the user would use. One thing has one name on every screen.
 - **Consistency.** The same action looks and works the same everywhere. What works differently looks
   different. The app follows what its users know from similar apps.
-- **Prevention.** Good defaults. The app stops a mistake before it costs something.
+- **Prevention.** Known values are offered, so nobody has to type them. Defaults fit the common case
+  and are easy to overwrite. The app stops a mistake before it costs something.
 - **Nothing to remember.** What a step needs is on the screen of that step. Shortcuts are shown
   where they work, and the key shown does what its button does.
+- **Help in place.** Nothing a step needs is hidden in a tooltip or on another page.
 - **Findable.** Every function has a visible way to it. Hover-only and hidden controls have a hint.
-- **One focus.** Each screen has one main action. Name what competes with it.
+- **One focus.** Each screen has one main action, and it is the one that stands out. Name what
+  competes with it.
 - **No noise.** Every element helps the action or the data. Name the ones that don't.
 - **State.** The app shows where I am and what is selected, and comes back there after a reload.
+- **Open ends.** Unfinished work, such as a draft, stays visible and has a way back to it. A task
+  with many steps shows how much is left.
+- **Reach.** Controls used one after the other sit close together. Nothing destructive sits right
+  beside a frequent control.
 - **The hundredth time.** In an app for daily use, count the actions per task, and what repeats that
   could be skipped, done in bulk or done by key. Look for animations that get in the way by then.
+  Long lists of data have a compact layout.
 - **Empty, first and last.** The empty state says what belongs there and how to start. The end of a
   flow says that it is the end, and what comes next.
 
@@ -52,5 +60,20 @@ value the user had to carry along.
 - Each field has a label that stays visible while typing. Format hints come before the mistake.
 - No error appears while the user is still typing. After a failed submit, focus goes to the first
   error, or to a summary of them.
+- Fields accept what people really type: spaces around a value, a phone number in groups, a decimal
+  comma.
 - Paste and Enter work, and fields for personal data carry `autocomplete`. The button names its
   result, such as "Create project".
+
+## Sources
+
+The checks draw on these works. A finding describes what happens to the user, in plain words.
+
+- Jakob Nielsen,
+  [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)
+- Bruce Tognazzini,
+  [First Principles of Interaction Design](https://asktog.com/atc/principles-of-interaction-design/)
+- Jon Yablonski, [Laws of UX](https://lawsofux.com/)
+- Nielsen Norman Group,
+  [Cognitive Walkthroughs](https://www.nngroup.com/articles/cognitive-walkthroughs/), for the four
+  questions
