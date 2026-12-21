@@ -20,7 +20,8 @@
     "npm:pi-atelier",
     "npm:@jadelclemens/pi-vim",
     "npm:pi-fzfp",
-    "npm:@dietrichgebert/ponytail"
+    "npm:@dietrichgebert/ponytail",
+    "packages/basic-memory"
   ],
   "extensions": ["extensions/ask-user-inline.ts", "extensions/model-price.ts", "-builtin:mcp"],
   "subagents": {

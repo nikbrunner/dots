@@ -78,6 +78,10 @@
     "ask": []
   },
   "model": "opus",
+  "basicMemory": {
+    "primaryProject": "memory",
+    "captureFolder": "sessions"
+  },
   "disabledMcpjsonServers": ["chrome-devtools"],
   "hooks": {
     "Notification": [],
@@ -313,7 +317,8 @@
     "clangd-lsp@claude-plugins-official": true,
     "ponytail@ponytail": true,
     "mcp@nbr": true,
-    "plannotator-run@plannotator": true
+    "plannotator-run@plannotator": true,
+    "basic-memory@basicmachines-co": true
   },
   "extraKnownMarketplaces": {
     "nbr": {
@@ -369,6 +374,13 @@
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "basicmachines-co": {
+      "source": {
+        "source": "github",
+        "repo": "basicmachines-co/basic-memory",
+        "sparsePaths": [".claude-plugin", "plugins/claude-code"]
       }
     }
   },

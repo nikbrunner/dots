@@ -1,0 +1,7 @@
+{
+  "project": "memory",
+  "captureFolder": "sessions",
+  "autoRecall": true,
+  "autoCapture": true,
+  "captureMinChars": 1000000000
+}

@@ -190,7 +190,32 @@ gh repo list nikbrunner --no-archived
 gh repo list black-atom-industries --no-archived
 ```
 
-Memory lives in `~/.claude/projects/<repo path, with / and . as ->/memory/`.
+## Memory
+
+`~/repos/nikbrunner/memory` is the long-term memory all agents share, for work and private life. You
+reach it through the `basic-memory` MCP server, project `memory`. You write it, I read along. Its
+README says what belongs in it and how a note looks. The `memory-*` skills are your instructions.
+Load the one that fits the moment:
+
+- Search the memory when a task starts, and again before you ask me something I may have answered
+  already. `memory-continue` picks up earlier work.
+- Save what a later session would have to ask me again: a decision and its reason, a preference, a
+  research result, how projects connect. "Remember this" saves right away. Use `memory-notes`.
+- When I say "wrap up", save where the work stands and what comes next, with `memory-capture`.
+- Turn a conversation or a document into notes with `memory-ingest`.
+- Tidy up when I ask: `memory-reflect`, `memory-curate`, `memory-defrag`, and `memory-doctor` for
+  the index.
+
+These rules win over the skills:
+
+- Search and write in English, whatever language we speak.
+- Keep notes short. Summarize a source and link it, instead of copying it in.
+- Commit and push the open notes there right after saving, without asking. This repo is the one
+  exception to the commit rules under [Git](#git).
+- Tell me in one line what you saved.
+
+A rule for how agents work goes into the skill that owns its topic, or into this file. What others
+need to know about a repo goes into that repo.
 
 ## Bob
 
@@ -254,10 +279,6 @@ accounts come from the caller or from a personal skill such as `nbr-bob`.
 
 When a skill turns out to have a gap, stale content, a missing cross-reference, or a preference of
 mine it doesn't capture, propose the change and let me decide.
-
-A preference or correction of mine goes into the skill that owns its topic, or into this file.
-Memory is the last resort, for what no skill or instruction file covers; a memory I never see
-changes nothing for the next project.
 
 ### Long-running processes
 

@@ -17,6 +17,7 @@ export PATH=$HOME/.local/bin:/usr/local/bin:$PATH
 export PATH=$HOME/.cargo/bin:$PATH
 export PATH="$HOME/.bun/bin:$PATH"
 export XDG_CONFIG_HOME="$HOME/.config" # Because of https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#user-config
+export BASIC_MEMORY_PI_TRUST_WORKSPACE=1 # lets Pi read and save the memory on its own, in every repo
 export RIPGREP_CONFIG_PATH=$HOME/.ripgreprc
 
 # Globals ================================================================
