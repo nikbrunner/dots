@@ -6,6 +6,7 @@
 tap "aviator-co/tap", trusted: { formula: "av" }
 tap "avivsinai/tap", trusted: { formula: "bitbucket-cli" }
 tap "abue-ammar/tinycast", trusted: { cask: "tinycast" }
+tap "basicmachines-co/basic-memory", trusted: { formula: "basic-memory" }
 tap "heartleo/tap", trusted: { formula: "zlib" }
 tap "felixkratz/formulae", trusted: { formula: "sketchybar" }
 tap "jetbrains/utils", trusted: { formula: "teamcity" }
@@ -39,6 +40,7 @@ brew "thing3-cli"
 # Custom formula / taps
 brew "protonpass/tap/pass-cli"
 brew "aviator-co/tap/av"         # aviator CLI — shell completion in os.zsh
+brew "basicmachines-co/basic-memory/basic-memory" # agents' long-term memory
 brew "heartleo/tap/zlib"
 brew "felixkratz/formulae/sketchybar"
 brew "qu8n/tap/mddog"            # mdd, Markdown viewer with kitty graphics

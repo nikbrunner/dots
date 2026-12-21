@@ -51,6 +51,12 @@
       "type": "http",
       "url": "https://api.excalidraw.com/api/v1/mcp"
     },
+    "basic-memory": {
+      "type": "stdio",
+      "command": "basic-memory",
+      "args": ["mcp", "--project", "memory"],
+      "env": {}
+    },
     "paper": {
       "type": "stdio",
       "command": "/Applications/Paper.app/Contents/Resources/app.asar.unpacked/dist/cli-bin/darwin-arm64/paper",

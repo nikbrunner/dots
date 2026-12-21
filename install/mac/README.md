@@ -219,6 +219,20 @@ claude mcp add --scope user --transport http FLUX https://mcp.bfl.ai
 > Chrome DevTools is available in Pi without a second registration. The `--isolated` setting is
 > retained. Start Pi and run `/mcp` to verify the server.
 
+### Claude Desktop
+
+[`claude-desktop-mcp.json`](claude-desktop-mcp.json) holds the MCP servers for Claude Desktop. Quit
+the app, then merge them into its config from the root of this repo:
+
+```sh
+config="$HOME/Library/Application Support/Claude/claude_desktop_config.json"
+merged=$(jq -s '.[0] * .[1]' "$config" install/mac/claude-desktop-mcp.json) &&
+  printf '%s\n' "$merged" > "$config"
+```
+
+Run it again after changing a server in the file. Basic Memory also needs the one-time setup in the
+README of `nikbrunner/memory`.
+
 ## 13. Git Hooks (contributing to dots)
 
 Install the Node dependencies and the repository's Lefthook hooks once per clone, after
