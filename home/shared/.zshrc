@@ -57,13 +57,13 @@ alias noise="exec ffplay -hide_banner -loglevel error -nodisp -f lavfi 'anoisesr
 alias brewi='outdated=$(brew outdated); [[ -n "$outdated" ]] && fzf --multi <<< $outdated | xargs brew upgrade'
 
 # syspolicyd wedges under heavy process spawning and re-validates every exec of
-# an adhoc-signed binary (nvim, lazygit), costing seconds per launch. launchd
-# restarts it immediately; running shells recover without a relaunch.
-alias syspolicylog='log stream --predicate 'senderImagePath CONTAINS "AppleSystemPolicy"' --style compact --info'
+# an adhoc-signed binary (nvim, lazygit), costing seconds per launch.
+# Streams the system policy log, to check for that when launches get slow.
+alias syspolicylog='log stream --predicate "senderImagePath CONTAINS \"AppleSystemPolicy\"" --style compact --info'
 
 alias :q=exit
-alias :vs='tmux split-window -h -c "#{pane_current_path}"'
-alias :sp='tmux split-window -v -c "#{pane_current_path}"'
+alias :vs='rex split -b "$REX_BLOCK" --split=right -c "$PWD"'
+alias :sp='rex split -b "$REX_BLOCK" --split=below -c "$PWD"'
 
 # Claude
 # cc [work|personal] [claude args]: without an account, work under ~/repos/imfusion, personal elsewhere.
