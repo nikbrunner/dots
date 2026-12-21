@@ -42,6 +42,62 @@
       "source": "vercel-labs/skills",
       "sourceType": "github"
     },
+    "memory-capture": {
+      "commit": "5329c73be9bd54bd6366074d5d7a1752ad1ecab6",
+      "computedHash": "e95c1e31556ac5db7e9e4b9e5985880ef49b5f75d47270af8e969ed1c24991b7",
+      "skillPath": "skills/memory-capture/SKILL.md",
+      "source": "basicmachines-co/basic-memory",
+      "sourceType": "github"
+    },
+    "memory-continue": {
+      "commit": "5329c73be9bd54bd6366074d5d7a1752ad1ecab6",
+      "computedHash": "f6ec3fc0d5dfde514ab30adb92fde92b38685b696271b7833a1abffe8f5ae715",
+      "skillPath": "skills/memory-continue/SKILL.md",
+      "source": "basicmachines-co/basic-memory",
+      "sourceType": "github"
+    },
+    "memory-curate": {
+      "commit": "5329c73be9bd54bd6366074d5d7a1752ad1ecab6",
+      "computedHash": "3338c8c629204b37f791b019a32f1fd9645492ddda1c4c1229f21333f32d976d",
+      "skillPath": "skills/memory-curate/SKILL.md",
+      "source": "basicmachines-co/basic-memory",
+      "sourceType": "github"
+    },
+    "memory-defrag": {
+      "commit": "5329c73be9bd54bd6366074d5d7a1752ad1ecab6",
+      "computedHash": "3ab55f6c9b2ecf335f837632a008cdd55f5cc5795dbc510f7b91ef7b174dd258",
+      "skillPath": "skills/memory-defrag/SKILL.md",
+      "source": "basicmachines-co/basic-memory",
+      "sourceType": "github"
+    },
+    "memory-doctor": {
+      "commit": "5329c73be9bd54bd6366074d5d7a1752ad1ecab6",
+      "computedHash": "5bf3277d3a3f2fa52e7c283ba1b11674ab950602c05682be29fd180d90ffcae3",
+      "skillPath": "skills/memory-doctor/SKILL.md",
+      "source": "basicmachines-co/basic-memory",
+      "sourceType": "github"
+    },
+    "memory-ingest": {
+      "commit": "5329c73be9bd54bd6366074d5d7a1752ad1ecab6",
+      "computedHash": "4fc0736c7c45c31195aee9bb8ede3573a9fe0e4506dec334e1251d61f868dbc8",
+      "skillPath": "skills/memory-ingest/SKILL.md",
+      "source": "basicmachines-co/basic-memory",
+      "sourceType": "github"
+    },
+    "memory-notes": {
+      "commit": "5329c73be9bd54bd6366074d5d7a1752ad1ecab6",
+      "computedHash": "0ed3dcd79d2fb413baa264458c238ccb3601282901eb5044ef9dc3f3fe24494b",
+      "skillPath": "skills/memory-notes/SKILL.md",
+      "source": "basicmachines-co/basic-memory",
+      "sourceType": "github"
+    },
+    "memory-reflect": {
+      "commit": "5329c73be9bd54bd6366074d5d7a1752ad1ecab6",
+      "computedHash": "1c31567180dc44dc724c1e4e039b3653c0401c93dc1e579bb6ffc3bc6c5622b8",
+      "skillPath": "skills/memory-reflect/SKILL.md",
+      "source": "basicmachines-co/basic-memory",
+      "sourceType": "github"
+    },
     "skill-creator": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "2d7f889e6ae93c6c27d699856942c336b5b8644537496987d5571043d059b1dc",
