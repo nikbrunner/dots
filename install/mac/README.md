@@ -189,35 +189,34 @@ Enter Neovim to see if plugins are installed.
 > On entering Neovim, the Mason plugins configured in `home/shared/.config/nvim/lua/specs/mason.lua`
 > will be installed.
 
-## 12. Claude Code MCP Servers
+## 12. MCP Servers
 
-Configure MCP servers for Claude Code (requires the Pass login from Step 9).
+### Claude Code and Pi
+
+`dots link` has linked both server lists in step 8:
+
+- Claude Code gets [`.mcp.json`](../../home/shared/.claude/mods/mcp/.mcp.json) through the `mcp`
+  plugin, in the private and the work login.
+- Pi reads [`mcp.json`](../../home/shared/.pi/agent/mcp.json).
+
+Homebrew and mise install most of the servers in step 5. Install the other two by hand:
 
 ```sh
-claude mcp add --scope user exa -- sh -c 'EXA_API_KEY=$(pass-cli item view pass://Nik/.env/EXA_API_KEY) || exit 1; export EXA_API_KEY; exec npx -y exa-mcp-server'
-claude mcp add --scope user --transport http atlassian-rovo-mcp https://mcp.atlassian.com/v1/mcp/authv2
-claude mcp add --scope user fff -- "$HOME/.local/bin/fff-mcp"
-claude mcp add --scope user chrome-devtools -- npx chrome-devtools-mcp@latest --isolated
-claude mcp add --scope user --transport http superlogical https://www.superlogical.com/rex/community-mcp
+curl -L https://dmtrkovalenko.dev/install-fff-mcp.sh | bash
 pipx install applemusic-mcp
-claude mcp add --scope user apple-music -- "$HOME/.local/bin/applemusic-mcp" serve --level api
-claude mcp add --scope user --transport http FLUX https://mcp.bfl.ai
 ```
 
-> [!NOTE]
-> **Apple Music:** sign in at music.apple.com in Safari, enable Develop → Allow JavaScript from
-> Apple Events, then run `applemusic-mcp login` and check it with `applemusic-mcp status`.
+Some servers need one more step:
 
-> [!NOTE]
-> `claude mcp add --scope user` writes to whichever config `CLAUDE_CONFIG_DIR` points at (default
-> `~/.claude`). If you also use the `claude-work` identity (see `.zshrc`), re-run the same commands
-> with `CLAUDE_CONFIG_DIR=~/.claude-work` set — it's a separate config dir and won't inherit these
-> automatically.
+- Exa reads its key from Proton Pass, so it needs the login from step 9.
+- For Apple Music, sign in at music.apple.com in Safari, enable Develop → Allow JavaScript from
+  Apple Events, then run `applemusic-mcp login` and check it with `applemusic-mcp status`.
+- Basic Memory needs the one-time setup in the README of `nikbrunner/memory`.
+- Servers on the web, such as FLUX and Excalidraw, ask for a sign-in. Run `/mcp` in Claude Code and
+  authenticate each one.
 
-> [!NOTE]
-> **Pi MCP:** Pi includes `pi-mcp-adapter`. Its MCP config imports the Claude Code configuration, so
-> Chrome DevTools is available in Pi without a second registration. The `--isolated` setting is
-> retained. Start Pi and run `/mcp` to verify the server.
+`/mcp` lists the servers in both agents. If Claude Code doesn't show them, run
+`claude plugin install mcp@nbr`.
 
 ### Claude Desktop
 
@@ -230,8 +229,7 @@ merged=$(jq -s '.[0] * .[1]' "$config" install/mac/claude-desktop-mcp.json) &&
   printf '%s\n' "$merged" > "$config"
 ```
 
-Run it again after changing a server in the file. Basic Memory also needs the one-time setup in the
-README of `nikbrunner/memory`.
+Run it again after changing a server in the file.
 
 ## 13. Git Hooks (contributing to dots)
 
