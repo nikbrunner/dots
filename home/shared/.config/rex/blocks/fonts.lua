@@ -1,3 +1,5 @@
+local pickers = require("lib.pickers")
+
 if rex.block_type then
 	local pick_font = os.getenv("HOME") .. "/repos/nikbrunner/fonts/pick-font"
 	local rex_bin = os.getenv("REX_BIN_DIR") or (os.getenv("HOME") .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS")
@@ -23,6 +25,24 @@ if rex.block_type then
 		self:redraw()
 	end
 
+	local function refresh(self, keep_id)
+		local query = (self.state.filter or ""):lower()
+		local rows, visible, selected = {}, {}, 1
+		for _, font in ipairs(self.state.fonts or {}) do
+			local row = { font.title or font.id, font.detail or "" }
+			if query == "" or pickers.matches(row, query) then
+				rows[#rows + 1] = row
+				visible[#visible + 1] = font
+				if font.id == keep_id then
+					selected = #visible
+				end
+			end
+		end
+		self.state.rows = rows
+		self.state.visible = visible
+		self.state.selected = selected
+	end
+
 	rex.block_type({
 		name = "nik.fonts.picker",
 		title = "Fonts",
@@ -37,22 +57,22 @@ if rex.block_type then
 				self.state.error = "could not read the font list"
 				return
 			end
-			local rows, selected = {}, 1
-			for i, item in ipairs(items) do
-				local detail = item.detail or ""
-				if detail == "current" then
-					selected = i
+			local current_id
+			for _, item in ipairs(items) do
+				if item.detail == "current" then
+					current_id = item.id
 				end
-				rows[#rows + 1] = { item.title or item.id, detail }
 			end
 			self.state.fonts = items
-			self.state.rows = rows
-			self.state.selected = selected
+			self.state.filter = ""
+			refresh(self, current_id)
 		end,
 		draw = function(self, frame)
+			local filter = self.state.filter or ""
 			frame:row(frame.height):hints({
 				{ key = "j", label = "down" },
 				{ key = "k", label = "up" },
+				{ key = "/", label = filter ~= "" and ("filter: " .. filter) or "filter" },
 				{ key = "enter", label = "apply" },
 				{ key = "q", label = "close" },
 			})
@@ -63,7 +83,7 @@ if rex.block_type then
 			end
 			local rows = self.state.rows or {}
 			if #rows == 0 then
-				body:print(1, 1, "No fonts found")
+				body:print(1, 1, filter ~= "" and "No fonts match" or "No fonts found")
 				return
 			end
 			body:list({
@@ -85,8 +105,18 @@ if rex.block_type then
 			up = function(self)
 				move(self, -1)
 			end,
+			["/"] = function(self)
+				local query = self:input({ title = "Filter fonts" })
+				if query == nil then
+					return
+				end
+				local current = self.state.visible and self.state.visible[self.state.selected]
+				self.state.filter = query
+				refresh(self, current and current.id)
+				self:redraw()
+			end,
 			enter = function(self)
-				local font = self.state.fonts and self.state.fonts[self.state.selected]
+				local font = self.state.visible and self.state.visible[self.state.selected]
 				if not font then
 					return
 				end

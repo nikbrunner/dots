@@ -1,5 +1,6 @@
 local panes = require("lib.panes")
 local agents = require("lib.agents")
+local pickers = require("lib.pickers")
 
 if rex.block_type then
 	local gap = "  "
@@ -13,6 +14,43 @@ if rex.block_type then
 		self:redraw()
 	end
 
+	local function shorten(home, cwd)
+		if home ~= "" and cwd == home then
+			return "~"
+		elseif home ~= "" and cwd:sub(1, #home + 1) == home .. "/" then
+			return "~" .. cwd:sub(#home + 1)
+		end
+		return cwd
+	end
+
+	local function refresh(self, keep_block)
+		local home = os.getenv("HOME") or ""
+		local query = (self.state.filter or ""):lower()
+		local rows = {
+			{ "Agent" .. gap, "Session" .. gap, "App" .. gap, "State" .. gap, "Directory" },
+		}
+		local visible, selected = {}, nil
+		for _, agent in ipairs(self.state.agents or {}) do
+			local row = {
+				(agent.label or agent.block_id:sub(-6)) .. gap,
+				(agent.session_label or agent.session_id:sub(-6)) .. gap,
+				(agent.app or "") .. gap,
+				(agent.state or "") .. gap,
+				shorten(home, agent.cwd or ""),
+			}
+			if query == "" or pickers.matches(row, query) then
+				visible[#visible + 1] = agent
+				rows[#rows + 1] = row
+				if agent.block_id == keep_block then
+					selected = #rows
+				end
+			end
+		end
+		self.state.rows = rows
+		self.state.visible = visible
+		self.state.selected = selected or (#visible > 0 and 2 or 1)
+	end
+
 	rex.block_type({
 		name = "nik.agents.picker",
 		title = "Agents",
@@ -21,34 +59,15 @@ if rex.block_type then
 			local ok, decoded = pcall(rex.json.decode, self.options.agents or "")
 			local list = ok and type(decoded) == "table" and decoded or agents.list()
 			self.state.agents = list
-			local home = os.getenv("HOME") or ""
-			local rows = {
-				{ "Agent" .. gap, "Session" .. gap, "App" .. gap, "State" .. gap, "Directory" },
-			}
-			for _, agent in ipairs(self.state.agents) do
-				local name = agent.label or agent.block_id:sub(-6)
-				local where = agent.session_label or agent.session_id:sub(-6)
-				local cwd = agent.cwd or ""
-				if home ~= "" and cwd == home then
-					cwd = "~"
-				elseif home ~= "" and cwd:sub(1, #home + 1) == home .. "/" then
-					cwd = "~" .. cwd:sub(#home + 1)
-				end
-				rows[#rows + 1] = {
-					name .. gap,
-					where .. gap,
-					(agent.app or "") .. gap,
-					(agent.state or "") .. gap,
-					cwd,
-				}
-			end
-			self.state.rows = rows
-			self.state.selected = #self.state.agents > 0 and 2 or 1
+			self.state.filter = ""
+			refresh(self, nil)
 		end,
 		draw = function(self, frame)
+			local filter = self.state.filter or ""
 			frame:row(frame.height):hints({
 				{ key = "j", label = "down" },
 				{ key = "k", label = "up" },
+				{ key = "/", label = filter ~= "" and ("filter: " .. filter) or "filter" },
 				{ key = "enter", label = "jump" },
 				{ key = "q", label = "close" },
 			})
@@ -60,6 +79,10 @@ if rex.block_type then
 			local rows = self.state.rows or {}
 			if #(self.state.agents or {}) == 0 then
 				body:print(1, 1, "No agents found")
+				return
+			end
+			if #(self.state.visible or {}) == 0 then
+				body:print(1, 1, "No agents match")
 				return
 			end
 			body:list({
@@ -81,8 +104,18 @@ if rex.block_type then
 			up = function(self)
 				move(self, -1)
 			end,
+			["/"] = function(self)
+				local query = self:input({ title = "Filter agents" })
+				if query == nil then
+					return
+				end
+				local current = self.state.visible and self.state.visible[self.state.selected - 1]
+				self.state.filter = query
+				refresh(self, current and current.block_id)
+				self:redraw()
+			end,
 			enter = function(self)
-				local agent = self.state.agents and self.state.agents[self.state.selected - 1]
+				local agent = self.state.visible and self.state.visible[self.state.selected - 1]
 				if not agent then
 					return
 				end

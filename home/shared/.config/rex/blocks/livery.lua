@@ -1,3 +1,5 @@
+local pickers = require("lib.pickers")
+
 if rex.block_type then
 	local config_path = os.getenv("HOME") .. "/.config/black-atom/livery/config.json"
 	local env = { PATH = rex.exec.login_path() }
@@ -57,6 +59,28 @@ if rex.block_type then
 		self:redraw()
 	end
 
+	local function refresh(self, keep_id)
+		local query = (self.state.filter or ""):lower()
+		local rows, visible, selected = {}, {}, 1
+		for _, theme in ipairs(self.state.themes or {}) do
+			local subtitle = theme.subtitle
+			if theme.id == self.state.active_id then
+				subtitle = subtitle .. "  · active"
+			end
+			local row = { theme.id, subtitle }
+			if query == "" or pickers.matches(row, query) then
+				rows[#rows + 1] = row
+				visible[#visible + 1] = theme
+				if theme.id == keep_id then
+					selected = #visible
+				end
+			end
+		end
+		self.state.rows = rows
+		self.state.visible = visible
+		self.state.selected = selected
+	end
+
 	rex.block_type({
 		name = "nik.livery.picker",
 		title = "Livery",
@@ -67,23 +91,17 @@ if rex.block_type then
 				return
 			end
 			local active = active_theme()
-			local rows, selected = {}, 1
-			for i, item in ipairs(items) do
-				local subtitle = item.subtitle
-				if item.id == active then
-					selected = i
-					subtitle = subtitle .. "  · active"
-				end
-				rows[#rows + 1] = { item.id, subtitle }
-			end
 			self.state.themes = items
-			self.state.rows = rows
-			self.state.selected = selected
+			self.state.active_id = active
+			self.state.filter = ""
+			refresh(self, active)
 		end,
 		draw = function(self, frame)
+			local filter = self.state.filter or ""
 			frame:row(frame.height):hints({
 				{ key = "j", label = "down" },
 				{ key = "k", label = "up" },
+				{ key = "/", label = filter ~= "" and ("filter: " .. filter) or "filter" },
 				{ key = "enter", label = "apply" },
 				{ key = "q", label = "close" },
 			})
@@ -94,7 +112,7 @@ if rex.block_type then
 			end
 			local rows = self.state.rows or {}
 			if #rows == 0 then
-				body:print(1, 1, "No themes found")
+				body:print(1, 1, filter ~= "" and "No themes match" or "No themes found")
 				return
 			end
 			body:list({
@@ -116,8 +134,18 @@ if rex.block_type then
 			up = function(self)
 				move(self, -1)
 			end,
+			["/"] = function(self)
+				local query = self:input({ title = "Filter themes" })
+				if query == nil then
+					return
+				end
+				local current = self.state.visible and self.state.visible[self.state.selected]
+				self.state.filter = query
+				refresh(self, current and current.id)
+				self:redraw()
+			end,
 			enter = function(self)
-				local theme = self.state.themes and self.state.themes[self.state.selected]
+				local theme = self.state.visible and self.state.visible[self.state.selected]
 				if not theme then
 					return
 				end

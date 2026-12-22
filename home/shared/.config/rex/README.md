@@ -30,6 +30,7 @@ same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes
 | `lib/panes.lua`            | Shared pane helpers: cwd, nvim check, every pane, jump       |
 | `lib/agents.lua`           | Finds the agent panes and their program status               |
 | `lib/popups.lua`           | The popup wrapper and lookup helpers                         |
+| `lib/pickers.lua`          | Row matching for the `/` filter in the pickers               |
 | `blocks/init.lua`          | The `require`s for every block module                        |
 | `blocks/browser.lua`       | `file_browser`, the file browser beside the focused pane     |
 | `bob_ask.lua`              | `bob_ask`, the palette question Bob asks Nik                 |
