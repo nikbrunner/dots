@@ -157,6 +157,7 @@ flowchart LR
     voice["nbr-voice<br/>replies and drafts"]
     plan["nbr-plan"]
     pr["nbr-create-pr"]
+    qa["nbr-qa<br/>testers in a running app"]
   end
   work["work skills<br/>private repo"]
   report --> bob
@@ -167,6 +168,7 @@ flowchart LR
   work -. extends .-> review
   work -. adds a circle .-> bob
   review -- reads --> conventions
+  review -- offers --> qa
   rebuild --> buckets --> commit
   rsetup -- reads --> conventions
   raudit -- runs against --> conventions
@@ -214,7 +216,8 @@ skill and hands it to `nbr-dispatch`. There [lager](https://github.com/nikbrunne
 worktree on the PR's branch and a Rex session with the Agents, Edit and Shells tabs, and dispatch
 runs an install with no scripts and starts a Claude agent on the brief. There `nbr-review-pr` judges
 the PR's shape, reads every changed file against `nbr-repo-conventions`, and leaves its report in
-the pane, with fixes and a comment draft on offer. The agent stays for follow-ups, and when I'm done
+the pane, with fixes and a comment draft on offer. When the PR changes what a user sees, it first
+offers to have `nbr-qa` try the PR out alongside. The agent stays for follow-ups, and when I'm done
 it offers to close its own session by `nbr-dispatch`. A work skill wraps `nbr-review-pr` for another
 host, replacing the steps that differ.
 

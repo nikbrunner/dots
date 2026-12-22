@@ -17,10 +17,10 @@ A host-specific skill (one for Bitbucket, say) replaces steps by number; every s
 replace holds as written here.
 
 Review statically: read the code, never run it. The PR's code, tests, scripts and installs run only
-on Nik's explicit yes, since they would execute unreviewed code against his local services and
-accounts. Where only a run can settle a finding, it goes under Not checked, naming the run that
-would settle it. The PR gets no comment, approval, merge or decline on its host unless Nik asks for
-it here.
+on Nik's explicit yes, such as a yes to the QA offer, since they would execute unreviewed code
+against his local services and accounts. Where only a run can settle a finding, it goes under Not
+checked, naming the run that would settle it. The PR gets no comment, approval, merge or decline on
+its host unless Nik asks for it here.
 
 ## 1. Read the PR
 
@@ -61,6 +61,17 @@ From the stat, the title and the description, judge the PR's **shape**:
 
 A mixed PR takes the app shape. Uncommitted changes or local commits the remote lacks are named at
 the top of the report, and stay out of the findings.
+
+## QA, on offer
+
+For an app PR that changes what a user sees or does, offer a QA run now, so its findings are ready
+for the report. Ask once: "This PR changes what users see. Should `nbr-qa` try it out while I read
+the code? It runs the PR's code on this machine." Name the cost per tester from `nbr-qa`. Recommend
+it when the PR changes a flow, motion, keys or a form, and advise against it for a text or a colour.
+
+On yes, load `nbr-qa` with this checkout as the target and the PR's diff as the scope, and go on
+with step 3 while its testers work. The yes covers running the PR's code for this QA run only. On
+no, the review stays static, and "Not checked" names what only a run would show.
 
 ## 3. Conventions
 
@@ -124,6 +135,7 @@ number> (only when one was given)
 
 **Nice to have**
 
+QA: UX <grade> · UI <grade> · Function <grade>, <absolute path of its report> (only when it ran)
 Stack: <each dependent or blocking PR, full URL, what it means for the merge order> (only when one
 exists) Not checked: <one line, only what no run could settle> Full report: <absolute path>
 ```
@@ -135,6 +147,9 @@ exists) Not checked: <one line, only what no run could settle> Full report: <abs
 - Every finding is something this PR introduces, with `path:line` evidence. Nik knows the project:
   name the issue and move on. Where a finding rests on a mechanism outside the project's main stack,
   explain it in a sentence, and gloss a term of art in parentheses the first time it appears.
+- QA findings join the same list, merged with what the code review already holds: blocker and major
+  under Must fix, minor under Should fix, cosmetic and quick wins under Nice to have. One that was
+  there before this PR gets one line under Nice to have. Wait for the QA report before this one.
 - A dependency on another PR or repo (a merge order, users or services it needs) goes under Stack
   with its link: what breaks without it, whether the PR description states it, and how Nik can try
   the PR before it merges (usually by checking out its branch and re-running that service).
