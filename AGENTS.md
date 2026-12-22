@@ -102,7 +102,7 @@ The agent setup lives under `home/shared/` at the paths it links to in `~`:
 - `home/shared/.agents/skills/`: personal skills and the third-party skill links
 - `home/shared/.agents/hooks/`: shared hook rule CLIs, `run`, `lib/` and tests
 - `home/shared/.claude/`: Claude Code `settings.json`, `keybindings.json`, `hooks/` glue,
-  `statusline/` and `mods/` (`dash`, `play`, `mcp`)
+  `statusline/`, `mods/` (`dash`, `play`, `mcp`) and `agents/`, the subagent definitions
 - `home/shared/.claude-work/`: links for the work Claude config dir
 - `home/shared/.pi/agent/`: Pi settings, MCP, keybindings and `extensions/`
 - `.claude-plugin/marketplace.json`: `nbr` marketplace manifest for `home/shared/.claude/mods/*`

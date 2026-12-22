@@ -31,35 +31,36 @@ colour apply, measured in rows and columns. These come on top.
 
 ## Quick
 
-- **Size.** 80 by 24. Nothing overlaps, and the main view stays usable.
-- **Leaving.** Note the four flags from the table before the start. After quitting they are the
-  same, and the old screen is back. Then run `echo one; echo two`: you see what you type, and both
-  words start at the left edge. Run `sleep 9` and press Ctrl+C: it stops. The flags alone miss a
-  terminal left in raw mode.
-- **Ctrl+C** quits or cancels. An app that uses it for something else says how to quit.
-- **Esc** undoes one step: cancel, close, clear, go back. It never quits an app you stay in. A
-  picker for a single choice may quit on it.
-- **Letters in text fields** are letters, including `q`, `j` and `/`.
-- **Keys shown.** The footer names the keys that work right now. `?` or a visible equivalent names
-  all of them.
+- [ ] **Size.** 80 by 24. Nothing overlaps, and the main view stays usable.
+- [ ] **Leaving.** Note the four flags from the table before the start. After quitting they are the
+      same, and the old screen is back. Then run `echo one; echo two`: you see what you type, and
+      both words start at the left edge. Run `sleep 9` and press Ctrl+C: it stops. The flags alone
+      miss a terminal left in raw mode.
+- [ ] **Ctrl+C** quits or cancels. An app that uses it for something else says how to quit.
+- [ ] **Esc** undoes one step: cancel, close, clear, go back. It never quits an app you stay in. A
+      picker for a single choice may quit on it.
+- [ ] **Letters in text fields** are letters, including `q`, `j` and `/`.
+- [ ] **Keys shown.** The footer names the keys that work right now. `?` or a visible equivalent
+      names all of them.
 
 ## Thorough
 
-- **More sizes.** 120 by 30 and 60 columns.
-- **Resizing** live in both directions, with a dialog open, and below the smallest size. There the
-  app says what it needs and still quits.
-- **Leaving** by a crash, by `kill` (not `kill -9`), and by Ctrl+Z with `fg` afterwards.
-- **Stolen keys.** Read the key list, since tmux passes every key you send straight to the app.
-  Every action has a way without Ctrl+B (tmux), Ctrl+A (screen), Ctrl+P (Zellij) and Alt. Tab and
-  Ctrl+I, or Enter and Ctrl+M, are the same key to most terminals.
-- **Colour.** A light theme (`qa set -g window-style 'bg=#ffffff,fg=#000000'` before the start) and
-  a dark one, 16 colours (`env -u COLORTERM TERM=xterm-16color <command>`), and `NO_COLOR=1`. This
-  tmux doesn't answer an app that asks for the background colour, so a theme that follows it is not
-  tested. Focus and state stay visible without colour.
-- **Width.** Emoji, umlauts and Chinese characters leave the columns aligned. Long paths keep the
-  file name.
-- **Live data.** The selection stays on its item when the list updates. A log stops following while
-  the user reads.
-- **Redraws.** One key press redraws what changed. Compare the bytes in the recording. A full clear
-  on every key, outside a synchronized update (`ESC[?2026h`), is flicker.
-- **No terminal.** With piped output, the app prints plain text or a clear error.
+- [ ] **More sizes.** 120 by 30 and 60 columns.
+- [ ] **Resizing** live in both directions, with a dialog open, and below the smallest size. There
+      the app says what it needs and still quits.
+- [ ] **Leaving the hard way** by a crash, by `kill` (not `kill -9`), and by Ctrl+Z with `fg`
+      afterwards.
+- [ ] **Stolen keys.** Read the key list, since tmux passes every key you send straight to the app.
+      Every action has a way without Ctrl+B (tmux), Ctrl+A (screen), Ctrl+P (Zellij) and Alt. Tab
+      and Ctrl+I, or Enter and Ctrl+M, are the same key to most terminals.
+- [ ] **Colour.** A light theme (`qa set -g window-style 'bg=#ffffff,fg=#000000'` before the start)
+      and a dark one, 16 colours (`env -u COLORTERM TERM=xterm-16color <command>`), and
+      `NO_COLOR=1`. This tmux doesn't answer an app that asks for the background colour, so a theme
+      that follows it is not tested. Focus and state stay visible without colour.
+- [ ] **Width.** Emoji, umlauts and Chinese characters leave the columns aligned. Long paths keep
+      the file name.
+- [ ] **Live data.** The selection stays on its item when the list updates. A log stops following
+      while the user reads.
+- [ ] **Redraws.** One key press redraws what changed. Compare the bytes in the recording. A full
+      clear on every key, outside a synchronized update (`ESC[?2026h`), is flicker.
+- [ ] **No terminal.** With piped output, the app prints plain text or a clear error.

@@ -15,6 +15,7 @@ Every section is optional: leave out what the README already says, and link to i
 - Start with test data: `<command>`, answers on `<address>`
 - It is ready when: <what is on the screen, or a line in the log>
 - Reset the data: `<command>`
+- Stop the server and bring it back on the same data: `<commands>`
 - Sign in: <the test account's name, and where its password lives; never the password itself>
 
 ## Tasks

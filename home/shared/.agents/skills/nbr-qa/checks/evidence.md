@@ -51,6 +51,20 @@ Leave the severity open. It is decided when all findings are in.
 
 ## Results
 
-Every check ends as **pass**, **fail**, **not tested** or **doesn't apply**. A pass names what you
-saw. "Not tested" names the reason, and is worth more than a guess. Leave out praise and general
-advice: a suggestion that would fit any app belongs to none.
+Your checklists are the files `checklist-<role>-<area>.md` in the evidence folder. Tick a box only
+when its result stands below it, and fill it in as you go:
+
+```markdown
+- [x] **Way out.** Every dialog, mode and panel has a visible exit. …
+  - fail: finding 4, Esc leaves annotate mode on. The other three dialogs close.
+```
+
+The result is one of these:
+
+- **pass**, with what you did and saw. "Looks fine" is no result.
+- **fail**, with the number of the finding.
+- **not tested**, with the reason. It is worth more than a guess.
+- **doesn't apply**, with the reason.
+
+You are done when no box is empty. Leave out praise and general advice: a suggestion that would fit
+any app belongs to none.

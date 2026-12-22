@@ -25,8 +25,14 @@ same scope compare. Never average them into one score: it would hide a D behind 
 | C     | Major                 |
 | D     | Blocker               |
 
-Mark a grade as partial when a main part of the area was not tested. An area nobody checked gets a
-dash.
+A grade needs a result for every check of its area. Count the results in the checklists of all
+testers, where one tester's result is enough:
+
+- Every check that applies was tested: the grade stands.
+- Some were not: the grade is partial, and says how much is missing, such as
+  `B (partial, 4 of 20 not tested)`.
+- Fewer than half were tested: the area gets a dash. A good grade that nobody earned is worse than
+  none.
 
 ## The test that would have caught it
 
@@ -54,6 +60,9 @@ Let one test cover several bugs of the same kind, and list the bugs it covers.
 
 Run: <testers, checks, intensity, browser or terminal, version or commit>
 
+Checklists: <each one the testers filled in, with its path; the project's own by name, or "none
+found">
+
 ## Bugs
 
 ### 1. <What a person notices> · <severity> · <area>
@@ -62,12 +71,20 @@ Run: <testers, checks, intensity, browser or terminal, version or commit>
 - Happens: <...>
 - Should happen: <...>
 - Evidence: <absolute path, or the numbers>
-- Cause: <file:line, confirmed or a guess>
+- Cause: <file:line, confirmed or a guess; since which commit>
 - Would have caught it: <test>
 
 ## Design questions
 
 - <What, what it costs the user, and one suggestion>
+
+## Quick wins
+
+- <What the user gains, the change in one sentence, `file:line`>
+
+## Suspicions
+
+- <What could break, `file:line`, and why it could not be triggered>
 
 ## Missing tests
 
