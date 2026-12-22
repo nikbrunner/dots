@@ -192,43 +192,29 @@ gh repo list black-atom-industries --no-archived
 
 ## Memory
 
-`~/repos/nikbrunner/memory` is the long-term memory all agents share, for work and private life. You
-reach it through the `basic-memory` MCP server, project `memory`. You write it, I read along. The
-`memory-*` skills are your instructions. Load the one that fits the moment:
+Use the Basic Memory project "memory" for every repository.
 
-- Search the memory when a task starts, and again before you ask me something I may have answered
-  already. Pull the repo before the first search, since another machine may have pushed.
-- When I say "continue with" a topic, use `memory-continue` and search every note type through the
-  `basic-memory` MCP server. The handoff may come from the other harness, and `bm_recall` in Pi
-  finds only Pi sessions.
-- Save what a later session would have to ask me again: a decision, a preference, a research result,
-  how projects connect. "Remember that…" saves right away, in Claude Code with
-  `basic-memory:bm-remember`. `memory-notes` says how a good note is built.
-- A decision goes where its readers are. What someone working on a repo needs to know, code or
-  concept, lives in that repo, even when it is private: as an ADR through `nbr-adr`, or in the
-  project's own docs. The memory gets one `[decision]` line in the project's note, with the choice,
-  the date and the full URL of the file. The reasons stay in the repo.
-- A decision that concerns only me, such as a purchase, my setup or how I work, gets its own note of
-  type `decision`, in the folder of its topic.
-- When I say "wrap up", "hand off" or "checkpoint", save where the work stands and what comes next:
-  Claude Code with `basic-memory:bm-checkpoint`, Pi with `bm_capture` and the topic as title. End
-  the reply with the prompt that continues it, such as `continue with <topic>`.
-- When finished work is worth keeping, `memory-capture` saves its outcome.
-- Turn a conversation or a document into notes with `memory-ingest`.
-- Tidy up when I ask: `memory-reflect`, `memory-curate`, `memory-defrag`, and `memory-doctor` for
-  the index.
+When a new task could benefit from prior knowledge, use Basic Memory at the start to find and read
+relevant context before proceeding. Choose the relevant project; ask me if the project is unclear.
+Use what you find during the work and make clear which prior decisions or notes informed your
+answer. If no relevant memory exists, say so and continue without inventing it.
 
-These rules win over the skills:
+When useful decisions, outcomes, or lessons come up, save them to the relevant Basic Memory project
+and tell me in one line what you saved. Update an existing relevant note when appropriate. Do not
+save every conversation, and leave out sensitive details.
 
+My own rules, which win over the routine and the skills:
+
+- Everything from my life belongs in the memory, health, family and feelings included. Only
+  passwords, API keys and tokens stay out.
+- Before you write a note, read `~/repos/nikbrunner/memory/AGENTS.md`.
 - Search and write in English, whatever language we speak.
-- Update the note a topic already has before you create a new one.
 - Summarize a source and link it, instead of copying it in.
-- Commit and push the open notes there right after saving, without asking. This repo is the one
-  exception to the commit rules under [Git](#git).
-- Tell me in one line what you saved.
-
-A rule for how agents work goes into the skill that owns its topic, or into this file. What others
-need to know about a repo goes into that repo.
+- Every real decision goes into the memory. Only some also need an ADR in their repo, and then the
+  note in the memory links to it.
+- A rule for how agents work goes into the skill that owns its topic, or into this file.
+- A handoff may come from Claude Code or Pi, so "continue with" searches the whole memory. Pi's
+  `bm_recall` finds only Pi sessions. End a handoff with the prompt that continues it.
 
 ## Bob
 

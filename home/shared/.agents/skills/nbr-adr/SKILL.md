@@ -93,13 +93,8 @@ from `docs/<topic>.md`, `docs/adr/…` from `README.md` or `AGENTS.md`.
 
 ## Memory pointer
 
-Nik's memory (the Memory section of the global `AGENTS.md`) knows each ADR by one line under
-Observations in the project's note, with the choice, the date and the ADR's full URL on the default
-branch. It stays on one line, since Basic Memory reads only the first line of a fact:
-
-```text
-- [decision] @occurred:2026-12 Every inventory action is a CLI command first: https://github.com/nikbrunner/lager/blob/main/docs/adr/0002-every-action-is-a-command.md
-```
+The decision's note in Nik's memory links to the ADR by its full URL on the default branch. If the
+decision has no note yet, write one.
 
 ## Pictures
 

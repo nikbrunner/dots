@@ -54,64 +54,15 @@ title: Note Title          # required — becomes the entity name in the knowled
 tags: [tag1, tag2]         # optional — for organization and filtering
 type: note                 # optional — defaults to "note", use custom types with schemas
 permalink: custom-path     # optional — auto-generated from title if omitted
-summary: One-line gist     # optional — author-written; bm_context can return it
 ---
 ```
 
 - The `title` must match the `# Heading` in the body
 - Tags are searchable and help with discovery
 - Custom `type` values (Task, Meeting, Person, etc.) work with the schema system. See the **memory-schema** skill for defining schemas, validating notes against them, and detecting drift.
-- The `permalink` is auto-generated from the `title` and `directory`. For example, title "API Design Decisions" in directory "specs" produces permalink `specs/api-design-decisions` and memory URL `memory://specs/api-design-decisions`. If no directory is specified, the permalink is just the kebab-cased title. By default a permalink stays the same when the file moves, unless the project enables `update_permalinks_on_move`: that keeps `memory://` URLs and `[[wiki]]` targets resolving. A move does not rewrite ordinary relative Markdown links to the note in other files. You rarely need to set one manually.
+- The `permalink` is auto-generated from the `title` and `directory`. For example, title "API Design Decisions" in directory "specs" produces permalink `specs/api-design-decisions` and memory URL `memory://specs/api-design-decisions`. If no directory is specified, the permalink is just the kebab-cased title. By default permalinks stay stable across file moves (unless the project enables `update_permalinks_on_move`). You rarely need to set one manually.
 
 > **Note:** `bm_write` accepts an exact file path as `identifier`, or `title` + `directory`. `content` may include YAML frontmatter; alternatively, supply `title`, `tags`, `note_type`, and `metadata` separately and let Basic Memory generate it. For an overwrite, use the `file_path` returned by `bm_read` as `identifier` and pass its `checksum` as `expected_checksum`.
-
-### Summaries
-
-Frontmatter may carry a `summary`: one short factual sentence (roughly 100–200
-characters) about what the note holds. It lets a scan choose notes to read without
-opening their bodies.
-
-- Write one on substantial notes when it helps a reader pick, and don't restate the title.
-- Keep it current only when you are authorized to edit the note:
-  `bm_edit(command="set_metadata", metadata={"summary": "..."})` merges the key and
-  leaves the body and other fields alone. Never overwrite a summary the user wrote
-  without asking.
-- Basic Memory never generates a summary, and never shortens or rewrites one. It reads
-  what the author wrote, so a summary can be stale: `bm_read` the note before quoting it.
-- Skip it on short notes; nothing requires one.
-
-Scan with summaries, then read the note that matters:
-
-```python
-await bm_context(
-    identifier="specs/*",
-    project="demo",
-    compact=True,
-    include_summaries=True,
-    output_format="text",
-)
-```
-
-```text
-# Context: demo/specs*
-
-## Launch plan
-permalink: demo/specs/launch-plan
-path: specs/launch-plan.md
-summary: Launch checklist owner and cutover date.
-
----
-
-## Handover notes
-permalink: demo/specs/handover
-path: specs/handover.md
-
----
-*2 primary, 0 related | depth=1 | project: demo*
-```
-
-`Handover notes` has no summary, so it shows no `summary:` line. Read any chosen note
-with `bm_read(identifier="specs/handover.md", project="demo")` before quoting it.
 
 ### Body / Context
 
@@ -159,7 +110,7 @@ A few examples to illustrate the range:
 - **One fact per observation.** Don't pack multiple ideas into one line.
 - **Be specific.** `[decision] Use JWT` is less useful than `[decision] Use JWT with 15-minute expiry for API auth`.
 - **Use tags for cross-cutting concerns.** `[risk] Rate limiting needed #api #security` makes this findable under both topics.
-- **Categories are queryable.** `bm_observations(project="<project>", categories=["decision"])` returns a page of decisions, newest recorded first. Ask for them by meaning with `bm_observations(project="<project>", query="...", mode="semantic", categories=["decision"])` when order matters more than recency.
+- **Categories are queryable.** `bm_search(items=["observation"], categories=["decision"], project="<project>")` returns every decision observation across your knowledge base.
 
 ### When a Claim Holds
 
@@ -167,7 +118,7 @@ An observation can say when it is true. Put a qualifier after the category:
 
 ```
 - [decision] @effective:2026-06-10 The cache layer uses Redis
-- [event] @occurred[2026-10-14,2026-10-15) Launch sync moved the date to Thursday
+- [event] @occurred:2026-10-14 Launch sync moved the date to Thursday
 - [deadline] @due:2026-10-20 Draft ready for review
 - [stage] @valid:2026-10 Series B, about 200 employees
 - [decision] @effective[2026-06-10,2026-10-14) Launch on Friday
@@ -177,9 +128,7 @@ An observation can say when it is true. Put a qualifier after the category:
   event happened), `due` (a commitment), `mentioned` (when it was said), and
   `valid`, the default (`@2026-06-10` means `@valid:2026-06-10`).
 - **Points** cover the span their precision names: `@2026` is that year,
-  `@2026-06` that month, and `@2026-06-10` from that date onward, so an event
-  that happened on one day is a closed range such as
-  `@occurred[2025-11-08,2025-11-09)`.
+  `@2026-06` that month, and `@2026-06-10` from that date onward.
 - **Ranges** use `[start,end)`, and either end can be open: `@effective[2026-06-10,)`.
 - **Dates** are written out. An unquoted date is one token (`@occurred:2026-06-10`).
   Quote anything longer: `@occurred:"June 10, 2026"`. A relative date like
@@ -187,20 +136,16 @@ An observation can say when it is true. Put a qualifier after the category:
 - **When a fact changes**, close the old one's range and start the new one,
   instead of deleting the old one. Both stay searchable by date.
 
-Read the facts, not just the notes, when you want what was recorded and what
-applied:
+Search by what notes say was true, rather than by when they were edited:
 
 ```python
-bm_observations(project="<project>", categories=["decision"], time_kind="effective", valid_at="2026-07-27")
-bm_observations(project="<project>", time_kind="due", valid_overlaps="[2026-10-14,2026-10-21)")
+bm_search(valid_at="2026-07-01", project="<project>")                              # true on that date
+bm_search(time_kind="due", valid_overlaps="[2026-10-14,2026-10-21)", project="<project>")  # due this week
 ```
 
-- **Ranges are half-open.** `[2026-06-10,2026-07-27)` is excluded on July 27;
-  `[2026-07-27,)` starts on it. Ask for the date you mean.
-- **Undated facts never match an authored filter.** Date the fact you want back.
-- **`since`/`until` ask when it was recorded**; `valid_at`/`valid_overlaps` ask
-  when it was true. `bm_search(valid_at=...)` returns those dated facts too; add
-  a `query` to rank them.
+A valid-time filter returns only dated observations; drop it to search
+everything. Day points run "from that date onward", so a due-date window also
+returns items that are already overdue.
 
 ## Relations
 
@@ -275,13 +220,9 @@ memory://research/papers/crdt          # "research" project
 ```
 
 Always pass `project` explicitly, even with a project-qualified URL or one
-configured project. When you supply `project`, give the path within that
-project. Do not prepend the project name or ID: a leading folder is always a
-folder, even when it matches a project (`project="main"` with
-`docs/note.md` reads the folder `docs`; `main/docs/note.md` reads a nested
-folder named `main`). Name, `workspace/project` and a UUID all follow this one
-rule. Use a project external ID or `workspace/project` when names collide
-across workspaces.
+configured project. A recognized project prefix must agree with that parameter;
+it does not replace it. Use a project external ID or `workspace/project` when
+names collide across workspaces.
 
 ### Using Memory URLs
 
@@ -445,33 +386,9 @@ bm_edit(
 )
 ```
 
-`bm_write(overwrite=True, project="<project>")` takes `expected_checksum` the same way.
-
-### Checksum Conflicts Versus Disk Conflicts
-
-A stale `expected_checksum` refuses the requested mutation: `bm_edit`, `bm_write`,
-`bm_move` and `bm_delete` return `REVISION_CONFLICT` and apply nothing. The local
-runtime freshens a note from disk before one of these mutations, so the refusal
-covers this request only: an external edit may already have been imported, so reread
-the file as well as the note. Read it again with `bm_read(output_format="json")`,
-take the new `checksum`, and redo the edit only if it is still what you want.
-
-A successful edit that conflicts with the disk afterwards is different. The accepted
-text is stored and stays readable, and the call can report success, but the file
-already held someone else's bytes, so materialization keeps those bytes and flags the
-note instead of overwriting them. The stored row is then newer than the file, and
-`bm_read` keeps returning the accepted text with no conflict shown.
-
-The checksum guards the accepted revision in the store (compare-and-swap), not an OS
-file lock: another process or editor can change the file after a guarded write lands.
-To see it, run `bm inspect chunks <identifier> --project <project> --local`; a
-`rows_behind_file` freshness with `File write status: external_change_detected` means
-the stored row and the file disagree. `bm doctor --project <project>` also reports a
-save that did not reach its file.
-
-When the note you read and the file on disk disagree, preserve both, pause automatic
-writes to that note, and ask the user to reconcile. Never retry blindly, delete either
-version, or turn the protection off.
+A checksum conflict means someone changed the note after you read it. Read it
+again and redo the edit against the new text. `bm_write(overwrite=True, project="<project>")` takes
+`expected_checksum` the same way.
 
 ### Moving a Note
 
@@ -485,35 +402,7 @@ bm_move(
 )
 ```
 
-By default the permalink stays the same after a move, so `[[wiki]]` targets and
-`memory://` URLs keep resolving. Projects with `update_permalinks_on_move` enabled
-rewrite it from the new path, and then the old generated permalink stops resolving.
-Either way, a move does not rewrite literal references: an ordinary relative Markdown
-link in another file, or path text in frontmatter or metadata, still spells out the
-old location.
-
-```
-# before: notes/active/launch.md links to ../plans/launch-plan.md
-# after bm_move to plans/launch-plan.md that literal path is unchanged,
-# so a reader's link breaks even though [[Launch Plan]] still resolves
-```
-
-Before moving or deleting a note, list the inbound references you know about and note
-the literal paths that will need repair. Change another file only after the move
-succeeds, and only if the user authorized the edit.
-
-```python
-bm_context(identifier="memory://<permalink>", project="<project>", all_time=True)
-```
-
-`bm_context` returns notes that link to this one as related results. Use `all_time=True`
-to include links older than seven days. Related results are capped at 10 by default.
-Raise `max_related` (up to 100) for a wider check. `has_more` and `page` apply only to
-the starting notes.
-`bm grep "<file-name-or-title>" --project <project>` finds prose and path mentions. A
-`relations_pending: true` result means a known link has not resolved yet, not that
-there are none. Both are best-effort: you cannot promise to have found every
-reference.
+By default the permalink stays the same after a move, so links keep resolving. Projects with `update_permalinks_on_move` enabled rewrite it from the new path.
 
 ## Best Practices
 
