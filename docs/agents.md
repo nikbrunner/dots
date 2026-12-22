@@ -302,7 +302,7 @@ How agents write for me, Bob and the daily notes, tasks in Things 3, and speech 
 | `nbr-report-to-bob`    | Send this session's state to Bob                               | Claude Code; Rex across accounts                                                                                |
 | `nbr-activity`         | Collect one day's commits and GitHub activity                  | macOS, git, jq, `gh`                                                                                            |
 | `nbr-log`              | Write the day's development work into the private note         | `nbr-activity`, an Obsidian vault                                                                               |
-| `nbr-things`           | Manage Things 3 tasks on macOS                                 | Things 3, the `things` CLI                                                                                      |
+| `nbr-things`           | Manage Things 3 tasks on macOS                                 | Things 3.26+, the `things` MCP server                                                                           |
 | `nbr-changelog-things` | Log a day's development work as completed Things items         | Things 3, the `things` CLI, `nbr-activity`                                                                      |
 | `nbr-tts`              | Turn text into speech with ElevenLabs                          | ElevenLabs account, the `elevenlabs` CLI, jq, ffmpeg, `npx skills add elevenlabs/skills --skill text-to-speech` |
 | `nbr-apple-music`      | Curate, clean up and organize Apple Music, and import mixes    | macOS, Music.app, the `apple-music` MCP, yt-dlp, ffmpeg                                                         |

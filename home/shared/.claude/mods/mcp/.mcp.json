@@ -62,6 +62,12 @@
       "command": "/Applications/Paper.app/Contents/Resources/app.asar.unpacked/dist/cli-bin/darwin-arm64/paper",
       "args": ["mcp"],
       "env": {}
+    },
+    "things": {
+      "type": "stdio",
+      "command": "/Applications/Things3.app/Contents/MacOS/thingscli",
+      "args": ["mcp"],
+      "env": {}
     }
   }
 }

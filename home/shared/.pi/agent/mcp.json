@@ -26,6 +26,11 @@
       "env": {
         "EXA_API_KEY": "!pass-cli item view pass://Nik/.env/EXA_API_KEY"
       }
+    },
+    "things": {
+      "command": "/Applications/Things3.app/Contents/MacOS/thingscli",
+      "args": ["mcp"],
+      "description": "Things 3: read lists, create and update to-dos and projects"
     }
   }
 }
