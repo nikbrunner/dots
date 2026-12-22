@@ -7,6 +7,7 @@ tap "aviator-co/tap", trusted: { formula: "av" }
 tap "avivsinai/tap", trusted: { formula: "bitbucket-cli" }
 tap "abue-ammar/tinycast", trusted: { cask: "tinycast" }
 tap "basicmachines-co/basic-memory", trusted: { formula: "basic-memory" }
+tap "brijr/gui", trusted: { cask: "gui" }
 tap "heartleo/tap", trusted: { formula: "zlib" }
 tap "felixkratz/formulae", trusted: { formula: "sketchybar" }
 tap "jetbrains/utils", trusted: { formula: "teamcity" }
@@ -57,6 +58,7 @@ cask "docker-desktop"
 cask "figma"
 cask "ghostty"
 cask "google-chrome"
+cask "gui"                       # https://usegui.com
 cask "handy"                     # https://handy.computer
 cask "helium-browser"
 cask "homerow"
