@@ -1,12 +1,7 @@
 -- Apply a Black Atom theme from the palette, instead of `livery apply`'s own
--- picker in a popup. The server's PATH has neither mise shims nor bob's Neovim,
--- so `livery` and the `nvim` it calls to reload running instances need those
--- directories.
-local env = {
-	PATH = os.getenv("HOME") .. "/.local/share/mise/shims:"
-		.. os.getenv("HOME") .. "/.local/share/bob/nvim-bin:"
-		.. os.getenv("PATH"),
-}
+-- picker in a popup. The server's PATH lacks the login shell's directories, so
+-- `livery` and the `nvim` it calls to reload running instances use the login PATH.
+local env = { PATH = rex.exec.login_path() }
 
 local config = os.getenv("HOME") .. "/.config/black-atom/livery/config.json"
 
@@ -46,6 +41,23 @@ local function active_theme()
 	file:close()
 	return settings and settings.active_theme
 end
+
+rex.action({
+	name = "open_livery_picker",
+	title = "Livery: Open Picker",
+	keywords = "theme colour color appearance black atom",
+	run = function(ctx)
+		rex.session.new_layer({
+			session_id = ctx.session_id,
+			bounds = { 0.3, 0.2, 0.4, 0.6 },
+			focus = true,
+			layout = rex.layout.block({
+				flavor = "nik.livery.picker",
+				label = "livery",
+			}),
+		})
+	end,
+})
 
 rex.action({
 	name = "livery_apply",

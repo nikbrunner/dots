@@ -258,6 +258,15 @@
             "command": "~/.agents/hooks/run voice-reminder"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal prompt-submit --agent claude 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolBatch": [

@@ -13,8 +13,14 @@
 
 require("keys")
 require("popups")
+require("browser")
 require("agents")
 require("bob_ask")
 require("fonts")
 require("livery")
 require("plannotator.annotate").setup({ keys = false })
+
+rex.plugin({
+	name = "livery",
+	module = "livery_picker",
+})

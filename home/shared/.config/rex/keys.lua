@@ -52,16 +52,15 @@ rex.bind("ctrl+shift+l", "pane.move.right")
 rex.unbind("cmd+p", "pane.go_to")
 rex.unbind("alt+shift+cmd+left", "pane.move.left")
 
--- Popups (popups.lua)
+-- Popups and panes (popups.lua, browser.lua, livery.lua)
+rex.bind("cmd+alt+i", "browse_files")
 rex.bind("cmd+i", "popup_file_picker")
 rex.bind("cmd+g", "popup_lazygit")
 rex.bind("cmd+j", "popup_lazyjira")
 rex.bind("cmd+l", "popup_lager")
 rex.bind("alt+cmd+g", "popup_glab_tui")
 rex.bind("alt+cmd+r", "popup_plannotator")
-
--- Themes (livery.lua)
-rex.bind("cmd+t", "livery_apply")
+rex.bind("cmd+t", "open_livery_picker")
 
 -- Review in iter.nvim (iter/review.lua, written by `:Iter rex install`), aimed at this pane.
 require("iter.review").setup({ placement = "popup", toggle = true, width = 1, height = 1 })

@@ -28,10 +28,12 @@ same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes
 | `panes.lua`                | Helpers the modules share: `cwd`, every pane, jump to a pane |
 | `keys.lua`                 | Every key binding                                            |
 | `popups.lua`               | The `popup_*` actions                                        |
+| `browser.lua`              | `browse_files`, the file browser beside the focused pane     |
 | `agents.lua`               | `agent_next`, `agent_previous`, `bob_toggle`                 |
 | `bob_ask.lua`              | `bob_ask`, the palette question Bob asks Nik                 |
 | `fonts.lua`                | `pick_font`, the palette picker for `pick-font`              |
-| `livery.lua`               | `livery_apply`, the palette picker for Black Atom themes     |
+| `livery.lua`               | The `livery_apply` palette picker and `open_livery_picker`   |
+| `livery_picker.lua`        | The `nik.livery.picker` block for Black Atom themes          |
 | `plannotator/annotate.lua` | The `annotate_*` actions, from `plannotator-tui rex install` |
 
 ## Working on it

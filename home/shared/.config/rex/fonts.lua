@@ -2,12 +2,9 @@
 -- Ghostty, Zed and Rex. This action asks in the palette in between.
 local pick_font = os.getenv("HOME") .. "/repos/nikbrunner/fonts/pick-font"
 
--- The server's PATH lacks the rex CLI, which pick-font sets the Rex font with.
-local env = {
-	PATH = os.getenv("HOME")
-		.. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS:"
-		.. os.getenv("PATH"),
-}
+-- The server's PATH lacks the rex CLI and the login shell's directories, so
+-- pick-font and the programs it calls use the login PATH.
+local env = { PATH = rex.exec.login_path() }
 
 local function run(...)
 	local r, err = rex.exec({ pick_font, ... }, { env = env })
