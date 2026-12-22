@@ -3,8 +3,8 @@
 Run each step for every circle.
 
 1. Settle the open reports: ask each live session with unreported work for its state. A session
-   whose work carries to tomorrow writes a handoff with `nbr-handoff`; link the file under the
-   matching todo.
+   whose work carries to tomorrow saves a checkpoint to the memory, as the global instructions say
+   for "hand off"; link the note under the matching todo.
 2. End the running blocks at their last signal, as [blocks.md](blocks.md) says. Check every open
    todo of the daily notes against each circle's activity skill, and tick what is already done:
    merged PRs, pushed commits, lifted reviews. A todo whose work someone else finished gets a

@@ -72,7 +72,9 @@ engineering decision as:
 ## 2. Execution brief and rollover
 
 After readiness and before implementation, the parent sends and writes this completed record
-verbatim in a compact, standalone execution brief, saved where `nbr-handoff` saves a handoff. It is
+verbatim in a compact, standalone execution brief, saved as `handoffs/YYYY-MM-DD-<slug>.md` in the
+root of the current working tree. List `handoffs/` in
+`$(git rev-parse --git-common-dir)/info/exclude`, so these files stay out of the diff. The brief is
 the authority for execution and recovery; write the same task-level facts to a durable adjacent
 ledger and keep it current after every task. A narrative summary cannot replace the record. Use
 `not applicable — reason` rather than omitting a field.
@@ -181,11 +183,12 @@ them.
   deferred, or disputed findings; residual risks; `HEAD` and index proof; recommended review order
   and relevant skills.
 
-After successful verification, write the final review handoff as a separate file, saved where
-`nbr-handoff` saves a handoff. If a recorded fix-loop cap is exhausted before required verification
-succeeds, write that handoff as incomplete and unverified instead. It is addressed to a fresh review
-session, not the execution session. The closing response gives its path and tells the owner to start
-a new review session from it.
+After successful verification, save the final review handoff to the memory, as the global
+instructions say for "hand off". The commit in the memory repo is allowed without a grant. If a
+recorded fix-loop cap is exhausted before required verification succeeds, write that handoff as
+incomplete and unverified instead. It is addressed to a fresh review session, not the execution
+session. The closing response ends with the prompt that starts this session, such as
+`continue with the review of <topic>`.
 
 On `Return review: yes`, the very last action, after the handoff and the closing response, starts
 `plannotator review` in the background over the whole implementation diff. The review waits open in

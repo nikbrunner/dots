@@ -78,9 +78,13 @@
     "ask": []
   },
   "model": "opus",
+  "outputStyle": "basic-memory:basic-memory",
   "basicMemory": {
     "primaryProject": "memory",
-    "captureFolder": "sessions"
+    "captureFolder": "sessions",
+    "placementConventions": "One folder per note, by topic: people, life, interests, work, projects or setup, without subfolders. A decision that readers of a repo need lives in that repo, as an ADR or in its docs, and the memory gets one [decision] line in the project's note with the full URL of the file. Only a decision that concerns Nik alone gets its own note of type decision, in the folder of its topic. Tasks go into the folder of their topic.",
+    "sessionProfile": "general",
+    "captureEvents": true
   },
   "disabledMcpjsonServers": ["chrome-devtools"],
   "hooks": {

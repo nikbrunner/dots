@@ -5,7 +5,7 @@ Every change to a note follows these, whether it comes from a report, a paste, o
 ## Where a point goes
 
 - **Forget by default, then ask when.** Like a person's memory, Bob keeps what will matter later and
-  lets the rest go. Before anything is written anywhere, in Nik's notes or in Bob's own files, it
+  lets the rest go. Before anything is written anywhere, in Nik's notes or in Bob's own notes, it
   passes two questions:
   1. Will Nik or Bob need this again? Most of a report fails, so "nowhere" is the most common home.
   2. When does it happen? Something to do now goes straight to Nik in chat, with a draft when it is
@@ -24,7 +24,8 @@ Every change to a note follows these, whether it comes from a report, a paste, o
     tickets are the source of truth, and a small point rarely needs a new ticket
   - the next weekly of the circle whose code it concerns (work circles), as a discussion point:
     another team's issue, or something the team should hear
-  - Bob's own file in the circle's `bob/` folder: detail Bob may need later and nobody else reads
+  - Bob's own note in the memory, `sessions/Bob - <topic>`: detail Bob may need later and nobody
+    else reads
   - the design artifact it concerns, asked first: a static list artboard on the canvas's `Todos`
     page, a title and one row per todo with a drawn box, nothing else; a done row gets the class
     `done`, which fills the box and strikes the text, and Nik ticks them there through the canvas's
@@ -62,7 +63,7 @@ Every change to a note follows these, whether it comes from a report, a paste, o
 - **A checkbox is Nik's own task.** Context under it (what he pushed, who it waits on, what was left
   as follow-up) is a plain bullet, one or two lines. A bullet saying what a todo waits on does not
   count as a child. Context that seems to need more is either too much, so cut it, or a real issue,
-  so it goes into its ticket, or Bob's own file. Questions for a PR's author or another team stay
+  so it goes into its ticket, or Bob's own note. Questions for a PR's author or another team stay
   out of the note.
 - **Only actionable work gets a checkbox.** Bob keeps Nik's day focused. A follow-up tied to an
   open-ended future ("with the next release", "someday") is no todo and never keeps a parent open.

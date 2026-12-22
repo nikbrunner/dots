@@ -53,9 +53,11 @@ An obvious choice fails the bar and gets no ADR.
    [Superseding](#superseding).
 3. Write the ADR in the shape above, sized to the decision, and add its row to the Records table.
 4. Give each topic doc on the subject its rule line with a link, as in [Topic docs](#topic-docs).
+5. Once the ADR is pushed to the default branch, point the memory at it, as in
+   [Memory pointer](#memory-pointer). Until then, the reply says that the pointer is still open.
 
-Done when the ADR exists, its row is in the Records table, and every topic doc on its subject states
-the rule and links it.
+Done when the ADR exists, its row is in the Records table, every topic doc on its subject states the
+rule and links it, and the memory points at it or the reply names the open pointer.
 
 ## Migrate a repo's docs
 
@@ -65,8 +67,9 @@ the rule and links it.
    the proposed ADR title. Add the evidence for both halves of the bar: the alternative, and the
    mistake the record prevents.
 3. Stop until Nik approves the list. Only approved candidates go further.
-4. For each approved candidate, write the ADR with the reasoning from the source, as in steps 2 and
-   3 of [Write an ADR](#write-an-adr). Then cut the source passage down to the rule and its link.
+4. For each approved candidate, write the ADR with the reasoning from the source, as in steps 2, 3
+   and 5 of [Write an ADR](#write-an-adr). Then cut the source passage down to the rule and its
+   link.
 
 Done when every surveyed doc has been read, and every approved candidate has its ADR and its link.
 
@@ -75,7 +78,7 @@ Done when every surveyed doc has been read, and every approved candidate has its
 When a decision changes, write a new ADR with the next number. Its Options name the dropped
 approach, and its Decision says why it lost. The old ADR stays, and its status becomes
 `Superseded by [ADR <N>](<NNNN-slug>.md)`, in the file and in the Records table. Each topic doc's
-rule line moves its link to the new ADR.
+rule line moves its link to the new ADR, and so does the memory pointer.
 
 ## Topic docs
 
@@ -87,6 +90,16 @@ Every inventory action is a CLI command first ([ADR 2](adr/0002-every-action-is-
 
 Reasoning, options and trade-offs live only in the ADR. The link is relative to the doc: `adr/…`
 from `docs/<topic>.md`, `docs/adr/…` from `README.md` or `AGENTS.md`.
+
+## Memory pointer
+
+Nik's memory (the Memory section of the global `AGENTS.md`) knows each ADR by one line under
+Observations in the project's note, with the choice, the date and the ADR's full URL on the default
+branch. It stays on one line, since Basic Memory reads only the first line of a fact:
+
+```text
+- [decision] @occurred:2026-12 Every inventory action is a CLI command first: https://github.com/nikbrunner/lager/blob/main/docs/adr/0002-every-action-is-a-command.md
+```
 
 ## Pictures
 

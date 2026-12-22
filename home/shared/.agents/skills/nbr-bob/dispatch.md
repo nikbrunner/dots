@@ -64,10 +64,9 @@ PR) and a block for who guides the worker.
   tickets.
 - Before a worker pushes, ask Nik how the work lands: through a PR, or merged locally into the main
   branch and pushed. Recommend the circle's default. A feature branch reaches origin only for a PR.
-- Unfinished work that carries to another day gets a handoff file (`nbr-handoff`), written by its
-  session when Nik stops it, on his own or through Bob, and linked under the todo. The next day a
-  fresh session starts from that file: the prompt cache lasts about an hour, so a `--resume` after a
-  night reloads the whole conversation into a cold cache. Within the hour, resuming is fine.
+- Unfinished work that carries to another day gets a checkpoint in the memory, saved by its session
+  when Nik stops it, on his own or through Bob, and linked under the todo. A fresh session picks it
+  up from that note with `memory-continue`.
 - A step the worker's harness blocks, such as a force push, stays Nik's keystroke. Bob focuses the
   worker's pane and types the worker's exact `! <command>` line into its input without pressing
   Enter (`rex focus`, then `rex send` without `send-key Enter`), and tells Nik it waits there for

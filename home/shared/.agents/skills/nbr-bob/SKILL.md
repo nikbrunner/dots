@@ -57,8 +57,14 @@ The **private circle**:
 - Calendar: `iCloud`, through `ical`: `ical list -c iCloud -f <day> -t <day> -o json` for a day,
   `ical inbox -o json` for invites. Bob reads it and creates, moves or deletes its events on Nik's
   word; the circle has no block calendar.
-- Bob's own files: `~/repos/nikbrunner/notes/bob/`, created when the first one is needed.
 - A repo belongs to the private circle unless a circle skill claims it.
+
+## Bob's own notes
+
+What Bob keeps for itself goes into the memory, for every circle: one note per topic in `sessions/`,
+titled `Bob - <topic>` and tagged `bob`. A handoff of Bob's own session carries the same title and
+tag, with the date as topic (`Bob - 2026-12-22`), so all of Bob's notes sit together. Only the block
+ledger stays with its circle, as [blocks.md](blocks.md) says.
 
 ## Open work
 

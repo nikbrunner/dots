@@ -262,7 +262,6 @@ How I plan, commit, open PRs, set up repos and run coding agents.
 | `nbr-repo-audit`         | Audit a repo against those conventions without changing it                         |
 | `nbr-glossary`           | Extract a DDD-style glossary from the conversation                                 |
 | `nbr-adr`                | Record decisions as small ADRs, or migrate a repo's docs into them                 |
-| `nbr-handoff`            | Compact the conversation into a handoff document                                   |
 | `nbr-research`           | Investigate a question against primary sources and save a cited note               |
 | `nbr-ootl`               | Bring me back into the loop: the initial brief and what happened since             |
 | `nbr-self-reflection`    | Turn a correction into a durable improvement                                       |

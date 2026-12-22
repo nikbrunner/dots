@@ -193,15 +193,27 @@ gh repo list black-atom-industries --no-archived
 ## Memory
 
 `~/repos/nikbrunner/memory` is the long-term memory all agents share, for work and private life. You
-reach it through the `basic-memory` MCP server, project `memory`. You write it, I read along. Its
-README says what belongs in it and how a note looks. The `memory-*` skills are your instructions.
-Load the one that fits the moment:
+reach it through the `basic-memory` MCP server, project `memory`. You write it, I read along. The
+`memory-*` skills are your instructions. Load the one that fits the moment:
 
 - Search the memory when a task starts, and again before you ask me something I may have answered
-  already. `memory-continue` picks up earlier work.
-- Save what a later session would have to ask me again: a decision and its reason, a preference, a
-  research result, how projects connect. "Remember this" saves right away. Use `memory-notes`.
-- When I say "wrap up", save where the work stands and what comes next, with `memory-capture`.
+  already. Pull the repo before the first search, since another machine may have pushed.
+- When I say "continue with" a topic, use `memory-continue` and search every note type through the
+  `basic-memory` MCP server. The handoff may come from the other harness, and `bm_recall` in Pi
+  finds only Pi sessions.
+- Save what a later session would have to ask me again: a decision, a preference, a research result,
+  how projects connect. "Remember that…" saves right away, in Claude Code with
+  `basic-memory:bm-remember`. `memory-notes` says how a good note is built.
+- A decision goes where its readers are. What someone working on a repo needs to know, code or
+  concept, lives in that repo, even when it is private: as an ADR through `nbr-adr`, or in the
+  project's own docs. The memory gets one `[decision]` line in the project's note, with the choice,
+  the date and the full URL of the file. The reasons stay in the repo.
+- A decision that concerns only me, such as a purchase, my setup or how I work, gets its own note of
+  type `decision`, in the folder of its topic.
+- When I say "wrap up", "hand off" or "checkpoint", save where the work stands and what comes next:
+  Claude Code with `basic-memory:bm-checkpoint`, Pi with `bm_capture` and the topic as title. End
+  the reply with the prompt that continues it, such as `continue with <topic>`.
+- When finished work is worth keeping, `memory-capture` saves its outcome.
 - Turn a conversation or a document into notes with `memory-ingest`.
 - Tidy up when I ask: `memory-reflect`, `memory-curate`, `memory-defrag`, and `memory-doctor` for
   the index.
@@ -209,7 +221,8 @@ Load the one that fits the moment:
 These rules win over the skills:
 
 - Search and write in English, whatever language we speak.
-- Keep notes short. Summarize a source and link it, instead of copying it in.
+- Update the note a topic already has before you create a new one.
+- Summarize a source and link it, instead of copying it in.
 - Commit and push the open notes there right after saving, without asking. This repo is the one
   exception to the commit rules under [Git](#git).
 - Tell me in one line what you saved.

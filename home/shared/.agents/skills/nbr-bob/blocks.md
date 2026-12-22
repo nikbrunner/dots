@@ -18,7 +18,7 @@ counts, so parallel work shows as overlapping blocks.
   signal; the next planned block moves when the running one pushes it.
 - Nik hears about a stretch that would run into a meeting, and about a planned block whose start
   passed with no signal.
-- The ledger `blocks/YYYY-MM-DD.json` in the circle's `bob/` folder holds each block Bob created:
+- The ledger `YYYY-MM-DD.json` in the folder the circle skill names holds each block Bob created:
   event `id`, link, `afk`, and the title, start and end Bob last wrote. Bob touches only blocks in
   the ledger. A title, start or end in the calendar that differs from the ledger's means Nik changed
   the block: it stands, and work that runs past its end continues in a new block.
