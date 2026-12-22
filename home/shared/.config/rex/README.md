@@ -5,15 +5,17 @@ works in every client.
 
 ## Where a binding goes
 
-Every key binding is a `rex.bind` in `keys.lua`. The top of that file says how to find an action's
+Every key binding is a `rex.bind` in `init.lua`. The top of that file says how to find an action's
 name, bind or unbind a key, and load the change.
 
 - A key for an action, with or without arguments: `rex.bind(key, action, args)`.
 - A key that decides at press time whether Rex or the focused program gets it: `rex.bind` with a Lua
   function. Returning `false` hands the key to the program.
-- New behavior is a `rex.action` in a module, and its key goes in `keys.lua`.
+- New behavior is a `rex.action` in a module, and its key goes in `init.lua`.
+- A picker block is one file in `blocks/`: it defines `rex.block_type`, declares its `rex.plugin`,
+  and defines its `pick_*` action.
 
-The Mac app's Settings → Shortcuts stays empty. A shortcut set there wins over `keys.lua` for the
+The Mac app's Settings → Shortcuts stays empty. A shortcut set there wins over `init.lua` for the
 same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes those shortcuts to
 `shortcuts.json`, which lives in dots at
 `macos/Library/Application Support/com.superlogical.rex/Shortcuts/` and is linked into
@@ -24,16 +26,17 @@ same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes
 
 | File                       | Holds                                                        |
 | -------------------------- | ------------------------------------------------------------ |
-| `init.lua`                 | The `require`s                                               |
-| `panes.lua`                | Helpers the modules share: `cwd`, every pane, jump to a pane |
-| `keys.lua`                 | Every key binding                                            |
-| `popups.lua`               | The `popup_*` actions                                        |
-| `browser.lua`              | `browse_files`, the file browser beside the focused pane     |
-| `agents.lua`               | `agent_next`, `agent_previous`, `bob_toggle`                 |
+| `init.lua`                 | The `require`s and every key binding                         |
+| `lib/panes.lua`            | Shared pane helpers: cwd, nvim check, every pane, jump       |
+| `lib/agents.lua`           | Finds the agent panes and their program status               |
+| `lib/popups.lua`           | The popup wrapper and lookup helpers                         |
+| `blocks/init.lua`          | The `require`s for every block module                        |
+| `blocks/browser.lua`       | `file_browser`, the file browser beside the focused pane     |
 | `bob_ask.lua`              | `bob_ask`, the palette question Bob asks Nik                 |
-| `fonts.lua`                | `pick_font`, the palette picker for `pick-font`              |
-| `livery.lua`               | The `livery_apply` palette picker and `open_livery_picker`   |
-| `livery_picker.lua`        | The `nik.livery.picker` block for Black Atom themes          |
+| `blocks/livery.lua`        | `pick_livery` and the `nik.livery.picker` block              |
+| `blocks/fonts.lua`         | `pick_font` and the `nik.fonts.picker` block                 |
+| `blocks/agents.lua`        | `pick_agent`, agent navigation and the `nik.agents.picker`   |
+| `iter/review.lua`          | `iter_review`, from `:Iter rex install`                      |
 | `plannotator/annotate.lua` | The `annotate_*` actions, from `plannotator-tui rex install` |
 
 ## Working on it

@@ -1,8 +1,8 @@
-local panes = require("panes")
+local panes = require("lib.panes")
 
 rex.action({
-	name = "browse_files",
-	title = "Browse Files",
+	name = "file_browser",
+	title = "File Browser",
 	keywords = "file browser explorer folder",
 	run = function(ctx)
 		rex.session.new_split({

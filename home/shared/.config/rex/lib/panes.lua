@@ -10,6 +10,21 @@ function M.cwd(block_id)
 	return process and process.foreground and process.foreground.cwd
 end
 
+-- Rex reports lazygit as the foreground process while Neovim edits a file
+-- inside it, since both share lazygit's process group.
+function M.runs_nvim(block_id)
+	local process = block_id and rex.block.call(M.terminal, "process", { block_id = block_id })
+	local foreground = process and process.foreground
+	if not foreground then
+		return false
+	end
+	if foreground.name == "lazygit" then
+		local found = rex.exec({ "/usr/bin/pgrep", "-g", tostring(foreground.pid), "-x", "nvim" }, { timeout = 2 })
+		return found ~= nil and found.ok
+	end
+	return foreground.name == "nvim"
+end
+
 -- Every pane of every session, in sidebar and tab order. Rex answers only for
 -- sessions the calling client is attached to: the app sees them all, `rex do`
 -- from a shell sees its own.
@@ -23,6 +38,7 @@ function M.all()
 				for _, block in ipairs(layer.blocks or {}) do
 					found[#found + 1] = {
 						session_id = session.session_id,
+						session_label = session.label,
 						window_id = window.window_id,
 						block_id = block.block_id,
 						label = block.label,
