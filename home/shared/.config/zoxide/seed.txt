@@ -40,6 +40,7 @@
 ~/repos/nikbrunner/lager
 ~/repos/nikbrunner/lazyjira
 ~/repos/nikbrunner/mdn.nvim
+~/repos/nikbrunner/memory
 ~/repos/nikbrunner/nbr.haus
 ~/repos/nikbrunner/nichi
 ~/repos/nikbrunner/nichi-gpui
