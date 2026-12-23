@@ -8,7 +8,7 @@ function M.find(session_id, label)
 		if window.window_id == view.active_window_id then
 			for _, layer in ipairs(window.layers or {}) do
 				for _, block in ipairs(layer.blocks or {}) do
-					if block.label == label then
+					if layer.kind == "floating" and block.label == label then
 						return block.block_id, layer.layer_id, window.focused_block_id
 					end
 				end
