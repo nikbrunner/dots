@@ -35,13 +35,20 @@ export function formatTokens(count: number): string {
 	return `${count}`;
 }
 
-/** Compact variant used where horizontal space is tight: 1_234 → "1.2k". */
+/** Compact variant used where horizontal space is tight: 1_234 → "1.2K". */
 export function formatTokensShort(count: number): string {
 	if (count >= 10_000_000) return `${Math.round(count / 1_000_000)}M`;
 	if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1)}M`;
-	if (count >= 10_000) return `${Math.round(count / 1_000)}k`;
-	if (count >= 1_000) return `${(count / 1_000).toFixed(1)}k`;
+	if (count >= 10_000) return `${Math.round(count / 1_000)}K`;
+	if (count >= 1_000) return `${(count / 1_000).toFixed(1)}K`;
 	return `${count}`;
+}
+
+/** Share of prompt tokens served from cache, rounded to whole percent. */
+export function cacheHitPercent(usage: UsageTotals): number | undefined {
+	const total = usage.input + usage.cacheRead + usage.cacheWrite;
+	if (total === 0) return undefined;
+	return Math.round((usage.cacheRead / total) * 100);
 }
 
 /** Seconds → "42s" / "5m 12s" / "1h 23m". */

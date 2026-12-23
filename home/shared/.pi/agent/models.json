@@ -34,6 +34,9 @@
         },
         "deepseek/deepseek-v4.1-flash-1017": {
           "promptCache": { "short": 7200, "long": 7200 }
+        },
+        "deepseek/deepseek-v4.1-flash-1214": {
+          "promptCache": { "short": 7200, "long": 7200 }
         }
       }
     }

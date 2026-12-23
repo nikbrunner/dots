@@ -4,9 +4,9 @@
  * subtle animations driven by typing speed and agent activity.
  *
  *   ┌ thinking line (only while the agent works)
- *   ╭─ π · sonnet-4-5 · 󰧑 xhigh · pi · main *2 ──── 12.3%/200K · ~15 tok ─╮
- *   │  your prompt text                                                       │
- *   ╰──────────────────────────────── $0.012 · out 1.20K · hit 18.4K · in 412 ─╯
+ *   ╭─ π · MDL sonnet-4-5 · THK XHIGH · DIR pi · GIT main *2 ──── CTX 12.3%/200K · DRFT ~15 TOK ─╮
+ *   │  your prompt text                                                                         │
+ *   ╰────────────────────────────── $0.012 · OUT 1.20K · HIT 93% · 7s ─╯
  *
  * The git branch and the statuses other extensions publish with
  * `ctx.ui.setStatus()` come from pi's footer data: the branch sits on the top
@@ -51,8 +51,8 @@ import { segmentRegistry, setFrameMounted, type Slot } from "./api";
 import { frameLine, frameRow, fitSegments } from "./border";
 import { cyclePalette, FG_RESET, towardColor } from "./colors";
 import { dirtyCounts, isDirty } from "./git";
-import { icons, withIcon } from "./icons";
 import {
+	cacheHitPercent,
 	estimateTokens,
 	formatDuration,
 	formatTokens,
@@ -149,9 +149,14 @@ function sanitizeStatusText(text: string): string {
 	return text.replace(/[\r\n\t]/g, " ").replace(/ +/g, " ").trim();
 }
 
+/** Uppercase status text while leaving ANSI SGR sequences intact. */
+function uppercaseStatusText(text: string): string {
+	return text.replace(/\x1b\[[0-9;]*m|[^\x1b]+/g, (part) => (part.startsWith("\x1b[") ? part : part.toUpperCase()));
+}
+
 /**
  * Theme roles for the context meter and the draft estimate, so `/1.0M` and
- * `~15 tok` read as numbers and units instead of fading into the border. Every
+ * `~15 TOK` read as numbers and units instead of fading into the border. Every
  * character carries its own colour; nothing falls back to the terminal default.
  */
 const METER_ROLES = {
@@ -319,26 +324,26 @@ export class FramedEditor extends CustomEditor {
 		if (!model) return undefined;
 		let name = model.name || model.id || "no-model";
 		if (name.startsWith("Claude ")) name = name.slice(7);
-		return pulse(theme.getFgAnsi("syntaxType"), withIcon(icons.model, name));
+		return `${theme.fg("dim", "MDL ")}${pulse(theme.getFgAnsi("syntaxType"), name)}`;
 	}
 
 	private thinkingSegment(theme: Theme): string {
 		const level = this.deps.getThinkingLevel();
-		const text = withIcon(icons.thinking, level);
-		if (CYCLED_THINKING_LEVELS.has(level)) {
-			return cyclePalette(
-				text,
-				THINKING_CYCLE_ROLES.map((role) => theme.getFgAnsi(role)),
-			);
-		}
-		return theme.fg(THINKING_ROLE[level] ?? "dim", text);
+		const text = level.toUpperCase();
+		const styled = CYCLED_THINKING_LEVELS.has(level)
+			? cyclePalette(
+					text,
+					THINKING_CYCLE_ROLES.map((role) => theme.getFgAnsi(role)),
+				)
+			: theme.fg(THINKING_ROLE[level] ?? "dim", text);
+		return `${theme.fg("dim", "THK ")}${styled}`;
 	}
 
 	private pathSegment(theme: Theme): string | undefined {
 		const cwd = this.deps.ctx.cwd;
 		if (!cwd) return undefined;
 		const base = cwd.split("/").filter(Boolean).pop() ?? cwd;
-		return theme.fg("mdLink", withIcon(icons.folder, base));
+		return `${theme.fg("dim", "DIR ")}${theme.fg("mdLink", base)}`;
 	}
 
 	/** Branch from pi's footer data; only the dirty counts still need git. */
@@ -347,7 +352,9 @@ export class FramedEditor extends CustomEditor {
 		if (!branch) return undefined;
 
 		const counts = dirtyCounts(this.deps.ctx.cwd, () => this.requestRender());
-		const parts = [theme.fg(isDirty(counts) ? "warning" : "success", withIcon(icons.branch, branch))];
+		const parts = [
+			`${theme.fg("dim", "GIT ")}${theme.fg(isDirty(counts) ? "warning" : "success", branch)}`,
+		];
 		if (counts.staged > 0) parts.push(theme.fg("success", `+${counts.staged}`));
 		if (counts.unstaged > 0) parts.push(theme.fg("warning", `*${counts.unstaged}`));
 		if (counts.untracked > 0) parts.push(theme.fg("dim", `?${counts.untracked}`));
@@ -384,7 +391,7 @@ export class FramedEditor extends CustomEditor {
 		const segments: string[] = [];
 		for (const [, text] of [...statuses.entries()].sort(([a], [b]) => a.localeCompare(b))) {
 			const line = sanitizeStatusText(text);
-			if (line !== "") segments.push(theme.fg("muted", line));
+			if (line !== "") segments.push(theme.fg("muted", uppercaseStatusText(line)));
 		}
 		return segments;
 	}
@@ -408,17 +415,18 @@ export class FramedEditor extends CustomEditor {
 
 		const role: ThemeColor = percent > 90 ? "error" : percent > 70 ? "warning" : "success";
 		const meter = `${theme.fg(role, `${percent.toFixed(1)}%`)}${theme.fg(METER_ROLES.symbol, "/")}${theme.fg(METER_ROLES.number, formatTokensShort(usage.contextWindow))}`;
-		return icons.context ? `${theme.fg(METER_ROLES.symbol, icons.context)}${theme.fg("dim", " ")}${meter}` : meter;
+		return `${theme.fg("dim", "CTX ")}${meter}`;
 	}
 
 	private draftSegment(theme: Theme): string | undefined {
 		const tokens = estimateTokens(this.getText());
 		if (tokens === 0) return undefined;
 		return [
+			theme.fg("dim", "DRFT "),
 			theme.fg(METER_ROLES.symbol, "~"),
 			theme.fg(METER_ROLES.number, formatTokensShort(tokens)),
 			theme.fg("dim", " "),
-			theme.fg(METER_ROLES.unit, "tok"),
+			theme.fg(METER_ROLES.unit, "TOK"),
 		].join("");
 	}
 
@@ -430,16 +438,19 @@ export class FramedEditor extends CustomEditor {
 		const turn = metrics.lastTurn;
 		if (!turn) return [];
 
+		const labeled = (label: string, value: string, ansi: string) =>
+			`${theme.fg("dim", label)} ${pulse(ansi, value)}`;
 		const parts: string[] = [];
-		if (turn.cost > 0) parts.push(pulse(theme.getFgAnsi("warning"), `${icons.cost}${turn.cost.toFixed(3)}`));
+		if (turn.cost > 0) parts.push(pulse(theme.getFgAnsi("warning"), `$${turn.cost.toFixed(3)}`));
 		if (turn.output > 0) {
-			parts.push(pulse(theme.getFgAnsi("syntaxNumber"), withIcon(icons.tokens, formatTokens(turn.output))));
+			parts.push(labeled("OUT", formatTokens(turn.output), theme.getFgAnsi("syntaxNumber")));
 		}
-		if (turn.cacheRead > 0) {
-			parts.push(pulse(theme.getFgAnsi("success"), withIcon(icons.cacheHit, formatTokens(turn.cacheRead))));
-		}
-		if (turn.input > 0) {
-			parts.push(pulse(theme.getFgAnsi("error"), withIcon(icons.cacheMiss, formatTokens(turn.input))));
+		const hit = cacheHitPercent(turn);
+		if (hit !== undefined) {
+			let role: ThemeColor = "error";
+			if (hit >= 80) role = "success";
+			else if (hit >= 50) role = "warning";
+			parts.push(labeled("HIT", `${hit}%`, theme.getFgAnsi(role)));
 		}
 		if (metrics.lastTurnSeconds !== undefined && metrics.lastTurnSeconds > 0) {
 			parts.push(theme.fg("dim", formatDuration(metrics.lastTurnSeconds)));

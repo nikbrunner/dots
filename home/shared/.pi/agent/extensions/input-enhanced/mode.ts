@@ -1,7 +1,7 @@
 /**
  * The mode neo-pi publishes, drawn at the start of the frame's bottom border:
  *
- *   ╰─ NORMAL · session ─ ↓3 · statuses … ──────────────────── … turn ─╯
+ *   ╰─ NORMAL · SESSION ─ ↓3 · STATUSES … ──────────────────── … TURN ─╯
  *
  * neo-pi keeps its own copy of this text off pi's status line while the frame draws it, through
  * `claimIndicator`, and fills the line again while no frame is mounted. The claim follows the
@@ -11,7 +11,7 @@
  * neo-pi publishes a mode, the segment draws nothing.
  */
 
-import type { Theme } from "@earendil-works/pi-coding-agent";
+import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
 import { neo } from "neo-pi";
 import type { ModeState } from "neo-pi";
 import { isFrameMounted, onFrameMount, registerSegment, repaintFrame } from "./api.ts";
@@ -42,7 +42,24 @@ export function installModeSegment(): void {
 		id: SEGMENT_ID,
 		slot: "bottom-left",
 		order: ORDER,
-		render: (theme: Theme) => (state ? neo.keys.formatMode(state, theme) : undefined),
+		render: (theme: Theme) => {
+			if (!state) return undefined;
+			let color: ThemeColor = "accent";
+			try {
+				if (state.modeColor) {
+					theme.getFgAnsi(state.modeColor as ThemeColor);
+					color = state.modeColor as ThemeColor;
+				}
+			} catch {
+				/* unknown theme role */
+			}
+			const parts = [
+				theme.bold(theme.fg(color, state.modeLabel.toUpperCase())),
+				theme.fg("muted", state.contextLabel.toUpperCase()),
+			];
+			if (state.pending) parts.push(theme.fg("warning", state.pending));
+			return parts.join(theme.fg("dim", " · "));
+		},
 	});
 	onFrameMount(follow);
 	neo.keys.subscribe((next) => {

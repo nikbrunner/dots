@@ -6,26 +6,25 @@ package: copy what you want from it.
 It replaces pi's input editor with a rounded frame that carries the session's state on its borders,
 and hides pi's footer and working indicator, which would show the same things twice.
 
-| Where                                  | Shows                                                                        |
-| -------------------------------------- | ---------------------------------------------------------------------------- |
-| above the frame, while the agent works | an animated bar, the current activity (`running read`), and the time         |
-| top border, left                       | the model, the thinking level, the folder, the git branch and its changes    |
-| top border, right                      | context use against the model's window, and a token estimate of the draft    |
-| bottom border, left                    | neo-pi's mode (`INSERT · input`), then the statuses other extensions set     |
-| bottom border, right                   | the last turn: cost, output tokens, cache reads, uncached input and duration |
+| Where                                  | Shows                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| above the frame, while the agent works | an animated bar, the current activity (`running read`), and the time      |
+| top border, left                       | `MDL` model, `THK` thinking level, `DIR` folder, `GIT` branch and changes |
+| top border, right                      | `CTX` use against the model's window, and a `DRFT` token estimate (`TOK`) |
+| bottom border, left                    | neo-pi's mode (`INSERT · INPUT`), then the statuses other extensions set  |
+| bottom border, right                   | the last turn: cost, `OUT` output tokens, `HIT` cache percentage and time |
 
-A status from another extension of mine, such as `5h 44% ↻22:10 · 7d 19% ↻Sun 08:00`, is drawn by
+A status from another extension of mine, such as `5H 44% ↻22:10 · 7D 19% ↻SUN 08:00`, is drawn by
 this frame among the statuses.
 
 ## What it uses from neo-pi
 
-- `mode.ts` draws neo-pi's mode on the bottom border. It subscribes with `neo.keys.subscribe`,
-  formats the mode with `neo.keys.formatMode`, and calls `neo.keys.claimIndicator` while the frame
-  is mounted, so neo-pi does not also show the mode on its own line.
+- `mode.ts` draws neo-pi's mode labels on the bottom border in uppercase. It subscribes with
+  `neo.keys.subscribe` and calls `neo.keys.claimIndicator` while the frame is mounted, so neo-pi
+  does not also show the mode on its own line.
 - `early-mount.ts` patches pi's `interactiveInit` through `neo.patch`, so pi's stock editor does not
   flash for a frame before the custom one mounts.
 - `editor.ts` repaints through `neo.ui.requestRepaint`.
-- `icons.ts` reads `NERD_FONTS` from neo-pi to pick Nerd Font icons or plain characters.
 
 ## Other extensions
 
@@ -34,16 +33,15 @@ The registry lives on `globalThis`, so the order in which pi loads the extension
 
 ## Files
 
-| File                                    | Holds                                                                  |
-| --------------------------------------- | ---------------------------------------------------------------------- |
-| `index.ts`                              | the entry: installs the editor and the empty footer on `session_start` |
-| `editor.ts`                             | the frame and its segments                                             |
-| `metrics.ts`                            | context use and turn totals, read from the session's entries           |
-| `animation.ts`, `colors.ts`             | the activity bar, the pulses and the theme colors                      |
-| `border.ts`                             | fitting segments into a border                                         |
-| `git.ts`                                | the branch's change counts                                             |
-| `api.ts`                                | the segment registry                                                   |
-| `mode.ts`, `early-mount.ts`, `icons.ts` | the neo-pi parts above                                                 |
+| File                        | Holds                                                                  |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `index.ts`                  | the entry: installs the editor and the empty footer on `session_start` |
+| `editor.ts`                 | the frame and its segments                                             |
+| `metrics.ts`                | context use and turn totals, read from the session's entries           |
+| `animation.ts`, `colors.ts` | the activity bar, the pulses and the theme colors                      |
+| `border.ts`                 | fitting segments into a border                                         |
+| `git.ts`                    | the branch's change counts                                             |
+| `api.ts`                    | the segment registry                                                   |
+| `mode.ts`, `early-mount.ts` | the neo-pi parts above                                                 |
 
-The colors come from pi's active theme. The icons need a Nerd Font. Set `PI_NERD_FONTS=0` to use
-plain characters instead.
+The colors come from pi's active theme.
