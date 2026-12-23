@@ -17,11 +17,11 @@
     "npm:pi-lens",
     "npm:@juicesharp/rpiv-todo",
     "npm:@nilskluewer/pi-cache-guard",
-    "npm:pi-atelier",
-    "npm:@jadelclemens/pi-vim",
     "npm:pi-fzfp",
     "npm:@dietrichgebert/ponytail",
-    "packages/basic-memory"
+    "packages/basic-memory",
+    "git:github.com/EJX537/neo-pi@v0.1.2",
+    "git:github.com/EJX537/dynamic-bash-cell"
   ],
   "extensions": ["extensions/ask-user-inline.ts", "extensions/model-price.ts", "-builtin:mcp"],
   "subagents": {

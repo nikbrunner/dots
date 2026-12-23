@@ -1,0 +1,10 @@
+{
+  "aliases": {
+    "leader": ","
+  },
+  "modes": {
+    "input": {
+      "normal": true
+    }
+  }
+}

@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-coding-agent";
 import type { Context } from "@earendil-works/pi-ai";
-import { createAtelierPanelPublisher } from "../lib/atelier-panel";
+import { Box, type Component, Text, truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
+import { darkenRgb, paintBackground, type RgbColor } from "./lib/colors";
 import { extractAssistantText } from "./lib/messages";
-import { buildPanel, PANEL_ID, PANEL_SOURCE } from "./lib/panel";
+import { buildTopbar, padTopbarLabel, type TopbarState } from "./lib/panel";
 import {
 	buildFocusPrompt,
 	buildSummaryPrompt,
@@ -19,6 +20,54 @@ import {
 
 interface TopbarConfig {
 	summary: SummaryConfig;
+	topbarMinWidth: number;
+}
+
+const DEFAULT_TOPBAR_MIN_WIDTH = 100;
+const TOPBAR_INDENT = " ".repeat(7);
+const PADDING = { top: 0, right: 2, bottom: 1, left: 1 };
+
+class TopbarView implements Component {
+	constructor(
+		private readonly theme: Theme,
+		private readonly state: () => TopbarState,
+		private readonly background: () => RgbColor | undefined,
+	) {}
+
+	render(width: number): string[] {
+		const rows = buildTopbar(this.state());
+		if (rows.length === 0) return [];
+		const contentWidth = Math.max(1, width - PADDING.left - PADDING.right);
+		const lines: string[] = [];
+		for (const row of rows) {
+			if (!row.label) {
+				lines.push(this.theme.fg(row.role, this.theme.bold(row.text)));
+				continue;
+			}
+			const label = this.theme.bold(padTopbarLabel(row.label));
+			const valueLines = wrapTextWithAnsi(
+				this.theme.fg(row.role, row.text),
+				Math.max(1, contentWidth - TOPBAR_INDENT.length),
+			);
+			lines.push(`${label} ${valueLines[0] ?? ""}`);
+			for (const line of valueLines.slice(1)) lines.push(`${TOPBAR_INDENT}${line}`);
+		}
+		const padded = [
+			...Array.from({ length: PADDING.top }, () => ""),
+			...lines.map((line) => {
+				const truncated = truncateToWidth(line, contentWidth, "");
+				const filled = truncated + " ".repeat(Math.max(0, contentWidth - visibleWidth(truncated)));
+				return `${' '.repeat(PADDING.left)}${filled}${' '.repeat(PADDING.right)}`;
+			}),
+			...Array.from({ length: PADDING.bottom }, () => ""),
+		];
+		const background = this.background();
+		const box = new Box(0, 0, (text) => (background ? paintBackground(text, background) : text));
+		box.addChild(new Text(padded.join("\n"), 0, 0));
+		return [...box.render(width)];
+	}
+
+	invalidate(): void {}
 }
 
 const extensionDir = dirname(fileURLToPath(import.meta.url));
@@ -34,6 +83,8 @@ let summaryDirty = false;
 let lastSummaryAt = 0;
 let goalGeneration = 0;
 let summaryGeneration = 0;
+let requestRender: (() => void) | undefined;
+let finishOverlay: (() => void) | undefined;
 
 function restoreFocus(ctx: ExtensionContext): string | undefined {
 	const branch = ctx.sessionManager.getBranch();
@@ -75,18 +126,17 @@ function restoreLastResponse(ctx: ExtensionContext): string | undefined {
 function readConfig(): TopbarConfig {
 	const raw = JSON.parse(readFileSync(join(extensionDir, "config.json"), "utf8")) as {
 		summary?: Parameters<typeof getSummaryConfig>[0];
+		topbarMinWidth?: number;
 	};
-	return { summary: getSummaryConfig(raw.summary) };
+	return {
+		summary: getSummaryConfig(raw.summary),
+		topbarMinWidth: typeof raw.topbarMinWidth === "number" ? raw.topbarMinWidth : DEFAULT_TOPBAR_MIN_WIDTH,
+	};
 }
 
 export default function (pi: ExtensionAPI): void {
 	const config = readConfig();
-	const publisher = createAtelierPanelPublisher(pi, {
-		id: PANEL_ID,
-		source: PANEL_SOURCE,
-		panel: () => buildPanel({ sessionName: pi.getSessionName(), goal, now: currentState }),
-	});
-	const publish = (): void => publisher.publish();
+	const publish = (): void => requestRender?.();
 
 	const clearSummaryWork = (): void => {
 		if (summaryTimer) clearTimeout(summaryTimer);
@@ -223,6 +273,8 @@ export default function (pi: ExtensionAPI): void {
 
 	pi.on("session_start", (_event, ctx) => {
 		if (ctx.mode !== "tui") return;
+		finishOverlay?.();
+		finishOverlay = undefined;
 		clearSummaryWork();
 		goalSource = restoreFocus(ctx);
 		goal = goalSource ? "…" : undefined;
@@ -230,6 +282,40 @@ export default function (pi: ExtensionAPI): void {
 		currentState = goalSource ? "Ready" : undefined;
 		pendingResponse = undefined;
 		lastSummaryAt = 0;
+
+		void ctx.ui.custom<void>(
+			(tui, theme, _keybindings, done) => {
+				requestRender = () => tui.requestRender();
+				finishOverlay = () => done(undefined);
+				let background: RgbColor | undefined;
+				void tui
+					.queryTerminalColors({ timeoutMs: 100 })
+					.then(({ background: terminalBackground }) => {
+						if (!terminalBackground) return;
+						background = darkenRgb(terminalBackground, 0.1);
+						requestRender?.();
+					})
+					.catch(() => {});
+				return new TopbarView(
+					theme,
+					() => ({ sessionName: pi.getSessionName(), goal, now: currentState }),
+					() => background,
+				);
+			},
+			{
+				overlay: true,
+				overlayOptions: () => ({
+					anchor: "top-center",
+					width: "100%",
+					maxHeight: 6,
+					nonCapturing: true,
+					visible: (termWidth) => termWidth >= config.topbarMinWidth,
+				}),
+			},
+		).finally(() => {
+			requestRender = undefined;
+			finishOverlay = undefined;
+		});
 		publish();
 		if (goalSource) {
 			summaryDirty = true;
@@ -280,7 +366,9 @@ export default function (pi: ExtensionAPI): void {
 
 	pi.on("session_shutdown", () => {
 		clearSummaryWork();
-		publisher.close();
+		finishOverlay?.();
+		finishOverlay = undefined;
+		requestRender = undefined;
 		goal = undefined;
 		goalSource = undefined;
 		currentState = undefined;
