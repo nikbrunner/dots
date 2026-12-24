@@ -14,9 +14,10 @@ supported=(
 
 usage() {
 	cat <<'EOF'
-Usage: ai-logins [--json]
+Usage: ai-logins [--json | --login]
 
-  --json   One JSON object per line instead of a table
+  --json    One JSON object per line instead of a table
+  --login   Show the table, then offer to log in where a login is missing or failed
 
 account  the organization in Claude Code; in Pi the account's name, or default for the normal login
 login    ready, none, failed (no answer, or a login that no longer works) or unknown
@@ -36,10 +37,18 @@ warn() {
 	failed=1
 }
 
-json=
+json=''
+login=''
 case "$*" in
 "") ;;
 --json) json=1 ;;
+--login)
+	login=1
+	[ -t 0 ] && [ -t 1 ] || {
+		echo "ai-logins: --login needs a terminal" >&2
+		exit 2
+	}
+	;;
 -h | --help)
 	usage
 	exit 0
@@ -106,7 +115,7 @@ pi_named_accounts() {
 }
 
 pi_logins() {
-	local packages accounts plans providers named account provider
+	local packages plans providers named account provider
 	packages=$(pi list 2>/dev/null) || warn "pi list failed, so plans and named accounts are missing"
 	accounts=$(pi_extension pi-accounts)
 	plans=$(pi_extension pi-usage)
@@ -210,11 +219,54 @@ pi_report() { # <account, empty for Pi's normal login> <providers>
 	done
 }
 
+offer_logins() {
+	local route account dir which answer asked='' ran=''
+	# The list comes in on 3, so that the questions and the logins keep the terminal on 0.
+	while IFS=$'\t' read -r route account dir <&3; do
+		command -v "${route%%/*}" >/dev/null || continue
+		asked=1
+		which=
+		if [ "$dir" != - ]; then
+			which=" ($dir)"
+		elif [ "$account" != default ]; then
+			which=", account $account,"
+		fi
+		printf '\nLog in to %s%s now? [y/N] ' "$route" "$which"
+		read -r answer || return 0
+		case "$answer" in y | Y | yes) ;; *) continue ;; esac
+		ran=1
+		case "$route $account" in
+		claude\ *)
+			if [ "$dir" = "$HOME/.claude" ]; then
+				env -u CLAUDE_CONFIG_DIR claude auth login
+			else
+				CLAUDE_CONFIG_DIR=$dir claude auth login
+			fi
+			;;
+		*\ default) pi auth login "${route#pi/}" ;;
+		*)
+			# pi auth login would replace Pi's normal login, so a named account goes through /accounts.
+			echo "Pi opens its accounts menu. Choose \"Login new account\", then ${route#pi/}, and name it $account."
+			echo "Quit Pi when it is done."
+			env -u PI_ACCOUNT pi --no-session --no-extensions --no-mcp --no-skills --no-context-files \
+				--no-tools -e "$accounts" /accounts
+			;;
+		esac || echo "ai-logins: the login to $route did not finish" >&2
+	done 3< <(jq -r 'select(.login == "none" or .login == "failed")
+		| [.route, .account, .config_dir // "-"] | @tsv' "$tmp/logins")
+	if [ -n "$ran" ]; then
+		printf '\nRun ai-logins again to see the result.\n'
+	elif [ -z "$asked" ]; then
+		printf '\nNo login is missing or failed.\n'
+	fi
+}
+
 command -v jq >/dev/null || {
 	echo "ai-logins: jq is required" >&2
 	exit 1
 }
 
+accounts= # path of the pi-accounts extension, set by pi_logins
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -240,4 +292,5 @@ else
 		jq -r '[.route, .account, .login, .plan // "-", .billing // "-", .fix // ""] | map(tostring) | @tsv' "$tmp/logins"
 	} | if command -v column >/dev/null; then column -t -s $'\t'; else cat; fi
 fi
+if [ -n "$login" ]; then offer_logins; fi
 exit "$failed"
