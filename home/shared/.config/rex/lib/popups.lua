@@ -20,8 +20,7 @@ end
 -- One popup per label in each tab, as the action `popup_<label>`: it opens the
 -- popup, brings it back with focus when it is minimized or unfocused, and hides
 -- it when it has focus. Hiding closes it, or with `keep` minimizes it so its
--- program keeps running. A named action, because Lua function bindings don't
--- fire while a floating layer has focus.
+-- program keeps running. A named action also shows up in the command palette.
 function M.define(label, command, w, h, keep)
 	rex.action({
 		name = "popup_" .. label:gsub("-", "_"),
