@@ -158,6 +158,7 @@ flowchart LR
     plan["nbr-plan"]
     pr["nbr-create-pr"]
     qa["nbr-qa<br/>testers in a running app"]
+    second["nbr-second-opinion<br/>a model from another provider"]
   end
   work["work skills<br/>private repo"]
   report --> bob
@@ -169,6 +170,8 @@ flowchart LR
   work -. adds a circle .-> bob
   review -- reads --> conventions
   review -- offers --> qa
+  review -- offers --> second
+  plan -- offers --> second
   rebuild --> buckets --> commit
   rsetup -- reads --> conventions
   raudit -- runs against --> conventions
@@ -266,6 +269,7 @@ How I plan, commit, open PRs, set up repos and run coding agents.
 | `nbr-glossary`           | Extract a DDD-style glossary from the conversation                                 |
 | `nbr-adr`                | Record decisions as small ADRs, or migrate a repo's docs into them                 |
 | `nbr-research`           | Investigate a question against primary sources and save a cited note               |
+| `nbr-second-opinion`     | Have a strong model from another provider challenge a plan, a decision or a diff   |
 | `nbr-ootl`               | Bring me back into the loop: the initial brief and what happened since             |
 | `nbr-self-reflection`    | Turn a correction into a durable improvement                                       |
 | `nbr-slow-mode`          | Slow down for learning and human decisions                                         |
@@ -289,7 +293,9 @@ Install these first:
 on what it records. `nbr-dispatch` needs [Rex](https://www.superlogical.com/rex) and
 [lager](https://github.com/nikbrunner/lager) with a `[session]` section. `nbr-review-pr` needs `gh`,
 `nbr-intercom` needs Claude Code, `nbr-qa` needs the Chrome DevTools MCP, Playwright or tmux,
-`nbr-nvim-dev` needs Neovim and ripgrep, and `nbr-bkt` needs `bkt` and `pass-cli`.
+`nbr-nvim-dev` needs Neovim and ripgrep, `nbr-bkt` needs `bkt` and `pass-cli`, and
+`nbr-second-opinion` needs [`ai-logins`](../home/shared/.local/bin/ai-logins) plus a login in Pi or
+Claude Code.
 
 ### Personal
 

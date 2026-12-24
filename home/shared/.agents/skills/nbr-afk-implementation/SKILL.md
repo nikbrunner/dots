@@ -64,6 +64,10 @@ such as browser access before the owner leaves, not when a task later encounters
 When `command -v plannotator` succeeds, ask once whether the owner wants to see the finished work in
 Plannotator when back. The answer goes into the launch record's `Return review` field.
 
+When the remaining work holds a decision that would be expensive to undo, ask the owner whether
+`nbr-second-opinion` may run while they are away. Its section on being away says what to settle. The
+answer goes into the `Second opinion` field, and only the parent runs it.
+
 Declare AFK-ready only when the remaining work can reasonably finish unattended. Record a reversible
 engineering decision as:
 
@@ -102,6 +106,9 @@ Git authority:
 
 External effects:
 `<none beyond local work> or <each owner-approved effect, e.g. a preview deploy, with its limits>`
+
+Second opinion:
+`<none> or <approved: advisor and login; what may be sent; number of calls; cost limit when billed>`
 
 Return review: `<yes — Plannotator opens over the diff when the run ends> or <no>`
 

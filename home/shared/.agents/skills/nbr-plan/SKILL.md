@@ -35,6 +35,8 @@ settled.
   them (Claude Code does), suit interface questions: screens, layouts, variants. Excalidraw suits
   flows and architecture, and sticky notes there suit a brainstorm. An ASCII sketch in the reply
   does for small things.
+- When a decision would be expensive to undo and more than one answer is serious, offer
+  `nbr-second-opinion` on it.
 
 The grill is done when the frontier is empty and the user confirms the shared understanding. A
 small, clear request can reach that after one or two questions.

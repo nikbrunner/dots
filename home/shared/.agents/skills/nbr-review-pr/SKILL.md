@@ -73,6 +73,13 @@ On yes, load `nbr-qa` with this checkout as the target and the PR's diff as the 
 with step 3 while its testers work. The yes covers running the PR's code for this QA run only. On
 no, the review stays static, and "Not checked" names what only a run would show.
 
+## Second opinion, on offer
+
+For a PR where a missed fault would be expensive (data, security, concurrency, an interface others
+use) and no quick test settles it, offer `nbr-second-opinion` on the diff now, so its findings are
+ready for the report. Its own dialog asks Nik and settles what may leave the machine. Check each
+finding before it joins the report's list, marked "second opinion".
+
 ## 3. Conventions
 
 Read the topics of `nbr-repo-conventions` the diff touches, or the named ones for an adjacent PR. A
