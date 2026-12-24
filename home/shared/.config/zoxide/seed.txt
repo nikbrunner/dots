@@ -50,6 +50,7 @@
 ~/repos/nikbrunner/src
 ~/repos/nikbrunner/study-ergotherapy
 ~/repos/nikbrunner/themes
+~/repos/nikbrunner/things.rex
 ~/repos/nikbrunner/tmux-file-picker
 ~/repos/nikbrunner/wallpapers
 ~/repos/nikbrunner/writing

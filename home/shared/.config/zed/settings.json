@@ -112,7 +112,7 @@
   "theme": {
     "mode": "system",
     "light": "Black Atom — AGAR ∷ Light",
-    "dark": "Black Atom — TERRA ∷ Fall Dark",
+    "dark": "Black Atom — JPN ∷ Sanshoku Dark",
   },
   "base_keymap": "VSCode",
   "vim_mode": true,
