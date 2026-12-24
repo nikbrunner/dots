@@ -31,8 +31,8 @@ require("iter.review").setup({ placement = "popup", toggle = true, width = 1, he
 
 -- App
 rex.bind("cmd+;", "client.palette.toggle")
+rex.bind("cmd+e", "pane.view_activity")
 rex.bind("cmd+space", "pane.go_to")
-rex.bind("alt+space", "pane.view_activity")
 rex.bind("shift+cmd+r", "client.config.reload")
 rex.bind("alt+o", "client.navigate.back")
 
