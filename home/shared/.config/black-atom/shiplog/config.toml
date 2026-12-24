@@ -1,15 +1,17 @@
 #:schema https://raw.githubusercontent.com/black-atom-industries/shiplog/main/schema.json
-provider = "claude-code"
+provider = "openrouter"
 summary_length = 72
 history_count = 10
 
 [openrouter]
-model = "google/gemma-4-26b-a4b-it"
+model = "deepseek/deepseek-v4.1-flash-1214"
 models = [
+  "deepseek/deepseek-v4.1-flash-1214",
   "google/gemma-4-26b-a4b-it",
   "google/gemma-4-31b-it",
   "claude-haiku-4-6",
 ]
+api_key = "!pass-cli item view pass://Nik/.env/OPENROUTER_API_KEY"
 
 [anthropic]
 model = "claude-sonnet-4-5"

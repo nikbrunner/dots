@@ -150,7 +150,7 @@ theme are present.
 
 - `DOTS_DIR`: Override dots directory (default: `~/repos/nikbrunner/dots`)
 - `BLACK_ATOM_DIR`: Override Black Atom repos directory (default: `~/repos/black-atom-industries`)
-- `ANTHROPIC_API_KEY`: Required for `shiplog commit --smart` / `shiplog branch --smart` API mode
+- `ANTHROPIC_API_KEY`: Required for shiplog's `--smart` commands with the `anthropic` provider
 
 ## Shell Conventions
 
