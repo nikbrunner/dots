@@ -246,8 +246,13 @@ offer_logins() {
 		*\ default) pi auth login "${route#pi/}" ;;
 		*)
 			# pi auth login would replace Pi's normal login, so a named account goes through /accounts.
-			echo "Pi opens its accounts menu. Choose \"Login new account\", then ${route#pi/}, and name it $account."
-			echo "Quit Pi when it is done."
+			cat <<EOF
+Pi opens its accounts menu:
+  1. An old login named $account: choose "Remove account" first, then open /accounts again.
+  2. Choose "Login new account", then the provider ${route#pi/}.
+  3. Type the name $account. Pi asks for it before the browser opens.
+  4. Log in, then quit Pi.
+EOF
 			env -u PI_ACCOUNT pi --no-session --no-extensions --no-mcp --no-skills --no-context-files \
 				--no-tools -e "$accounts" /accounts
 			;;
