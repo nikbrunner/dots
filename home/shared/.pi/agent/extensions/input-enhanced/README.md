@@ -6,13 +6,17 @@ package: copy what you want from it.
 It replaces pi's input editor with a rounded frame that carries the session's state on its borders,
 and hides pi's footer and working indicator, which would show the same things twice.
 
-| Where                                  | Shows                                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------- |
-| above the frame, while the agent works | an animated bar, the current activity (`running read`), and the time      |
-| top border, left                       | `MDL` model, `THK` thinking level, `DIR` folder, `GIT` branch and changes |
-| top border, right                      | `CTX` use against the model's window, and a `DRFT` token estimate (`TOK`) |
-| bottom border, left                    | neo-pi's mode (`INSERT · INPUT`), then the statuses other extensions set  |
-| bottom border, right                   | the last turn: cost, `OUT` output tokens, `HIT` cache percentage and time |
+| Where                                  | Shows                                                                                   |
+| -------------------------------------- | --------------------------------------------------------------------------------------- |
+| above the frame, while the agent works | an animated bar, the current activity (`running read`), and the time                    |
+| top border, left                       | `MDL` model, `PRV` provider, `ACC` account, `THK` thinking, `DIR` folder, `GIT` changes |
+| top border, right                      | `CTX` use against the model's window, and a `DRFT` token estimate (`TOK`)               |
+| bottom border, left                    | neo-pi's mode (`INSERT · INPUT`), then the statuses other extensions set                |
+| bottom border, right                   | the last turn: cost, `OUT` output tokens, `HIT` cache percentage and time               |
+
+`PRV` shows the current model’s provider. `ACC` shows the name `pi-accounts` reports for it, and
+`ACC Default` means the session uses Pi’s built-in login. The frame reads both through
+`../lib/statusline-accounts.ts`.
 
 A status from another extension of mine, such as `5H 44% ↻22:10 · 7D 19% ↻SUN 08:00`, is drawn by
 this frame among the statuses.

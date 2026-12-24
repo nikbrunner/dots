@@ -9,8 +9,8 @@
  *   ╰────────────────────────────── $0.012 · OUT 1.20K · HIT 93% · 7s ─╯
  *
  * The git branch and the statuses other extensions publish with
- * `ctx.ui.setStatus()` come from pi's footer data: the branch sits on the top
- * border, the statuses on the bottom border.
+ * `ctx.ui.setStatus()` come from pi's footer data. The provider, account and
+ * branch sit on the top border, the other statuses on the bottom border.
  *
  * The row content comes from the inherited layout so paste markers, grapheme
  * clusters and word wrapping behave exactly like the stock editor. The viewport
@@ -36,6 +36,7 @@ import { CURSOR_MARKER, renderFakeCursor, truncateToWidth, visibleWidth, type Ed
 
 import { neo } from "neo-pi";
 
+import { parseAccountStatus, providerLabel, usesDefaultLogin } from "../lib/statusline-accounts.ts";
 import {
 	ANIM_FRAME_MS,
 	breathe,
@@ -199,6 +200,7 @@ export class FramedEditor extends CustomEditor {
 	private wasThinking = false;
 	private wasTyping = false;
 
+	private defaultLogin?: { leafId: string | null; provider: string; isDefault: boolean };
 	private metrics?: MetricsSnapshot;
 	private metricsSignature = "";
 	/** `getContextUsage()` walks the session branch, so it is sampled at most once per TTL. */
@@ -327,6 +329,35 @@ export class FramedEditor extends CustomEditor {
 		return `${theme.fg("dim", "MDL ")}${pulse(theme.getFgAnsi("syntaxType"), name)}`;
 	}
 
+	private providerSegment(theme: Theme): string | undefined {
+		const provider = this.deps.ctx.model?.provider;
+		if (!provider) return undefined;
+		return `${theme.fg("dim", "PRV ")}${theme.fg("muted", providerLabel(provider))}`;
+	}
+
+	private accountSegment(theme: Theme): string | undefined {
+		const status = this.deps.getFooterData()?.getExtensionStatuses().get("accounts");
+		const account = parseAccountStatus(status ?? "");
+		if (!account) {
+			const { model, sessionManager } = this.deps.ctx;
+			if (status || !model?.provider || process.env.PI_ACCOUNT !== undefined) return undefined;
+			const leafId = sessionManager.getLeafId();
+			if (this.defaultLogin?.leafId !== leafId || this.defaultLogin.provider !== model.provider) {
+				this.defaultLogin = {
+					leafId,
+					provider: model.provider,
+					isDefault: usesDefaultLogin(sessionManager.getEntries(), sessionManager.getSessionId(), model.provider),
+				};
+			}
+			if (!this.defaultLogin.isDefault) return undefined;
+			return `${theme.fg("dim", "ACC ")}${theme.fg("muted", "Default")}`;
+		}
+		const name = account.authError
+			? theme.fg("error", `${account.label} AUTH ERROR`)
+			: theme.fg("accent", account.label);
+		return `${theme.fg("dim", "ACC ")}${name}`;
+	}
+
 	private thinkingSegment(theme: Theme): string {
 		const level = this.deps.getThinkingLevel();
 		const text = level.toUpperCase();
@@ -384,12 +415,13 @@ export class FramedEditor extends CustomEditor {
 	}
 
 	/** One segment per status, sorted by key so the border keeps a stable order. */
-	private statusSegments(theme: Theme): string[] {
+	private statusSegments(theme: Theme, accountShown: boolean): string[] {
 		const statuses = this.deps.getFooterData()?.getExtensionStatuses();
 		if (!statuses || statuses.size === 0) return [];
 
 		const segments: string[] = [];
-		for (const [, text] of [...statuses.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+		for (const [key, text] of [...statuses.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+			if (accountShown && key === "accounts") continue;
 			const line = sanitizeStatusText(text);
 			if (line !== "") segments.push(theme.fg("muted", uppercaseStatusText(line)));
 		}
@@ -515,11 +547,14 @@ export class FramedEditor extends CustomEditor {
 		}
 
 		// ── top border ──
+		const accountSegment = this.accountSegment(theme);
 		const leftSegments = this.slotSegments(
 			"top-left",
 			[
 				theme.fg("accent", "π"),
 				this.modelSegment(theme, pulse),
+				this.providerSegment(theme),
+				accountSegment,
 				this.thinkingSegment(theme),
 				this.pathSegment(theme),
 				this.branchSegment(theme),
@@ -558,7 +593,8 @@ export class FramedEditor extends CustomEditor {
 		// share this border: scroll indicator first, then one segment per status.
 		const bottomLeftSegments: string[] = [];
 		if (hiddenBelow > 0) bottomLeftSegments.push(theme.fg("dim", `↓${hiddenBelow}`));
-		bottomLeftSegments.push(...this.statusSegments(theme));
+		const accountShown = accountSegment !== undefined && topLeft.includes(accountSegment);
+		bottomLeftSegments.push(...this.statusSegments(theme, accountShown));
 
 		const bottomLeft = fitSegments(this.slotSegments("bottom-left", bottomLeftSegments, theme), separator, Math.floor(width * 0.55));
 		const bottomRight = fitSegments(
