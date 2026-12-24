@@ -43,6 +43,8 @@ dots/
   prints the answer as JSON. See `home/shared/.config/rex/bob_ask.lua`.
 - **`bob-ask`**: native question dialog, prints the answer as JSON. See
   `home/shared/.local/bin/bob-ask`.
+- **`ai-logins`**: lists the AI logins on this machine with their plan and billing, `--json` for
+  agents. See `home/shared/.local/bin/ai-logins`.
 - **`shiplog`**: AI-powered git operations (commit, branch). Run `shiplog --help` for usage. See
   [nikbrunner/shiplog](https://github.com/nikbrunner/shiplog).
 - **`helm`**: External tool for multi-repo management (pull, push, status, rebuild). Invoked by

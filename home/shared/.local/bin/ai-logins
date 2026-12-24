@@ -1,0 +1,243 @@
+#!/usr/bin/env bash
+# Lists the AI logins on this machine with their plan and how they are billed: every Claude Code
+# config folder, every provider in Pi's model list, and every named account of Pi's pi-accounts
+# extension. It prints no credential and sends no prompt to a model. Plans in Pi come from its
+# pi-usage extension.
+set -euo pipefail
+
+# These always get a row, also without a login. Other logins that are found show up too.
+supported=(
+	claude
+	pi/openai-codex
+	pi/openrouter
+)
+
+usage() {
+	cat <<'EOF'
+Usage: ai-logins [--json]
+
+  --json   One JSON object per line instead of a table
+
+account  the organization in Claude Code; in Pi the account's name, or default for the normal login
+login    ready, none, failed (no answer, or a login that no longer works) or unknown
+billing  subscription, free, per use or unknown
+fix      what to do when the login is missing or does not answer
+
+It looks at ~/.claude and every ~/.claude-* folder with a settings.json, and at the providers that
+`pi --list-models` names. The supported list at the top of this script always gets a row. Plans in
+Pi need its pi-usage extension, named accounts its pi-accounts extension. The exit code is 1 when a
+login failed or a program gave no answer.
+EOF
+}
+
+failed=0
+warn() {
+	echo "ai-logins: $1" >&2
+	failed=1
+}
+
+json=
+case "$*" in
+"") ;;
+--json) json=1 ;;
+-h | --help)
+	usage
+	exit 0
+	;;
+*)
+	usage >&2
+	exit 2
+	;;
+esac
+
+claude_login() { # <config folder>
+	local status
+	# The default folder keeps its login outside the folder, so the variable has to be unset for it.
+	if [ "$1" = "$HOME/.claude" ]; then
+		status=$(env -u CLAUDE_CONFIG_DIR claude auth status 2>/dev/null) || true
+	else
+		status=$(CLAUDE_CONFIG_DIR=$1 claude auth status 2>/dev/null) || true
+	fi
+	if ! jq -e '.loggedIn | type == "boolean"' <<<"$status" >/dev/null 2>&1; then
+		warn "no readable answer from claude auth status for $1"
+		status='{"failed": true}'
+	fi
+	jq -c --arg dir "$1" --arg home "$HOME/.claude" '{
+		route: "claude",
+		account: (.orgName // "-"),
+		login: (if .failed then "failed" elif .loggedIn then "ready" else "none" end),
+		plan: .subscriptionType,
+		billing: (
+			(.subscriptionType // "unknown" | ascii_downcase) as $plan
+			| if .loggedIn | not then null
+			elif $plan == "free" or $plan == "unknown" then $plan
+			else "subscription" end
+		),
+		fix: (
+			("env " + (if $dir == $home then "-u CLAUDE_CONFIG_DIR" else "CLAUDE_CONFIG_DIR=\($dir | @sh)" end) + " claude auth ") as $command
+			| if .loggedIn then null
+			elif .failed then "no answer, see: \($command)status"
+			else "log in with: \($command)login" end
+		),
+		config_dir: $dir
+	}' <<<"$status"
+}
+
+claude_logins() {
+	local dir
+	claude_login "$HOME/.claude"
+	for dir in "$HOME"/.claude-*; do
+		if [ -e "$dir/settings.json" ]; then claude_login "$dir"; fi
+	done
+}
+
+pi_extension() { # <package name>
+	awk -v name="/$1" '{ sub(/^[ \t]+/, "") }
+		/^\// && substr($0, length($0) - length(name) + 1) == name { print; exit }' <<<"$packages"
+}
+
+# Prints "<account> <provider>" per named account. The file also holds tokens: the filter takes only
+# the names, and jq's errors stay hidden, since they can quote the file.
+pi_named_accounts() {
+	local store=${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/pi-accounts.json
+	[ -e "$store" ] || return 0
+	jq -r '.providers | to_entries[] | .key as $provider | .value.accounts | keys[] | "\(.) \($provider)"' \
+		"$store" 2>/dev/null
+}
+
+pi_logins() {
+	local packages accounts plans providers named account provider
+	packages=$(pi list 2>/dev/null) || warn "pi list failed, so plans and named accounts are missing"
+	accounts=$(pi_extension pi-accounts)
+	plans=$(pi_extension pi-usage)
+	providers=$(pi --list-models 2>/dev/null) && [ -n "$providers" ] || warn "pi --list-models gave no answer"
+	providers=$({
+		awk 'NR > 1 { print $1 }' <<<"$providers"
+		printf '%s\n' "${supported[@]}" | sed -n 's|^pi/||p'
+	} | sort -u | xargs)
+	cat >"$tmp/plans.js" <<'EOF'
+export default function plans(pi) {
+  pi.registerCommand("plans", {
+    description: "Print the plan of each provider",
+    handler: async (args, ctx) => {
+      for (const provider of args.trim().split(/\s+/)) {
+        let offer;
+        pi.events.emit("usage:query:v1", {
+          session: ctx.sessionManager,
+          sessionId: ctx.sessionManager.getSessionId(),
+          providerId: provider,
+          refresh: true,
+          signal: AbortSignal.timeout(15_000),
+          respond: (result) => (offer ? false : ((offer = result), true)),
+        });
+        const { status, reason, report } = (await offer) ?? { reason: "no-service" };
+        const { semantics, notes, metrics } = report ?? {};
+        console.log(JSON.stringify({ provider, status, reason, kind: semantics?.kind, notes, metrics }));
+      }
+    },
+  });
+}
+EOF
+	[ -z "$providers" ] || pi_report "" "$providers"
+	[ -n "$accounts" ] || return 0
+	named=$(pi_named_accounts) || warn "the named Pi accounts could not be read"
+	while read -r account provider; do
+		[ -z "$account" ] || pi_report "$account" "$provider"
+	done <<<"$named"
+}
+
+pi_report() { # <account, empty for Pi's normal login> <providers>
+	local account=$1 output report provider auth
+	local -a env=(env -u PI_ACCOUNT) extensions=(-e "$tmp/plans.js")
+	if [ -n "$account" ]; then
+		env=(env "PI_ACCOUNT=$account")
+		extensions+=(-e "$accounts")
+	fi
+	[ -z "$plans" ] || extensions+=(-e "$plans")
+
+	# Pi sends what a command prints to stderr in print mode.
+	output=$("${env[@]}" pi -p --no-session --no-extensions --no-mcp --no-skills --no-context-files \
+		--no-tools "${extensions[@]}" "/plans $2" </dev/null 2>&1) || true
+
+	for provider in $2; do
+		report=$(grep -F "{\"provider\":\"$provider\"," <<<"$output") || {
+			warn "no usage report from Pi for $provider${account:+, account $account}"
+			report="{\"provider\":\"$provider\",\"reason\":\"no-report\"}"
+		}
+		# pi auth check reads only Pi's normal login, so it says nothing about a named account.
+		auth=
+		if [ -z "$account" ]; then
+			auth=$(pi auth check --provider "$provider" </dev/null 2>/dev/null) || true
+			case "$auth" in
+			ready | not_ready | invalid) ;;
+			*)
+				warn "no answer from pi auth check for $provider"
+				auth=
+				;;
+			esac
+		fi
+		jq -c --arg auth "$auth" --arg account "$account" '
+			([.notes[]? | select(startswith("Plan: ")) | ltrimstr("Plan: ")]
+				+ [.metrics[]? | select(.id == "plan") | .value] | first) as $plan
+			| (if .status == "ready" then "ready"
+				elif .reason == "unsupported" or .reason == "no-service" or .reason == "no-report" or .reason == "auth-unavailable" then
+					(if $account != "" then (if .reason == "no-report" then "failed" else "unknown" end)
+						elif $auth == "ready" then "ready"
+						elif $auth == "not_ready" then "none"
+						else "failed" end)
+				else "failed" end) as $login
+			| {
+				route: ("pi/" + .provider),
+				account: (if $account == "" then "default" else $account end),
+				login: $login,
+				plan: $plan,
+				billing: (
+					if $login == "none" or $login == "failed" then null
+					elif .provider == "openrouter" or .kind == "api-key" then "per use"
+					elif .kind != "consumer-subscription" then "unknown"
+					else ($plan // "unknown" | tostring | ascii_downcase) as $name
+						| if $name == "free" or $name == "unknown" then $name else "subscription" end
+					end
+				),
+				fix: (
+					(if $account == "" then "/login" else "/accounts" end) as $command
+					| if $login == "none" then "log in with \($command) in Pi"
+					elif $auth == "invalid" then "log in again with \($command) in Pi"
+					elif $login == "failed" then "no answer: check the network, or log in again with \($command) in Pi"
+					else null end
+				)
+			}' <<<"$report"
+	done
+}
+
+command -v jq >/dev/null || {
+	echo "ai-logins: jq is required" >&2
+	exit 1
+}
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+{
+	if command -v claude >/dev/null; then claude_logins; fi
+	if command -v pi >/dev/null; then pi_logins; fi
+} >"$tmp/found"
+for route in "${supported[@]}"; do
+	program=${route%%/*}
+	command -v "$program" >/dev/null || jq -nc --arg route "$route" --arg program "$program" '{
+		route: $route, account: "-", login: "none", plan: null, billing: null,
+		fix: "\($program) is not installed"
+	}' >>"$tmp/found"
+done
+jq -sc 'sort_by(.route)[]' "$tmp/found" >"$tmp/logins"
+! grep -q '"login":"failed"' "$tmp/logins" || failed=1
+
+if [ -n "$json" ]; then
+	cat "$tmp/logins"
+else
+	{
+		printf 'ROUTE\tACCOUNT\tLOGIN\tPLAN\tBILLING\tFIX\n'
+		jq -r '[.route, .account, .login, .plan // "-", .billing // "-", .fix // ""] | map(tostring) | @tsv' "$tmp/logins"
+	} | if command -v column >/dev/null; then column -t -s $'\t'; else cat; fi
+fi
+exit "$failed"
