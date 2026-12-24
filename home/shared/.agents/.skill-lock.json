@@ -39,6 +39,16 @@
       "sourceUrl": "https://github.com/black-atom-industries/iter.nvim.git",
       "updatedAt": "2026-12-14T10:00:37.322Z"
     },
+    "things-rex": {
+      "commit": "6350ef5f4f4597cfac621539f53bea1196c8cfb8",
+      "installedAt": "2026-12-24T15:31:00.365Z",
+      "skillFolderHash": "e448ce2f8c0ad8580ec736b3f699d04080de92d9",
+      "skillPath": "skills/things-rex/SKILL.md",
+      "source": "nikbrunner/things.rex",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/nikbrunner/things.rex.git",
+      "updatedAt": "2026-12-24T15:31:00.365Z"
+    },
     "web-design-guidelines": {
       "installedAt": "2026-11-12T17:58:20.166Z",
       "skillFolderHash": "3116f3e62dbd02b44a598b1aa690d2a8938e8f89",
