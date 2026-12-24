@@ -68,6 +68,9 @@ url = "git@github.com:nikbrunner/writing.git"
 [[repositories]]
 url = "nikbrunner/memory"
 
+[[repositories]]
+url = "nikbrunner/things.rex"
+
 [session]
 host = "rex"
 
