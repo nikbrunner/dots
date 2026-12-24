@@ -82,7 +82,7 @@ end, 0.95, 0.8)
 rex.bind("alt+cmd+i", "popup_file_picker")
 
 -- Pickers
-rex.bind("alt+cmd+t", "pick_livery")
+rex.bind("alt+cmd+c", "pick_livery")
 rex.bind("alt+cmd+f", "pick_font")
 rex.bind("alt+cmd+a", "pick_agent")
 
@@ -101,4 +101,25 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
 		rex.session.focus_direction({ session_id = ctx.session_id, direction = direction })
 		return true
 	end)
+end
+
+-- Things comes from the things.rex checkout that the `things` link points to, and a
+-- machine without it goes without. It stays last: setup() hands the shortcuts that
+-- Rex and Things share to the block while it has focus, and keeps what is bound to
+-- them so far for everywhere else.
+local found, things = pcall(require, "things")
+if found then
+	things.setup({
+		popup = { size = { width = 100, height = 30 } },
+		pane = { size = { width = 20 } },
+	})
+	rex.bind("cmd+alt+t", "things")
+	rex.bind("cmd+alt+shift+t", "things", { type = "pane" })
+	rex.bind("ctrl+t", "things", {
+		placement = "bottom_right",
+		margin = { x = 11, y = 5 },
+		size = { width = 45, height = 30 },
+	})
+elseif not tostring(things):find("module things not found", 1, true) then
+	error(things, 0)
 end

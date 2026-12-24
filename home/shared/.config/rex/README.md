@@ -14,6 +14,9 @@ name, bind or unbind a key, and load the change.
 - New behavior is a `rex.action` in a module, and its key goes in `init.lua`.
 - A picker block is one file in `blocks/`: it defines `rex.block_type`, declares its `rex.plugin`,
   and defines its `pick_*` action.
+- The Things setup stays at the end of `init.lua`, after every other binding. It hands the shortcuts
+  that Rex and Things share to the Things block while it has focus, and keeps what is bound to them
+  for everywhere else.
 
 The Mac app's Settings → Shortcuts stays empty. A shortcut set there wins over `init.lua` for the
 same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes those shortcuts to
@@ -37,6 +40,7 @@ same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes
 | `blocks/livery.lua`        | `pick_livery` and the `nik.livery.picker` block              |
 | `blocks/fonts.lua`         | `pick_font` and the `nik.fonts.picker` block                 |
 | `blocks/agents.lua`        | `pick_agent`, agent navigation and the `nik.agents.picker`   |
+| `things`                   | `things` and its block, a link into the things.rex checkout  |
 | `iter/review.lua`          | `iter_review`, from `:Iter rex install`                      |
 | `plannotator/annotate.lua` | The `annotate_*` actions, from `plannotator-tui rex install` |
 
@@ -45,6 +49,9 @@ same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes
 - Lua changes take effect with `rex config reload` or Reload Config in the palette.
 - The app holds `shortcuts.json` in memory and rewrites the whole file on every change in Settings.
   Quit Rex before editing it by hand, and start it again afterwards.
+- `things` links to `lua/things` in `~/repos/nikbrunner/things.rex`
+  ([nikbrunner/things.rex](https://github.com/nikbrunner/things.rex)). A machine without that
+  checkout runs without Things.
 - `rex actions` lists the server's action names. The app's actions (palette, tabs, sidebar,
   settings, navigation) come from its client:
 
