@@ -30,6 +30,10 @@ in `nbr-repo-conventions` describes. Each lane's reference says how it switches 
 | Browser  | A web page, dev server, or Storybook | [`references/browser.md`](references/browser.md)   |
 | Native   | A desktop app window, such as Livery | [`references/native.md`](references/native.md)     |
 
+Optional, for a terminal program: a **staged clip**, stop-motion built from real captures in a drawn
+scene. Read [`references/staged.md`](references/staged.md) when the real screen would show private
+data, when the clip should show the keys being pressed, or when the person asks for this look.
+
 ## Workflow
 
 1. Pick the lane and read its reference. Script the motion so each state holds about a second, long
