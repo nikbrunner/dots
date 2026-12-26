@@ -4,6 +4,7 @@
   process-unmapped-keys yes
   macos-dev-names-include ("Keychron Q3 Pro")
   macos-continue-if-no-devs-found yes
+  linux-continue-if-no-devs-found yes
   log-layer-changes no)
 
 (include shared.kbd)

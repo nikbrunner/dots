@@ -112,6 +112,37 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now nvidia-power-limit.service
 ```
 
+### Keyboards
+
+[kanata](https://github.com/jtroo/kanata/blob/main/docs/setup-linux.md) remaps every keyboard that
+does not run koyo, with one file per keyboard in `home/shared/.config/kanata`. Let your user read
+the keyboards and type through kanata, then restart:
+
+```sh
+sudo groupadd --system uinput
+sudo usermod -aG input,uinput "$USER"
+sudo install -m 644 install/linux/etc/udev/rules.d/99-uinput.rules /etc/udev/rules.d/
+```
+
+Look up the name Linux gives the keyboard:
+
+```sh
+grep Name /proc/bus/input/devices
+```
+
+Add it to the `defcfg` of the keyboard's file. Without a name, kanata takes over every connected
+keyboard, the koyo boards included:
+
+```lisp
+linux-dev-names-include ("Name from the list")
+```
+
+Then start the service for that keyboard, such as `q10`:
+
+```sh
+systemctl --user enable --now kanata@q10.service
+```
+
 ## 7. Secrets
 
 Secrets stay in Proton Pass (vault `Nik`, item `.env`) and are referenced as

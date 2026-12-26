@@ -50,6 +50,9 @@ wtype
 hyprwhspr
 mako
 
+# Keyboard remapping
+kanata-bin
+
 # Bluetooth
 bluez
 bluez-utils

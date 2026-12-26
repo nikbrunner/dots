@@ -5,6 +5,7 @@
   ;; Cable and wireless dongle, as IDs from kanata --list: by name, kanata only finds the one connected at its start
   macos-dev-names-include ("0x4420C9EE99CEFD57" "0xAD3663815FD036B6")
   macos-continue-if-no-devs-found yes
+  linux-continue-if-no-devs-found yes
   log-layer-changes no)
 
 (include shared.kbd)
