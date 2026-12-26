@@ -287,6 +287,9 @@ exclude symlinks and installed skills.
 
 - [ ] **Neovim** - Run `bob install stable && bob use stable`
 - [ ] **Karabiner-Elements** - Grant permissions, import rules
+- [ ] **kanata** - Run `install/mac/kanata-service.sh <keyboard>` for each keyboard file in
+      `home/shared/.config/kanata`, such as `block`. Allow `/usr/local/bin/kanata` under Privacy &
+      Security, in both Input Monitoring and Accessibility
 - [ ] **Keyboard** - Set key repeat rate / delay in System Settings
 - [ ] **Keyboard** - Disable Hypr and Meh Keybings from Mac System Settings
 - [ ] **ProtonPass** - Enable browser extension

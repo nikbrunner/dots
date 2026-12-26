@@ -363,6 +363,30 @@
                 {
                     "identifiers": {
                         "is_keyboard": true,
+                        "product_id": 591,
+                        "vendor_id": 1452
+                    },
+                    "ignore": true
+                },
+                {
+                    "identifiers": {
+                        "is_keyboard": true,
+                        "product_id": 36,
+                        "vendor_id": 14477
+                    },
+                    "ignore": true
+                },
+                {
+                    "identifiers": {
+                        "is_keyboard": true,
+                        "product_id": 37,
+                        "vendor_id": 14477
+                    },
+                    "ignore": true
+                },
+                {
+                    "identifiers": {
+                        "is_keyboard": true,
                         "product_id": 34304,
                         "vendor_id": 1452
                     },

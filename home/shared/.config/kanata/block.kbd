@@ -1,0 +1,15 @@
+;; Lofree Block
+
+(defcfg
+  process-unmapped-keys yes
+  macos-dev-names-include ("Block98@Lofree")
+  macos-continue-if-no-devs-found yes
+  log-layer-changes no)
+
+(include shared.kbd)
+
+;; With the switch on the back on Mac, the key labelled Opt/Alt sends right Command
+(defalias
+  rcmd @hyp
+  ropt ralt
+  esck esc)

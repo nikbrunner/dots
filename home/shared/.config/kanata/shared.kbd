@@ -1,0 +1,54 @@
+;; Shared by every keyboard file here. Each one defines what these keys do:
+;; rcmd right Command, ropt right Option, esck Escape
+
+(defalias
+  spc (tap-hold-release 200 200 spc (layer-while-held arrows) (require-prior-idle 80))
+  cap (tap-hold-press 200 200 esc lctl)
+  hyp (multi lctl lsft lalt lmet (layer-while-held hyper))
+  meh (multi lctl lsft lalt (layer-while-held meh))
+  ;; Ctrl+[ sends Escape
+  brc (fork [ (unmod esc) (lctl rctl)))
+
+(defsrc)
+
+(deflayermap (base)
+  spc @spc
+  caps @cap
+  esc @esck
+  rmet @rcmd
+  ralt @ropt
+  rsft @meh
+  [ @brc)
+
+(deflayermap (arrows)
+  h left
+  j down
+  k up
+  l rght
+  f1 brdn
+  f2 brup
+  f3 mctl
+  f4 sls
+  f5 dtn
+  f6 dnd
+  f7 prev
+  f8 pp
+  f9 next
+  f10 mute
+  f11 vold
+  f12 volu)
+
+;; Active while Hyper or Meh is held: Space and [ lose their special jobs from the base layer
+(deflayermap (hyper)
+  spc spc
+  [ [
+  ] ]
+  ;; Do nothing, so macOS does not start its system diagnostics
+  , XX
+  . XX
+  / XX)
+
+(deflayermap (meh)
+  spc spc
+  [ [
+  ] ])
