@@ -1,12 +1,15 @@
 {
   "layer" : {
     "bindings" : [
-
+      {
+        "action" : "client.visibility.toggle",
+        "keys" : [
+          "ctrl+alt+shift+cmd+space"
+        ],
+        "source" : "settings"
+      }
     ],
-    "name" : "settings",
-    "removals" : [
-
-    ]
+    "name" : "settings"
   },
   "migrations" : [
     "bracket-characters"
