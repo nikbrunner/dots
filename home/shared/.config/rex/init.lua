@@ -24,10 +24,26 @@
 local panes = require("lib.panes")
 local popups = require("lib.popups")
 
-require("blocks")
-require("bob_ask")
-require("plannotator.annotate").setup({ keys = false })
-require("iter.review").setup({ placement = "popup", toggle = true, width = 1, height = 1 })
+-- A module that fails to load is reported and skipped, so the bindings below still load.
+local function load_module(name, options)
+	local ok, err = pcall(function()
+		local module = require(name)
+		if options then
+			module.setup(options)
+		end
+	end)
+	if not ok then
+		print(name .. " failed to load: " .. tostring(err))
+	end
+end
+
+load_module("blocks.browser")
+load_module("blocks.agents")
+load_module("blocks.fonts")
+load_module("blocks.livery")
+load_module("bob_ask")
+load_module("plannotator.annotate", { keys = false })
+load_module("iter.review", { placement = "popup", toggle = true, width = 1, height = 1 })
 
 -- App
 rex.bind("cmd+;", "client.palette.toggle")
@@ -84,7 +100,6 @@ rex.bind("alt+cmd+i", "popup_file_picker")
 -- Pickers
 rex.bind("alt+cmd+c", "pick_livery")
 rex.bind("alt+cmd+f", "pick_font")
-rex.bind("alt+cmd+a", "pick_agent")
 
 -- Agents
 rex.bind("ctrl+alt+j", "agent_next")

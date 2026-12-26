@@ -29,17 +29,16 @@ same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes
 
 | File                       | Holds                                                        |
 | -------------------------- | ------------------------------------------------------------ |
-| `init.lua`                 | The `require`s and every key binding                         |
+| `init.lua`                 | Loads every module and holds every key binding               |
 | `lib/panes.lua`            | Shared pane helpers: cwd, nvim check, every pane, jump       |
-| `lib/agents.lua`           | Finds the agent panes and their program status               |
+| `lib/agents.lua`           | Tells whether a pane runs an agent                           |
 | `lib/popups.lua`           | The popup wrapper and lookup helpers                         |
 | `lib/pickers.lua`          | Row matching for the `/` filter in the pickers               |
-| `blocks/init.lua`          | The `require`s for every block module                        |
 | `blocks/browser.lua`       | `file_browser`, the file browser beside the focused pane     |
 | `bob_ask.lua`              | `bob_ask`, the palette question Bob asks Nik                 |
 | `blocks/livery.lua`        | `pick_livery` and the `nik.livery.picker` block              |
 | `blocks/fonts.lua`         | `pick_font` and the `nik.fonts.picker` block                 |
-| `blocks/agents.lua`        | `pick_agent`, agent navigation and the `nik.agents.picker`   |
+| `blocks/agents.lua`        | `agent_next`, `agent_previous` and `bob_toggle`              |
 | `things`                   | `things` and its block, a link into the things.rex checkout  |
 | `iter/review.lua`          | `iter_review`, from `:Iter rex install`                      |
 | `plannotator/annotate.lua` | The `annotate_*` actions, from `plannotator-tui rex install` |
