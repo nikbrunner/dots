@@ -160,20 +160,22 @@ Print and stop:
    a summary. Several commits get one question each, one after the other.
 
 **In Rex** (`REX_BLOCK` is set), the gate opens an iter review before it prints. Load
-`review-with-iter` and run its call without a `base`, so the review keeps the base the user chose.
-The question then reads "Commit with this message? Approving in iter counts as yes." The review
-shows every change on disk, and the gate's staged list stays what the commit takes.
+`review-with-iter` and run its call with the final commit message as `message`. The review lists the
+staged changes with the message above the diff, where the user can edit it. The question then reads
+"Commit with this message? Approving in iter counts as yes."
 
 The answer decides what comes next:
 
 - "commit", or a plain approval ("yes", "passt", "weiter"): commit.
-- An iter approval (`## iter.nvim review: approved`): commit. It approves the message too.
+- An iter approval (`## iter.nvim review: approved`): commit. It approves the message too. When it
+  holds a `gitcommit` block, the user edited the message: commit with exactly that text.
 - "review": run `plannotator review --diff-type staged`, then handle its annotations as below.
 - Annotations, from plannotator or from iter feedback (`## iter.nvim review: changes requested`):
   check each against the code. Fix one on a staged hunk where it holds. Answer one on a held-back or
   stray file, without an edit. Stage only the fix hunks, by fresh `hunks.py list` IDs as Commit step
-  1 does. Run the findings and checks again, then show the gate again, in Rex with the iter review
-  opened again.
+  1 does. A `gitcommit` block in the feedback is the user's edit of the message: start the next
+  message from it. Run the findings and checks again, then show the gate again, in Rex with the iter
+  review opened again.
 - An approval that may refer to something else, such as a reply to a later message or a side topic:
   ask again.
 

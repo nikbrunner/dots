@@ -147,11 +147,13 @@ means a hook pulled it in, so stop and report before the next bucket.
 Each bucket is reviewed on its own, right before its commit:
 
 1. Apply the bucket's accepted findings and stage it, and nothing else.
-2. Load `review-with-iter` and run its call without a `base`. End the turn with the bucket's number,
-   its commit message, and the hint that `gs` in iter's file tree shows only the staged changes.
-3. An iter approval commits this bucket. Then stage the next one and open its review.
+2. Load `review-with-iter` and run its call with the bucket's commit message as `message`. End the
+   turn with the bucket's number and its commit message.
+3. An iter approval commits this bucket, with the text of its `gitcommit` block when it has one.
+   Then stage the next one and open its review.
 4. On iter feedback, check each annotation against the code. Fix the ones that hold, stage the fixes
-   by fresh `hunks.py list` IDs, and open the review of the same bucket again.
+   by fresh `hunks.py list` IDs, and open the review of the same bucket again. A `gitcommit` block
+   in the feedback is where its next message starts.
 
 "Commit the rest" ends the reviews and commits the remaining buckets in a row.
 
