@@ -1,0 +1,14 @@
+;; Keychron Q10
+
+(defcfg
+  process-unmapped-keys yes
+  macos-dev-names-include ("Keychron Q10")
+  macos-continue-if-no-devs-found yes
+  log-layer-changes no)
+
+(include shared.kbd)
+
+(defalias
+  rcmd rmet
+  ropt ralt
+  esck esc)

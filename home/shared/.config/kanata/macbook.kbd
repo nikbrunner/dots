@@ -1,0 +1,14 @@
+;; Built-in keyboard of the MacBook
+
+(defcfg
+  process-unmapped-keys yes
+  macos-dev-names-include ("Apple Internal Keyboard / Trackpad")
+  macos-continue-if-no-devs-found yes
+  log-layer-changes no)
+
+(include shared.kbd)
+
+(defalias
+  rcmd (tap-hold-release 200 200 bspc @hyp)
+  ropt ralt
+  esck esc)

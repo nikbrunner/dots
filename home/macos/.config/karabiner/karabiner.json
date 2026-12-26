@@ -362,6 +362,12 @@
                 },
                 {
                     "identifiers": {
+                        "is_keyboard": true
+                    },
+                    "ignore": true
+                },
+                {
+                    "identifiers": {
                         "is_keyboard": true,
                         "product_id": 591,
                         "vendor_id": 1452
@@ -454,6 +460,7 @@
                         "product_id": 417,
                         "vendor_id": 13364
                     },
+                    "ignore": true,
                     "ignore_vendor_events": true
                 },
                 {

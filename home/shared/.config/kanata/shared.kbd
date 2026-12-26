@@ -6,6 +6,8 @@
   cap (tap-hold-press 200 200 esc lctl)
   hyp (multi lctl lsft lalt lmet (layer-while-held hyper))
   meh (multi lctl lsft lalt (layer-while-held meh))
+  ent (tap-hold-release 200 200 ret @hyp)
+  fnk (multi fn (layer-while-held fn))
   ;; Ctrl+[ sends Escape
   brc (fork [ (unmod esc) (lctl rctl)))
 
@@ -18,6 +20,9 @@
   rmet @rcmd
   ralt @ropt
   rsft @meh
+  ;; The right half of a split Space bar, set to F18 in the keyboard itself
+  f18 @ent
+  fn @fnk
   [ @brc)
 
 (deflayermap (arrows)
@@ -37,6 +42,26 @@
   f10 mute
   f11 vold
   f12 volu)
+
+;; The Fn key of a MacBook: macOS leaves these combinations to kanata
+(deflayermap (fn)
+  f1 brdn
+  f2 brup
+  f3 mctl
+  f4 sls
+  f5 dtn
+  f6 dnd
+  f7 prev
+  f8 pp
+  f9 next
+  f10 mute
+  f11 vold
+  f12 volu
+  left home
+  rght end
+  up pgup
+  down pgdn
+  bspc del)
 
 ;; Active while Hyper or Meh is held: Space and [ lose their special jobs from the base layer
 (deflayermap (hyper)
