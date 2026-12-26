@@ -30,14 +30,14 @@
       "updatedAt": "2026-12-08T18:00:42.546Z"
     },
     "review-with-iter": {
-      "commit": "c05fce8ee6a87b0a64d11af0359536964e506f30",
+      "commit": "68e2df5514919becb3942108073f9fe0ef01eafd",
       "installedAt": "2026-12-09T11:32:22.833Z",
-      "skillFolderHash": "3dc0aa45191bc7d31b246f4f9d6e0c979e3c33c4",
+      "skillFolderHash": "ae858e700ab3550ac0377705e37d7e4412f7ef8f",
       "skillPath": "skills/review-with-iter/SKILL.md",
       "source": "black-atom-industries/iter.nvim",
       "sourceType": "github",
       "sourceUrl": "https://github.com/black-atom-industries/iter.nvim.git",
-      "updatedAt": "2026-12-14T10:00:37.322Z"
+      "updatedAt": "2026-12-26T13:57:24.127Z"
     },
     "things-rex": {
       "commit": "6350ef5f4f4597cfac621539f53bea1196c8cfb8",

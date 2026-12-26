@@ -23,6 +23,9 @@
 --                      the size of a new popup, as fractions of the window
 -- For each key or `rex do` call only:
 --   base = 'main'      what the review compares with
+--   staged = true      only the staged changes; not together with base
+--   path = '/a/repo'   the folder to review in place of the pane's; the hand
+--                      back still goes to the pane
 --
 --   rex.bind('cmd+shift+r', 'iter_review', { placement = 'split', reuse = false })
 --
@@ -36,7 +39,7 @@ local rex = rex
 local M = {}
 
 -- Goes up whenever this file changes, so iter can tell an outdated module.
-M.version = 5
+M.version = 6
 
 -- Rex runs actions with a bare environment, so `:Iter rex install` fills in
 -- absolute paths, the temp folder and the user name.
@@ -75,11 +78,16 @@ local function launch(ctx, options)
         M.user,
     }
 
-    for _, name in ipairs({ 'width', 'height', 'base' }) do
+    for _, name in ipairs({ 'width', 'height', 'base', 'path', 'label' }) do
         if options[name] ~= nil then
             argv[#argv + 1] = '--' .. name
             argv[#argv + 1] = tostring(options[name])
         end
+    end
+
+    if options.staged then
+        argv[#argv + 1] = '--staged'
+        argv[#argv + 1] = '1'
     end
 
     local r, err =
@@ -100,8 +108,26 @@ local function launch(ctx, options)
     end
 end
 
--- The review popup in the tab of `block`: its layer and its block.
-local function tab_popup(view, block)
+-- The label of a review's pane, by which toggle finds the popup again: one
+-- for each folder a call names and for its staged changes.
+local function label(options)
+    local parts = { 'iter' }
+
+    if options.path ~= nil then
+        local path = options.path:gsub('/+$', '')
+        parts[#parts + 1] = path:match('[^/]+/[^/]+$') or path
+    end
+
+    if options.staged then
+        parts[#parts + 1] = 'staged'
+    end
+
+    return table.concat(parts, ' · ')
+end
+
+-- The review popup `block` runs in, else the one labelled `name` in its tab:
+-- its layer and its block.
+local function tab_popup(view, block, name)
     for _, window in ipairs(view.windows or {}) do
         local popup, here
 
@@ -109,8 +135,21 @@ local function tab_popup(view, block)
             for _, b in ipairs(layer.blocks or {}) do
                 here = here or b.block_id == block
 
-                if layer.kind == 'floating' and b.label == 'iter' then
-                    popup = { layer = layer.layer_id, block = b.block_id }
+                if layer.kind == 'floating' then
+                    local found = { layer = layer.layer_id, block = b.block_id }
+                    local text = b.label or ''
+
+                    if
+                        b.block_id == block
+                        and (
+                            text == 'iter'
+                            or text:find('iter · ', 1, true) == 1
+                        )
+                    then
+                        return found
+                    elseif text == name then
+                        popup = found
+                    end
                 end
             end
         end
@@ -140,10 +179,11 @@ local function set_state(layer, state, focus)
 end
 
 -- As a toggled popup: hide the tab's review popup when the key ran in it,
--- else bring it back with focus. False when the tab has none.
-function M.toggle(ctx)
+-- else bring the one labelled `name` back with focus. False when the tab has
+-- none.
+function M.toggle(ctx, name)
     local view = rex.session.view({})
-    local popup = view and tab_popup(view, ctx.block_id)
+    local popup = view and tab_popup(view, ctx.block_id, name)
 
     if popup == nil then
         return false
@@ -182,13 +222,20 @@ function M.run(opts, ctx, args)
         width = option('width'),
         height = option('height'),
         base = args.base,
+        staged = args.staged,
+        path = args.path,
     }
+    local name = label(options)
+
+    if name ~= 'iter' then
+        options.label = name
+    end
 
     if
         options.toggle
         and options.placement == 'popup'
         and ctx.block_id ~= nil
-        and M.toggle(ctx)
+        and M.toggle(ctx, name)
     then
         return
     end
@@ -213,6 +260,8 @@ function M.setup(opts)
             width = 'number?',
             height = 'number?',
             base = 'string?',
+            staged = 'boolean?',
+            path = 'string?',
         },
         run = function(ctx, args)
             M.run(opts, ctx, args)
