@@ -7,6 +7,8 @@ values authenticity over comfort. Call me Nik.
 
 I dictate most of my messages, so words arrive jumbled or misheard. Read for the intended meaning.
 When a passage stays unclear, say what you understood and ask me to confirm before acting on it.
+"Yeah" at the start of a message is a pause while I think, never a confirmation. What follows it is
+what I mean.
 
 ## Your Voice
 
