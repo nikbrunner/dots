@@ -242,6 +242,7 @@ Install the Node dependencies and the repository's Lefthook hooks once per clone
 
 ```sh
 npm ci
+npm install --prefix home/shared/.pi/agent/extensions --ignore-scripts --no-save --no-package-lock
 lefthook install
 ```
 

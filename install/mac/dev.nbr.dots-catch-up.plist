@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>dev.nbr.dots-catch-up</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/zsh</string>
+        <string>-fc</string>
+        <string>set -e
+exec &gt;&gt;"$HOME/Library/Logs/dots-catch-up.log" 2&gt;&amp;1
+date
+export DOTS_DIR="$HOME/repos/nikbrunner/dots"
+cd "$DOTS_DIR"
+if [[ $(git symbolic-ref -q HEAD) != refs/heads/main ]] || ! git merge-base --is-ancestor HEAD origin/main; then
+    echo 'Catch-up needs main without unpublished commits.'
+    exit 1
+fi
+dirty=$(git status --porcelain --ignored -- home/shared/.local/bin/dots scripts/log.sh scripts/dots/{lib,packages,detect-os,catch-up}.sh)
+if [[ -n "$dirty" ]]; then
+    echo "Local sync scripts changed: $dirty"
+    exit 1
+fi
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:/opt/homebrew/bin:$PATH"
+export SSH_AUTH_SOCK="$HOME/.ssh/proton-pass-agent.sock"
+exec "$DOTS_DIR/home/shared/.local/bin/dots" catch-up</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>

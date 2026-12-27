@@ -386,6 +386,18 @@ cmd_push() {
 	# Push dots if unpushed commits
 	if [[ -n $(git log '@{u}..' 2>/dev/null) ]]; then
 		do_push false
+		if [[ $(git branch --show-current) == main && $(git rev-parse --abbrev-ref '@{u}') == origin/main ]]; then
+			local peer
+			peer=$(git config --local --get dots.peer || true)
+			if [[ -n "$peer" ]]; then
+				log_info "Asking $peer to catch up in Rex (home)"
+				# Resolve the user ID on the receiving Mac.
+				# shellcheck disable=SC2016
+				rex -S "$peer" --timeout 5s run -s home --wait --focus=false --label 'Dots catch-up' -- \
+					/bin/zsh -fc 'exec /bin/launchctl kickstart "gui/$(id -u)/dev.nbr.dots-catch-up"' ||
+					log_warn "Could not start catch-up on $peer. Run dots catch-up there or wait for login."
+			fi
+		fi
 	fi
 
 	if [[ "$include_repos" == false ]]; then
@@ -683,7 +695,8 @@ show_usage() {
 	echo "                 --upgrade: upgrade declared packages"
 	echo "  purge        - Review and remove undeclared packages"
 	echo "                 --dry-run: show candidates without removing"
-	echo "  push         - Chores, commit/push dots repo"
+	echo "  catch-up     - Fast-forward dots and apply changed dependencies"
+	echo "  push         - Chores, commit/push dots and notify the configured Rex peer"
 	echo "                 --include-repos: also handle dirty repos and push all"
 	echo ""
 	echo "  link         - Link the dotfiles into \$HOME with Stow"
@@ -990,6 +1003,11 @@ state)
 	;;
 open)
 	cmd_open
+	;;
+catch-up)
+	# shellcheck disable=SC1091
+	source "$DOTS_DIR/scripts/dots/catch-up.sh"
+	cmd_catch_up </dev/null
 	;;
 pull)
 	shift

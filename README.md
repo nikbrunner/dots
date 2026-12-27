@@ -58,6 +58,11 @@ the third-party skills with `scripts/install-skills.sh` or `dots pull`.
 - **`dots link`**: Links the dotfiles into `$HOME` with Stow.
 - **`dots pull`**: Installs missing mise and platform-native packages without upgrading existing
   packages. Add `--upgrade` to upgrade declared packages.
+- **`dots push`**: Runs chores and pushes commits. After a push to `origin/main`, Rex asks the
+  configured Mac to start its catch-up job.
+- **`dots catch-up`**: Fast-forwards `main` and applies changed dotfiles and dependencies. It leaves
+  other repositories alone. Staged changes, local commits or conflicting edits stop the update.
+  Resolve the conflict and run `dots catch-up` again to retry.
 - **`dots chores`**: Refreshes the mise lock metadata and stages `config.toml` with `mise.lock`
   alongside routine changes. It does not bump fuzzy version selectors.
 - **`dots clean`**: Removes `*.backup.*` files from `$HOME`.
@@ -68,6 +73,27 @@ the third-party skills with `scripts/install-skills.sh` or `dots pull`.
   package-manager entries.
 - **`shiplog`**: AI-powered git operations (commit, branch). Run `shiplog --help` for usage.
 - **`helm`**: External tool for multi-repo management. Invoked by `dots pull` and `dots push`.
+
+### Sync two Macs
+
+On each Mac, run `rex hosts` to find the other Mac's label. In the dots checkout, run
+`git config --local dots.peer '<label>'`. The other Mac needs a Rex session named `home`.
+
+Install a copy of the login job from a clean `main` on each Mac. A copy keeps local edits to the
+launcher out of the next login.
+
+```sh
+install -m 644 install/mac/dev.nbr.dots-catch-up.plist ~/Library/LaunchAgents/
+launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/dev.nbr.dots-catch-up.plist
+```
+
+At login, macOS runs `dots catch-up` once, even if the other Mac is asleep. Check the receiving
+Mac's `~/Library/Logs/dots-catch-up.log`. Run `dots catch-up` after reconnecting if GitHub or the
+SSH agent was unavailable.
+
+Catch-up installs changed mise, Homebrew, npm and skill dependencies. Run `livery reapply` yourself
+for theme changes, since Livery also writes to the notes repositories. Use `dots pull` for a full
+update across repositories.
 
 ### Managing Configurations
 
