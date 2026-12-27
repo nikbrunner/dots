@@ -6,13 +6,15 @@ set -e
 # Get the dots directory
 DOTS_DIR="${DOTS_DIR:-$HOME/repos/nikbrunner/dots}"
 
-# Source shared libraries
-# shellcheck disable=SC1091
-source "$DOTS_DIR/scripts/log.sh"
-# shellcheck disable=SC1091
-source "$DOTS_DIR/scripts/dots/lib.sh"
-# shellcheck disable=SC1091
-source "$DOTS_DIR/scripts/dots/packages.sh"
+# Sync checks local changes before loading any setup code.
+if [[ ${1:-} != sync ]]; then
+	# shellcheck disable=SC1091
+	source "$DOTS_DIR/scripts/log.sh"
+	# shellcheck disable=SC1091
+	source "$DOTS_DIR/scripts/dots/lib.sh"
+	# shellcheck disable=SC1091
+	source "$DOTS_DIR/scripts/dots/packages.sh"
+fi
 
 # Change to dots directory for git operations
 cd "$DOTS_DIR"
@@ -386,18 +388,6 @@ cmd_push() {
 	# Push dots if unpushed commits
 	if [[ -n $(git log '@{u}..' 2>/dev/null) ]]; then
 		do_push false
-		if [[ $(git branch --show-current) == main && $(git rev-parse --abbrev-ref '@{u}') == origin/main ]]; then
-			local peer
-			peer=$(git config --local --get dots.peer || true)
-			if [[ -n "$peer" ]]; then
-				log_info "Asking $peer to catch up in Rex (home)"
-				# Resolve the user ID on the receiving Mac.
-				# shellcheck disable=SC2016
-				rex -S "$peer" --timeout 5s run -s home --wait --focus=false --label 'Dots catch-up' -- \
-					/bin/zsh -fc 'exec /bin/launchctl kickstart "gui/$(id -u)/dev.nbr.dots-catch-up"' ||
-					log_warn "Could not start catch-up on $peer. Run dots catch-up there or wait for login."
-			fi
-		fi
 	fi
 
 	if [[ "$include_repos" == false ]]; then
@@ -695,8 +685,10 @@ show_usage() {
 	echo "                 --upgrade: upgrade declared packages"
 	echo "  purge        - Review and remove undeclared packages"
 	echo "                 --dry-run: show candidates without removing"
-	echo "  catch-up     - Fast-forward dots and apply changed dependencies"
-	echo "  push         - Chores, commit/push dots and notify the configured Rex peer"
+	echo "  sync inspect - Report local differences and proposed operations as JSON"
+	echo "  sync apply <approval> <operation>... - Run only reviewed operations"
+	echo "  sync peer inspect|apply ... - Run the same checks or apply on the Rex peer"
+	echo "  push         - Chores and commit/push dots"
 	echo "                 --include-repos: also handle dirty repos and push all"
 	echo ""
 	echo "  link         - Link the dotfiles into \$HOME with Stow"
@@ -956,6 +948,168 @@ do_push() {
 	fi
 }
 
+_sync_array() {
+	jq -nc --args '$ARGS.positional' -- "$@"
+}
+
+_sync_health() (
+	set -o pipefail
+	local path dest name rev actual service status theme app manifest packages expected
+	local bootstrap='{}' blocked=false
+	local nvim=home/shared/.config/nvim/nvim-pack-lock.json
+	local livery=home/shared/.config/black-atom/livery/config.json
+	local pi=home/shared/.pi/agent/extensions
+	local -a pending=() actions=() links=() services=() themes=()
+
+	while IFS= read -r -d '' path; do
+		case $path in */.stow-local-ignore | */.DS_Store | */node_modules/*) continue ;; esac
+		dest=$HOME/${path#home/*/}
+		if [[ ! $path -ef $dest ]]; then links+=("$dest"); fi
+	done < <(git ls-files -z -- home/shared home/macos)
+	if ((${#links[@]})); then actions+=(link); fi
+
+	if [[ -f skills-lock.json ]]; then
+		packages=$(jq -er '.skills | keys | join("\n")' skills-lock.json) || return 1
+		while IFS= read -r name; do
+			[[ -n $name ]] || continue
+			if [[ ! -f .agents/skills/$name/SKILL.md || ! home/shared/.agents/skills/$name -ef .agents/skills/$name ]]; then
+				actions+=(skills)
+				break
+			fi
+		done <<<"$packages"
+	fi
+	for path in . "$pi"; do
+		manifest=$path/package.json
+		[[ -f $manifest ]] || continue
+		if [[ $path == . ]]; then
+			packages=$(jq -r --slurpfile lock package-lock.json '(.dependencies + .devDependencies // {}) | keys[] as $name |
+				[$name, ($lock[0].packages["node_modules/"+$name].version // "missing")] | @tsv' "$manifest") || return 1
+		else
+			packages=$(jq -r '.dependencies | to_entries[] | [.key, (.value | sub("^github:.*#v"; ""))] | @tsv' "$manifest") || return 1
+		fi
+		while IFS=$'\t' read -r name expected; do
+			[[ -n $name ]] || continue
+			if ! jq -e --arg v "$expected" '.version == $v' "$path/node_modules/$name/package.json" >/dev/null 2>&1; then
+				if [[ $path == . ]]; then actions+=(npm); else actions+=(pi); fi
+				break
+			fi
+		done <<<"$packages"
+	done
+	packages=$(yq -p=toml -o=json '.bootstrap.packages' home/shared/.config/mise/config.toml) || return 1
+	if [[ $packages != null ]]; then
+		bootstrap=$(mise bootstrap packages status --json --cd home/shared/.config/mise | jq -ces '
+			select(length == 1) | .[0] | select(type == "object" and length > 0 and
+			all(.[]; (.packages | type == "array" and length > 0) and all(.packages[]; (.package | type == "string" and length > 0))))') || return 1
+		if ! jq -e 'all(.[]; .available == true and all(.packages[]; .desired_state == "present" and (.requested_version | type == "string" and length > 0)))' <<<"$bootstrap" >/dev/null; then
+			blocked=true
+			pending+=("Review unavailable or removal-only bootstrap packages")
+		elif ! jq -e 'all(.[] | .packages[]; .state == "installed" and (.requested_version == "latest" or .requested_version == .installed_version))' <<<"$bootstrap" >/dev/null; then
+			actions+=(bootstrap)
+		fi
+	fi
+	if [[ -f $nvim ]]; then
+		packages=$(jq -r '.plugins | to_entries[] | [.key, .value.rev] | @tsv' "$nvim") || return 1
+		while IFS=$'\t' read -r name rev; do
+			[[ -n $name ]] || continue
+			path=${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/pack/core/opt/$name
+			actual=$(git -C "$path" rev-parse HEAD 2>/dev/null) || actual=missing
+			if [[ $actual != "$rev" ]]; then pending+=("Neovim $name: $actual, expected $rev"); fi
+		done <<<"$packages"
+	fi
+	if [[ -f $livery ]]; then
+		theme=$(jq -r '.active_theme // empty' "$livery") || return 1
+		if [[ -n $theme ]]; then
+			packages=$(jq -r '.apps | to_entries | map(select(.value.enabled) | .key) | join("\n")' "$livery") || return 1
+			if status=$(livery status 2>/dev/null); then
+				if [[ $(awk '$1=="theme" {print $2}' <<<"$status") != "$theme" ]]; then pending+=("Livery: expected $theme"); fi
+				while IFS= read -r name; do
+					[[ -n $name ]] || continue
+					app=$(awk -v name="$name" '$1==name {print $2,$3,$4,$5}' <<<"$status")
+					themes+=("$name $app")
+					case $app in
+					'enabled linked linked=true config=ok' | 'enabled merged '*" config=ok" | 'enabled external '*" config=ok") ;;
+					*) pending+=("Livery: check $name manually") ;;
+					esac
+				done <<<"$packages"
+			else
+				pending+=("Livery: status unavailable")
+			fi
+		fi
+	fi
+	while IFS= read -r service; do
+		[[ $service =~ ^[a-zA-Z0-9._-]+$ ]] || return 1
+		services+=("$service")
+		if ! status=$(launchctl print "system/$service" 2>/dev/null) || ! grep -Eq '^[[:space:]]*state = running$' <<<"$status"; then
+			pending+=("Service not running: $service")
+		fi
+		if [[ $service == dev.kanata.* ]]; then
+			cmp -s /usr/local/bin/kanata "$(brew --prefix)/bin/kanata" || pending+=("Kanata service binary differs from Brew")
+			if ! systemextensionsctl list | grep -Eq 'Karabiner-DriverKit-VirtualHIDDevice.*activated enabled'; then pending+=("Check the Kanata driver"); fi
+			if ! launchctl print system/org.pqrs.Karabiner-VirtualHIDDevice-Daemon 2>/dev/null | grep -Eq '^[[:space:]]*state = running$'; then pending+=("Check the Kanata driver daemon"); fi
+		fi
+	done < <(git config --local --get-all dots.service)
+	jq -nc --argjson pending "$(_sync_array "${pending[@]}")" --argjson actions "$(_sync_array "${actions[@]}")" \
+		--argjson links "$(_sync_array "${links[@]}")" --argjson services "$(_sync_array "${services[@]}")" \
+		--argjson themes "$(_sync_array "${themes[@]}")" \
+		--argjson bootstrap "$bootstrap" --argjson blocked "$blocked" \
+		'{pending:($pending|unique),operations:($actions|unique),missingLinks:$links,services:$services,themes:$themes,
+		  bootstrap:$bootstrap,bootstrapBlocked:$blocked}'
+)
+
+_sync_peer() (
+	set -o pipefail
+	local peer role from to block result output code=0
+	case ${1:-} in
+	inspect | apply) ;;
+	*) return 2 ;;
+	esac
+	peer=$(git config --local --get-all dots.peer) || return 1
+	role=$(git config --local --get-all dots.role) || return 1
+	[[ -n $peer && $peer != *$'\n'* && $role =~ ^(laptop|desktop)$ ]] || return 1
+	from=$(rex whoami --json | jq -er '.host_id | select(length>0)') || return 1
+	if ! to=$(rex -S "$peer" --timeout 5s whoami --json | jq -er '.host_id | select(length>0)'); then
+		jq -nc --arg peer "$peer" '{status:"pending",peer:$peer,pending:["Rex peer unavailable"]}'
+		return 1
+	fi
+	if [[ $from == "$to" ]]; then
+		echo 'Rex peer points back to this Mac' >&2
+		return 1
+	fi
+
+	# Check both ends of the Rex route before starting the peer CLI. Only the JSON report crosses the terminal.
+	# shellcheck disable=SC2016
+	result=$(rex -S "$peer" run -s home --focus=false --label 'Dots sync' --keep-open --wait --json -- /bin/zsh -c '
+		set -eo pipefail
+		export DOTS_DIR="$HOME/repos/nikbrunner/dots" GIT_PAGER=cat
+		cd "$DOTS_DIR"
+		[[ $(rex whoami --json | jq -er .host_id) == "$2" ]] || exit 1
+		case "$3:$(git config --local --get-all dots.role)" in laptop:desktop|desktop:laptop) ;; *) exit 1 ;; esac
+		back=$(git config --local --get-all dots.peer)
+		[[ -n $back && $(rex -S "$back" --timeout 5s whoami --json | jq -er .host_id) == "$1" ]] || exit 1
+		git diff --quiet HEAD -- home/shared/.local/bin/dots scripts/log.sh scripts/dots/{lib,packages,detect-os}.sh
+		shift 3
+		code=0
+		out=$(bash home/shared/.local/bin/dots sync "$@") || code=$?
+		if ((code != 0)) && [[ $1 == apply && -z $out ]]; then
+			git diff --quiet HEAD -- home/shared/.local/bin/dots || exit "$code"
+			out=$(bash home/shared/.local/bin/dots sync inspect) || exit "$code"
+		fi
+		printf "\ndots-result:"
+		printf "%s" "$out" | base64
+		exit "$code"
+	' dots "$from" "$to" "$role" "$@") || code=$?
+	block=$(jq -er '.block_ids[0] | select(startswith("block:"))' <<<"$result") || return 1
+	output=$(rex -S "$peer" capture -s home -b "$block" --trim --unwrap) || output=''
+	rex -S "$peer" block close -s home "$block" || return 1
+	if ((code != 0)); then echo "Rex peer check or sync failed on $peer ($code)" >&2; fi
+	if ! awk '/^dots-result:/ {sub(/^dots-result:/, ""); print}' <<<"$output" | base64 -D |
+		jq -ces --arg role "$role" 'select(length == 1) | .[0] | select(.role != $role and (.role == "desktop" or .role == "laptop")
+			and (.status | IN("failed","pending","verified")) and (.operations | type == "array"))'; then
+		if ((code == 0)); then code=1; fi
+	fi
+	return "$code"
+)
+
 # State command - opens LazyGit
 cmd_state() {
 	if command -v lazygit >/dev/null 2>&1; then
@@ -979,6 +1133,501 @@ cmd_open() {
 	echo "→ Opening dots directory with $editor..."
 	"$editor" "$DOTS_DIR"
 }
+
+# Sync uses a private object directory for remote commits. Inspection leaves refs,
+# FETCH_HEAD, the index and the checkout alone, even when origin/main has moved.
+_sync_remote() {
+	local ref objects
+	ref=$(git ls-remote --exit-code origin refs/heads/main) || return 1
+	target=${ref%%[[:space:]]*}
+	[[ $target =~ ^[0-9a-f]{40,64}$ ]] || return 1
+	if ! git cat-file -e "$target^{commit}" 2>/dev/null; then
+		objects=$(git rev-parse --path-format=absolute --git-path objects) || return 1
+		mkdir -p "$sync_dir/objects" || return 1
+		export GIT_OBJECT_DIRECTORY="$sync_dir/objects" GIT_ALTERNATE_OBJECT_DIRECTORIES="$objects"
+		git fetch -q --no-write-fetch-head --no-tags --no-prune --no-recurse-submodules \
+			--no-auto-maintenance --no-write-commit-graph --refmap= origin refs/heads/main || return 1
+		git cat-file -e "$target^{commit}" || return 1
+	fi
+}
+
+_sync_block() {
+	printf '%s\n' "$1" >>"$sync_dir/blockers"
+}
+
+_sync_check_inputs() {
+	local entry path work_link
+	git status --porcelain --untracked-files=all --ignored -z -- "$@" >"$sync_dir/dirty"
+	while IFS= read -r -d '' entry; do
+		path=${entry:3}
+		# An incoming skill of the same name would replace a private work link.
+		if [[ $entry == '!! home/shared/.agents/skills/imfg-'* && -L $path ]] &&
+			work_link=$(readlink "$path") && [[ $work_link == /* && $work_link != "$DOTS_DIR"/* ]] &&
+			git show "$next:skills-lock.json" | jq -e --arg name "${path##*/}" '.skills | has($name) | not' >/dev/null; then
+			continue
+		fi
+		_sync_block "Local changes to sync input: $entry"
+	done <"$sync_dir/dirty"
+}
+
+_sync_check_stow() {
+	local path dest
+	git diff --no-renames --name-only -z HEAD -- home/shared home/macos >"$sync_dir/dirty"
+	while IFS= read -r -d '' path; do
+		dest=$HOME/${path#home/*/}
+		if [[ ! $path -ef $dest ]]; then _sync_block "Stow could publish a local edit: $path"; fi
+	done <"$sync_dir/dirty"
+	git ls-files --others -z -- home/shared home/macos >"$sync_dir/dirty"
+	while IFS= read -r -d '' path; do
+		dest=$HOME/${path#home/*/}
+		if [[ $path -ef $dest || ${path%/*} -ef ${dest%/*} ]]; then continue; fi
+		if [[ $path == home/shared/*/.DS_Store && -d ${dest%/*} ]] &&
+			grep -Fxq '\.DS_Store' home/shared/.stow-local-ignore; then continue; fi
+		if [[ $path == home/shared/*/node_modules/* ]] && grep -Fxq node_modules home/shared/.stow-local-ignore; then continue; fi
+		_sync_block "Stow could publish an untracked file: $path"
+		return 0
+	done <"$sync_dir/dirty"
+}
+
+_sync_setup_steps() {
+	local base=${applied:-$head} status path first step i
+	local legacy=(mise bootstrap brew npm skills link pi) flags=()
+	if [[ -f $sync_pending ]]; then
+		first=$(head -n 1 "$sync_pending")
+		if [[ $first =~ ^[0-9a-f]{40,64}$ ]] && git merge-base --is-ancestor "$first" "$head"; then
+			base=$first
+			tail -n +2 "$sync_pending" >"$sync_dir/steps"
+		elif [[ $first =~ ^(true|false)(\ (true|false)){6}$ ]]; then
+			# The old marker used seven flags. Brew now checks each package separately.
+			read -r -a flags <<<"$first"
+			for i in "${!legacy[@]}"; do
+				if [[ ${flags[i]} == true && ${legacy[i]} != brew ]]; then echo "${legacy[i]}" >>"$sync_dir/steps"; fi
+			done
+		else
+			_sync_block "Invalid setup marker: $sync_pending"
+		fi
+	fi
+	while IFS= read -r step; do
+		case $step in
+		mise | bootstrap | npm | skills | link | pi) ;;
+		*) _sync_block "Invalid pending step: $step" ;;
+		esac
+	done <"$sync_dir/steps"
+	git diff --no-renames --name-status -z "$base" "$next" >"$sync_dir/changes"
+	while IFS= read -r -d '' status && IFS= read -r -d '' path; do
+		case "$status:$path" in
+		[AD]:home/*) echo link ;;
+		esac
+		case "$path" in
+		home/shared/.config/mise/config.toml) printf 'mise\nbootstrap\n' ;;
+		home/shared/.config/mise/mise.lock) echo mise ;;
+		package.json | package-lock.json) echo npm ;;
+		home/shared/.pi/agent/extensions/package.json) echo pi ;;
+		skills-lock.json | scripts/install-skills.sh) echo skills ;;
+		esac
+	done <"$sync_dir/changes" >>"$sync_dir/steps"
+}
+
+_sync_git() {
+	local path operation next=$head
+	local scripts=(home/shared/.local/bin/dots scripts/log.sh scripts/dots/{lib,packages,detect-os}.sh
+		scripts/install-skills.sh install/mac/Brewfile)
+	local inputs=("${scripts[@]}" skills-lock.json install/mac/brew-versions.json
+		home/shared/.config/{mise,nvim/nvim-pack-lock.json,black-atom/livery/config.json}
+		package.json package-lock.json npm-shrinkwrap.json .npmrc .stowrc 'home/*/.stow-local-ignore'
+		home/shared/.pi/agent/extensions/{package.json,package-lock.json,npm-shrinkwrap.json,.npmrc})
+	git status --porcelain --untracked-files=all >"$sync_dir/local"
+	git diff --no-ext-diff --no-textconv HEAD -- "${scripts[@]}" >"$sync_dir/local-diff"
+	if [[ $(git symbolic-ref -q HEAD) != refs/heads/main || $(git rev-parse --symbolic-full-name '@{u}') != refs/remotes/origin/main ]]; then
+		_sync_block 'Sync requires main tracking origin/main'
+	fi
+	for operation in MERGE_HEAD MERGE_AUTOSTASH CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD rebase-merge rebase-apply sequencer BISECT_START; do
+		path=$(git rev-parse --git-path "$operation")
+		if [[ -e $path ]]; then _sync_block "Git operation in progress: $operation"; fi
+	done
+	if ! git diff --cached --quiet --ita-visible-in-index --ignore-submodules=none; then
+		_sync_block 'Commit or unstage staged changes before sync'
+	fi
+	if [[ -f $sync_applied ]]; then
+		applied=$(<"$sync_applied")
+		if [[ ! $applied =~ ^[0-9a-f]{40,64}$ ]] || ! git merge-base --is-ancestor "$applied" "$head"; then
+			_sync_block "Invalid setup baseline: $sync_applied"
+			return 0
+		fi
+	fi
+	if ! _sync_remote; then
+		target=''
+		_sync_block 'Cannot read origin/main'
+	elif [[ $head != "$target" ]]; then
+		git log --format='%H %s' "$target..$head" >"$sync_dir/unpublished"
+		git diff --name-status "$head" "$target" >"$sync_dir/paths"
+		if git merge-base --is-ancestor "$head" "$target"; then
+			next=$target
+			phase=fast-forward
+			# Git permits a fast-forward to undo a local deletion.
+			git diff --no-renames --name-only -z "$head" >"$sync_dir/dirty"
+			while IFS= read -r -d '' path; do
+				if ! git --literal-pathspecs diff --quiet "$head" "$target" -- "$path"; then
+					_sync_block "Incoming change overlaps a local edit: $path"
+				fi
+			done <"$sync_dir/dirty"
+			git diff --no-renames --name-only --diff-filter=A -z "$head" "$target" >"$sync_dir/added"
+			while IFS= read -r -d '' path; do
+				if [[ -e $path || -L $path ]]; then _sync_block "Incoming change overlaps an existing path: $path"; fi
+			done <"$sync_dir/added"
+			git diff --no-ext-diff --no-textconv "$head" "$target" -- "${scripts[@]}" >"$sync_dir/review"
+		elif git merge-base --is-ancestor "$target" "$head"; then
+			phase=publish
+			git diff --name-status "$target" "$head" >"$sync_dir/paths"
+			git diff --no-ext-diff --no-textconv "$target" "$head" -- "${scripts[@]}" >"$sync_dir/review"
+			if [[ $(git remote get-url --push --all origin) != "$(git remote get-url origin)" ]]; then
+				_sync_block 'Review the different push URL for origin'
+			fi
+		else
+			_sync_block 'Local main and origin/main have diverged'
+		fi
+	fi
+	_sync_check_inputs "${inputs[@]}"
+	_sync_setup_steps
+	if grep -qx link "$sync_dir/steps"; then _sync_check_stow; fi
+	if grep -qx skills "$sync_dir/steps"; then _sync_check_inputs .agents/skills home/shared/.agents/skills; fi
+}
+
+_sync_package_review() {
+	local key kind name version
+	# Installed receipts cannot tell us which version a missing package would get.
+	jq -r '.unmanaged as $skip | .brew | to_entries[] | .key as $key |
+		select(.value.declared and .value.installed == [] and .value.available == null and
+			.value.alternative == null and ($skip | index($key)) == null) | $key' "$sync_dir/inventory" >"$sync_dir/missing" || return 1
+	while IFS= read -r key; do
+		[[ $key =~ ^(brew|cask):([[:alnum:]][[:alnum:]_.+@-]*/){0,2}[[:alnum:]][[:alnum:]_.+@-]*$ ]] || return 1
+		kind=--formula
+		if [[ $key == cask:* ]]; then kind=--cask; fi
+		name=${key#*:}
+		# Looking up a qualified name can clone its tap.
+		if [[ $name == */* ]] && ! brew tap | grep -Fx "${name%/*}" >/dev/null; then continue; fi
+		version=$(brew info --json=v2 "$kind" "$name" | jq -er --arg name "$name" '
+			(.formulae[] | select(.full_name == $name or .name == $name)),
+			(.casks[] | select(.token == $name or .full_token == $name)) |
+			select(.disabled != true) | if .token then .version
+			elif (.revision // 0) > 0 then "\(.versions.stable)_\(.revision)" else .versions.stable end |
+			select(type == "string" and length > 0)') || continue
+		jq -c --arg key "$key" --arg version "$version" '.brew[$key].available = $version' "$sync_dir/inventory" >"$sync_dir/updated" || return 1
+		mv "$sync_dir/updated" "$sync_dir/inventory" || return 1
+	done <"$sync_dir/missing"
+	jq -ce --slurpfile approved install/mac/brew-versions.json --slurpfile verified "$sync_dir/verified" '
+		def version: type == "string" and length > 0;
+		def versions: type == "array" and all(.[]; version);
+		def brew_key: test("^(brew|cask):([a-zA-Z0-9][a-zA-Z0-9_.+@-]*/){0,2}[a-zA-Z0-9][a-zA-Z0-9_.+@-]*$");
+		def numbers: [scan("[0-9]+") | tonumber];
+		def check($reason; $op): {reason:$reason, operation:$op};
+		def wait($reason): check($reason; null);
+		def drift($last; $now; $want):
+			if $last == null then "conflict: no verified baseline"
+			elif $last == $want then "candidate update"
+			elif $last == $now then "catch-up"
+			else "conflict: both changed" end;
+		def brew($key; $last; $want):
+			(.actual // .linked // .optlinked // .installed[-1]) as $now |
+			{observed:$now} + (
+			if .appMissing then wait("app missing despite installed receipt")
+			elif .app and .actual == null then wait("unreadable app version")
+			elif .alternative then wait("review alternative install: " + .alternative)
+			elif .installed == [] then
+				if .available == null or ($want != null and .available != $want) then wait("missing, target unavailable")
+				else check("missing, available: " + .available; "install:" + $key) end
+			elif $want == null then wait("choose a shared version")
+			elif .pinned != null and .pinned != $want then wait("pinned to a different version")
+			elif $now == $want then
+				if ($key | startswith("brew:")) and (.linked // .optlinked) == null then wait("check unlinked formula")
+				else wait(null) end
+			else drift($last; $now; $want) as $why |
+				if ($want|numbers) < ($now|numbers) then wait($why + ", review downgrade")
+				elif .pinned != null then wait($why + ", pinned")
+				elif .available != $want then wait($why + ", target unavailable")
+				elif $why == "catch-up" then check($why; "upgrade:" + $key)
+				else wait($why) end
+			end);
+		def mise($last; $want):
+			{observed:.active} + (
+			if .alternative then wait("review alternative install: " + .alternative)
+			elif $want == [] then wait("missing lock version")
+			elif ($want - .installed) != [] then
+				check((if .active == [] then "missing locked version" else drift($last; .active; $want) end); "mise")
+			elif .executableMissing then wait("executable missing from PATH")
+			elif .active != $want then wait(drift($last; .active; $want) + ", check active version")
+			else wait(null) end);
+		if ($approved | length) != 1 or ($approved[0] | type) != "object" or
+			any($approved[0] | to_entries[]; (.key | brew_key | not) or (.value | version | not)) or
+			(.brew | type) != "object" or (.mise | type) != "object" or (.unmanaged | type) != "array" or
+			any(.brew | to_entries[]; (.key|brew_key|not)) or
+			any(.mise | to_entries[]; (.key|test("^mise:[a-zA-Z0-9@][a-zA-Z0-9_@.+:/-]*$")|not) or
+				(.value.expected|versions|not) or (.value.active|versions|not)) or
+			any((.brew + .mise)[]; (.installed|versions|not) or (.declared|type) != "boolean" or (.direct|type) != "boolean")
+		then error("Invalid package data") else . end |
+		.unmanaged as $skip |
+		[ (.brew + .mise) | to_entries[] | .key as $key | .value |
+			select(($skip | index($key)) == null) |
+			($key | startswith("mise:")) as $mise |
+			if .declared then
+				(if $mise then .expected else $approved[0][$key] end) as $want |
+				$verified[0].targets[$key] as $last |
+				{name:$key, target:$want, previous:$last} +
+				(if $mise then mise($last; $want) else brew($key; $last; $want) end)
+			elif .direct and .installed != [] and (.pinned != null or (.active|length) > 0) then
+				{name:$key, reason:"review pinned or active extra"}
+			elif .direct and .installed != [] then
+				(if $mise then "@" + .installed[] else "" end) as $suffix |
+				{name:$key, reason:"choose shared, role-specific, unmanaged or remove", operation:("remove:" + $key + $suffix)}
+			else empty end ] | sort_by(.name, .operation)
+	' "$sync_dir/inventory"
+}
+
+_sync_checks() {
+	local next=$head
+	# shellcheck disable=SC1091
+	source "$DOTS_DIR/scripts/dots/packages.sh"
+	if ! _packages_inventory >"$sync_dir/inventory" || ! _sync_package_review >"$sync_dir/packages"; then
+		_sync_block 'Cannot check package lists, installed versions or version targets'
+		: >"$sync_dir/inventory"
+		: >"$sync_dir/packages"
+	fi
+	if ! _sync_health >"$sync_dir/health" || ! jq -e '
+		(.pending | type == "array" and all(.[]; type == "string")) and
+		(.operations | type == "array" and all(.[]; IN("bootstrap","npm","pi","skills","link")))
+	' "$sync_dir/health" >/dev/null; then
+		_sync_block 'Cannot verify local setup'
+		: >"$sync_dir/health"
+		return 0
+	fi
+	if grep -Eq '^(npm|pi)$' "$sync_dir/steps" || jq -e 'any(.operations[]; IN("npm","pi"))' "$sync_dir/health" >/dev/null; then
+		if ! command -v npm >/dev/null; then _sync_block 'npm is missing from PATH'; fi
+		if [[ -f package.json ]] && ! jq -e --slurpfile lock package-lock.json '
+			all((.dependencies + .devDependencies // {}) | keys[]; . as $name |
+				$lock[0].packages["node_modules/"+$name].version | type == "string")
+		' package.json >/dev/null; then _sync_block 'Check package.json against package-lock.json'; fi
+	fi
+	if jq -e '.operations | index("link")' "$sync_dir/health" >/dev/null; then _sync_check_stow; fi
+	if jq -e '.operations | index("skills")' "$sync_dir/health" >/dev/null; then _sync_check_inputs .agents/skills home/shared/.agents/skills; fi
+}
+
+_sync_inspect() (
+	local role peer head target='' applied='' phase='' free file approval retry=''
+	for file in blockers local-diff paths review unpublished steps inventory packages health verified; do : >"$sync_dir/$file"; done
+	role=$(git config --local --get-all dots.role || true)
+	peer=$(git config --local --get-all dots.peer || true)
+	if [[ $role != laptop && $role != desktop ]]; then _sync_block 'Set dots.role to laptop or desktop'; fi
+	if [[ ! $peer =~ [^[:space:]] || $peer == -* || $peer =~ [[:cntrl:]] ]]; then _sync_block 'Configure one dots.peer'; fi
+	head=$(git rev-parse --verify HEAD)
+	free=$(df -Pk . | awk 'END {print int($4/1048576)}')
+	if [[ -f $sync_verified ]]; then
+		if ! jq -ce 'select((.head | type) == "string" and (.targets | type) == "object")' "$sync_verified" >"$sync_dir/verified"; then
+			_sync_block "Invalid verified targets: $sync_verified"
+			: >"$sync_dir/verified"
+		fi
+	fi
+	if [[ -f $sync_pending ]]; then retry=$(git hash-object --stdin <"$sync_pending"); fi
+	_sync_git
+	unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+	# Git and setup have separate approvals. Never evaluate an unpublished or incoming definition.
+	if [[ -z $phase && ! -s $sync_dir/blockers ]]; then _sync_checks; fi
+	jq -ncS --arg role "$role" --arg peer "$peer" --arg head "$head" --arg target "$target" \
+		--arg phase "$phase" --arg applied "$applied" --arg retry "$retry" --rawfile paths "$sync_dir/paths" \
+		--rawfile blockers "$sync_dir/blockers" --rawfile steps "$sync_dir/steps" \
+		--rawfile edits "$sync_dir/local" --rawfile localDiff "$sync_dir/local-diff" \
+		--rawfile review "$sync_dir/review" --rawfile unpublished "$sync_dir/unpublished" \
+		--slurpfile inventory "$sync_dir/inventory" --slurpfile packages "$sync_dir/packages" \
+		--slurpfile health "$sync_dir/health" --slurpfile verified "$sync_dir/verified" '
+		def lines: split("\n") | map(select(length > 0));
+		{role:$role, peer:$peer, head:$head, target:$target, applied:$applied, paths:($paths|lines),
+			localEdits:($edits|lines), localDiff:$localDiff, review:$review, unpublished:($unpublished|lines),
+			inventory:$inventory[0], packages:($packages[0] // []), health:$health[0], verified:$verified[0],
+			blockers:($blockers|lines|unique), setup:($steps|lines|unique), retry:$retry} |
+		if .health and (.health.bootstrapBlocked | not) and
+			(.health.operations | index("bootstrap") == null) then .setup -= ["bootstrap"] else . end |
+		.targets = ([.packages[] | select(.target != null) | {key:.name, value:.target}] | from_entries) |
+		.miseInstall = [.inventory.mise as $tools | .packages[] | select(.operation == "mise") |
+			(.name | sub("^mise:";"")) + "@" + (.target - $tools[.name].installed)[]] |
+		.pending = ((.health.pending // []) + .setup + (.health.operations // []) +
+			[.packages[] | select(.reason) | .name + ": " + .reason] | unique) |
+		if .blockers != [] then .status = "failed" | .operations = []
+		elif $phase != "" then .status = "pending" | .operations = [$phase]
+		elif .pending != [] then .status = "pending" |
+			.operations = ((.setup + (.health.operations // []) + [.packages[].operation | select(.)] | unique)
+				- (if .health.bootstrapBlocked or (.health.bootstrap | length) == 0 then ["bootstrap"] else [] end))
+		elif .retry != "" or .applied != .head or .verified != {head:.head, targets:.targets} then
+			.status = "pending" | .operations = ["verify"]
+		else .status = "verified" | .operations = [] end
+	' >"$sync_dir/state"
+	# Bind the destination and file contents without printing URLs or private config.
+	approval=$({
+		cat "$sync_dir/state"
+		git config --local --get-all remote.origin.url || true
+		git diff --no-ext-diff --no-textconv --binary HEAD
+	} | git hash-object --stdin)
+	jq -c --arg approval "$approval" --argjson free "$free" '. + {approval:$approval, freeGiB:$free}' "$sync_dir/state"
+)
+
+_sync_mise() {
+	local tool tools=()
+	while IFS= read -r tool; do tools+=("$tool"); done < <(jq -r '.miseInstall[]' "$1")
+	if ((${#tools[@]})); then
+		mise install --cd "$(_packages_mise_dir)" --locked "${tools[@]}"
+		return
+	fi
+	# Only use the config-wide helper when every managed declaration has an inspected lock and is already installed.
+	yq -p=toml -o=json '.tools | keys' "$(_packages_mise_dir)/config.toml" | jq -e --slurpfile report "$1" '
+		$report[0].inventory as $inventory | type == "array" and length > 0 and
+		all(.[]; ("mise:" + .) as $key | ($inventory.unmanaged | index($key) != null) or
+			($inventory.mise[$key] | .declared and (.expected | length > 0) and (.expected - .installed == [])))
+	' >/dev/null
+	_packages_run_mise
+}
+
+_sync_run() {
+	local op=$1 name=${1#*:*:} kind=--formula
+	if [[ $op == *:cask:* ]]; then kind=--cask; fi
+	case $op in
+	mise) _sync_mise "$2" ;;
+	bootstrap) _packages_run_mise_bootstrap ;;
+	npm) npm ci ;;
+	pi) npm install --prefix home/shared/.pi/agent/extensions --ignore-scripts --no-save --no-package-lock --no-fund --no-audit ;;
+	skills) "$DOTS_DIR/scripts/install-skills.sh" ;;
+	link) cmd_link ;;
+	install:brew:* | install:cask:*) brew install "$kind" "$name" ;;
+	upgrade:brew:* | upgrade:cask:*) brew upgrade "$kind" "$name" ;;
+	remove:brew:*) _packages_uninstall brew-formula "$name" '' ;;
+	remove:cask:*) _packages_uninstall brew-cask "$name" '' ;;
+	remove:mise:*) _packages_uninstall mise "${name%@*}" "${name##*@}" ;;
+	*) return 1 ;;
+	esac
+}
+
+_sync_record_applied() {
+	printf '%s\n' "$1" >"$sync_lock/applied"
+	mv "$sync_lock/applied" "$sync_applied"
+}
+
+_sync_apply_git() {
+	local head=$1 target=$2 phase=$3 cli=home/shared/.local/bin/dots
+	if [[ $phase == fast-forward ]]; then
+		git fetch -q --no-tags --no-prune --no-recurse-submodules --refmap= origin refs/heads/main:refs/remotes/origin/main
+		[[ $(git rev-parse refs/remotes/origin/main) == "$target" && $(git rev-parse HEAD) == "$head" ]] || return 1
+		if [[ ! -e $sync_applied ]]; then _sync_record_applied "$head"; fi
+		git -c submodule.recurse=false merge --ff-only --no-squash --no-autostash --no-overwrite-ignore "$target" >&2
+		[[ $(git rev-parse HEAD) == "$target" ]] || return 1
+		git diff --quiet "$target" -- "$cli"
+	else
+		git push --no-follow-tags --recurse-submodules=no origin "$head:refs/heads/main" >&2
+		if [[ ! -e $sync_applied ]]; then _sync_record_applied "$target"; fi
+	fi
+	# Re-enter through the reviewed checkout. A new operation needs a new approval.
+	DOTS_DIR="$DOTS_DIR" "$BASH" "$cli" sync inspect
+}
+
+_sync_apply() {
+	local approval=$1 report=$sync_dir/report head target selected op
+	shift
+	selected=$(_sync_array "$@")
+	_sync_inspect >"$report"
+	if ! jq -e --arg approval "$approval" --argjson selected "$selected" '
+		.blockers == [] and .approval == $approval and ($selected | length > 0 and length == (unique | length)) and
+		($selected - .operations == [])
+	' "$report" >/dev/null; then
+		echo 'Blocked, stale or unknown sync operation. Review dots sync inspect again.' >&2
+		return 1
+	fi
+	head=$(jq -er .head "$report")
+	target=$(jq -er .target "$report")
+	case $1 in
+	fast-forward | publish)
+		_sync_apply_git "$head" "$target" "$1"
+		return
+		;;
+	verify)
+		jq -c '{head,targets}' "$report" >"$sync_lock/verified"
+		mv "$sync_lock/verified" "$sync_verified"
+		_sync_record_applied "$head"
+		rm -f "$sync_pending"
+		;;
+	*)
+		# shellcheck disable=SC1091
+		source "$DOTS_DIR/scripts/dots/packages.sh"
+		# Keep the revision with the remaining steps: a later revert can erase a failed step from the net diff.
+		jq -r --argjson selected "$selected" '
+			.head, ((.setup + [$selected[] | select(contains(":") | not)]) | unique[])
+		' "$report" >"$sync_lock/pending"
+		mv "$sync_lock/pending" "$sync_pending"
+		for op in "$@"; do
+			if [[ $op != "$1" ]]; then
+				# An earlier install can change the next package or expose new files to Stow.
+				_sync_inspect >"$sync_dir/recheck"
+				jq -e --slurpfile before "$report" --arg op "$op" '
+					def host: {role,peer,head,target};
+					def package: [.packages[] | select(.operation == $op)];
+					.blockers == [] and host == ($before[0]|host) and (.operations|index($op) != null) and
+					package == ($before[0]|package)
+				' "$sync_dir/recheck" >/dev/null
+			fi
+			_sync_run "$op" "$report" >&2
+			awk -v done="$op" '$0 != done' "$sync_pending" >"$sync_lock/pending"
+			mv "$sync_lock/pending" "$sync_pending"
+		done
+		if [[ $(<"$sync_pending") == "$head" ]]; then
+			_sync_record_applied "$head"
+			rm -f "$sync_pending"
+		fi
+		;;
+	esac
+	_sync_inspect >"$sync_dir/result"
+	cat "$sync_dir/result"
+	jq -e --slurpfile before "$report" --argjson selected "$selected" '
+		. as $after | .head == $before[0].head and .target == .head and .blockers == [] and
+		all($selected[]; . as $op | ($after.operations | index($op) == null) and
+			if test("^(install|upgrade):") then
+				sub("^[^:]+:";"") as $key |
+				any($after.packages[]; .name == $key and .observed == $before[0].inventory.brew[$key].available)
+			elif test("^remove:(brew|cask):") then
+				sub("^remove:";"") as $key | ($after.inventory.brew[$key].installed | length == 0)
+			else true end)
+	' "$sync_dir/result" >/dev/null
+}
+
+cmd_sync() (
+	set -eo pipefail
+	case ${1:-} in
+	peer)
+		shift
+		_sync_peer "$@"
+		return
+		;;
+	inspect) [[ $# == 1 ]] || return 2 ;;
+	apply) [[ $# -ge 3 ]] || return 2 ;;
+	*) return 2 ;;
+	esac
+	[[ $(git rev-parse --show-toplevel) -ef . ]] || return 1
+	export GIT_PAGER=cat GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false GIT_OPTIONAL_LOCKS=0
+	export GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10'
+	# Inventory sets its own copy. Keep the same policy for availability queries and approved installs.
+	unset HOMEBREW_NO_INSTALL_FROM_API
+	# shellcheck disable=SC2031
+	export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_AUTOREMOVE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+	sync_applied=$(git rev-parse --git-path dots-catch-up.applied)
+	sync_pending=$(git rev-parse --git-path dots-catch-up.pending)
+	sync_verified=$(git rev-parse --git-path dots-sync.verified)
+	sync_dir=$(mktemp -d)
+	trap 'rm -rf "$sync_dir"' EXIT
+	trap 'exit 1' HUP INT TERM
+	if [[ $1 == inspect ]]; then
+		_sync_inspect
+	else
+		sync_lock=$(git rev-parse --git-path dots-catch-up.lock)
+		mkdir "$sync_lock"
+		trap 'rm -rf "$sync_dir"; rm -f "$sync_lock"/{applied,pending,verified}; rmdir "$sync_lock"' EXIT
+		shift
+		_sync_apply "$@"
+	fi
+)
 
 # Main command dispatcher
 case "${1:-}" in
@@ -1004,10 +1653,9 @@ state)
 open)
 	cmd_open
 	;;
-catch-up)
-	# shellcheck disable=SC1091
-	source "$DOTS_DIR/scripts/dots/catch-up.sh"
-	cmd_catch_up </dev/null
+sync)
+	shift
+	cmd_sync "$@" </dev/null
 	;;
 pull)
 	shift

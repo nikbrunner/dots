@@ -16,6 +16,198 @@ _packages_brewfile() {
     printf '%s\n' "$DOTS_DIR/install/mac/Brewfile"
 }
 
+_packages_unmanaged() {
+    local entries key
+    entries=$(git -C "$DOTS_DIR" config --local --get-all dots.unmanaged) || {
+        [[ $? == 1 ]] && return 0
+        return 1
+    }
+    while IFS= read -r key; do
+        if [[ ! $key =~ ^(brew|cask|mise):[[:alnum:]@][[:alnum:]._@+:/-]*$ ]]; then
+            log_fail "Invalid dots.unmanaged package: $key" >&2
+            return 1
+        fi
+        printf '%s\n' "$key"
+    done <<<"$entries"
+}
+
+_packages_brew_bundle() {
+    local role unmanaged key
+    local formulae=${HOMEBREW_BUNDLE_BREW_SKIP:-} casks=${HOMEBREW_BUNDLE_CASK_SKIP:-}
+    if ! role=$(git -C "$DOTS_DIR" config --local --get-all dots.role) || [[ $role != laptop && $role != desktop ]]; then
+        log_fail "Set dots.role to laptop or desktop in local Git config" >&2
+        return 1
+    fi
+    unmanaged=$(_packages_unmanaged) || return 1
+    while IFS= read -r key; do
+        case $key in
+        brew:*) formulae+="${formulae:+ }${key#brew:}" ;;
+        cask:*) casks+="${casks:+ }${key#cask:}" ;;
+        esac
+    done <<<"$unmanaged"
+    HOMEBREW_DOTS_ROLE="$role" HOMEBREW_BUNDLE_BREW_SKIP="$formulae" HOMEBREW_BUNDLE_CASK_SKIP="$casks" \
+        brew bundle "$@" --file="$(_packages_brewfile)"
+}
+
+_packages_brew_lists() {
+    local kind names name keys=()
+    for kind in formula cask; do
+        names=$(_packages_brew_bundle list "--$kind") || return 1
+        [[ -n $names ]] || continue
+        while IFS= read -r name; do
+            if [[ ! $name =~ ^[[:alnum:]@][[:alnum:]._@+/-]*$ ]]; then
+                log_fail "Invalid Brewfile $kind list" >&2
+                return 1
+            fi
+            keys+=("${kind/formula/brew}:$name")
+        done <<<"$names"
+    done
+    if [[ ${#keys[@]} == 0 ]]; then
+        log_fail "Empty Brewfile package list" >&2
+        return 1
+    fi
+    printf '%s\n' "${keys[@]}"
+}
+
+# Only call after reviewing the local Brewfile. Bundle evaluates Ruby even for list.
+_packages_brew_inventory() (
+    set -o pipefail
+    export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ANALYTICS=1
+    # With the API disabled, even `brew info` can try to install the core tap.
+    unset HOMEBREW_NO_INSTALL_FROM_API
+    local declared versions prefix receipts packages key binary binaries app actual apps path
+    declared=$(_packages_brew_lists) || return 1
+    versions=$(brew list --versions --json) || return 1
+    prefix=$(brew --prefix) || return 1
+    [[ $prefix == /* ]] || return 1
+
+    # `info` can omit third-party formulae. Receipts also retain the original
+    # source path after a tap migration, and installed_on_request for casks.
+    shopt -s nullglob
+    receipts=$(jq -nc '
+        reduce inputs as $r ({};
+            (input_filename | split("/")) as $path |
+            (if $path[-2] == ".metadata" then "cask:" else "brew:" end) + $path[-3] as $key |
+            .[$key].direct = (.[$key].direct or $r.installed_on_request == true) |
+            .[$key].taps += ([$r.source.tap, ($r.source.path // "" |
+                capture("/Taps/(?<org>[^/]+)/homebrew-(?<repo>[^/]+)/") | "\(.org)/\(.repo)")]
+                | map(select(. != null and . != "homebrew/core"))))' \
+        "$prefix"/Cellar/*/*/INSTALL_RECEIPT.json "$prefix"/Caskroom/*/.metadata/INSTALL_RECEIPT.json </dev/null) || return 1
+    packages=$(brew info --json=v2 --installed | jq -ecs --arg declared "$declared" \
+        --argjson versions "$versions" --argjson receipts "$receipts" '
+        def valid: type == "string" and length > 0;
+        def inventory: (.formulae | type == "array") and (.casks | type == "array") and
+            (.formulae + .casks | length > 0);
+        if length != 1 or (.[0] | inventory | not) or ($versions | inventory | not) then
+            error("Empty or invalid Homebrew inventory") end |
+        .[0] as $info |
+        INDEX($info.formulae[]; .name) as $formulae |
+        INDEX($info.casks[]; .token) as $casks |
+        def available:
+            if .disabled then null
+            elif .token then .version
+            elif .versions.stable and (.revision // 0) > 0 then "\(.versions.stable)_\(.revision)"
+            else .versions.stable end;
+        def record($meta; $direct):
+            if (.versions | type != "array" or length == 0 or any(.[]; valid | not)) then
+                error("Invalid installed versions") end |
+            {installed:(.versions | unique), linked:.linked_version, optlinked:.optlinked_version,
+             pinned:.pinned_version, direct:$direct, actual:$meta.bundle_short_version,
+             keg_only:($meta.keg_only == true), available:($meta | available), alternative:null};
+        def match_key($names):
+            . as $declared | first($names[] | select($declared[.].declared)) // $names[0];
+        reduce ($declared | split("\n")[]) as $key ({};
+            ($key | split(":")[1]) as $name |
+            (if $key | startswith("brew:") then $formulae[$name] else $casks[$name] end) as $meta |
+            .[$key] = {installed:[], linked:null, optlinked:null, pinned:null, direct:false,
+                actual:null, available:($meta | available), alternative:null, declared:true}) |
+        reduce $versions.formulae[] as $f (.;
+            $formulae[$f.name] as $meta |
+            $receipts["brew:" + $f.name] as $receipt |
+            ([$f.name, $meta.aliases[]?, $meta.oldnames[]?] | unique) as $short |
+            ([$receipt.taps[]? as $tap | $short[] | $tap + "/" + .] +
+                [$meta.full_name, $f.name] + $short | map(select(. != null) | "brew:" + .)) as $names |
+            match_key($names) as $key |
+            (any(keys[]; startswith("brew:") and (split("/")[-1] == $f.name))) as $ambiguous |
+            (if ($receipt.taps | length) > 0 and ($receipt.taps | index($meta.tap)) == null then null else $meta end) as $source |
+            ($f | record($source; ($receipt.direct == true or any($source.installed[]?; .installed_on_request == true)))) as $row |
+            if $ambiguous and (has($key) | not) then . else .[$key] = ($row + {declared:has($key)}) end) |
+        reduce $versions.casks[] as $c (.;
+            $casks[$c.token] as $meta |
+            match_key([$c.token, $meta.old_tokens[]?] | map("cask:" + .)) as $key |
+            ($c | record($meta; ($meta.installed_on_request == true or $receipts["cask:" + $c.token].direct == true))) as $row |
+            (first($meta.artifacts[]?.app? | select(type == "array") | .[1].target // .[0]) // null) as $app |
+            .[$key] = ($row + {declared:has($key), app:$app, appMissing:false})) |
+        with_entries(select(.value.declared or .value.direct))') || return 1
+
+    # Resolve executables without running anything found on PATH.
+    binaries=$(while IFS= read -r key; do
+        binary=${key#brew:}
+        binary=$(type -P -- "${binary##*/}") || continue
+        printf '%s\t%s\n' "$key" "$binary"
+    done < <(jq -r 'keys[] | select(startswith("brew:"))' <<<"$packages"))
+    # A receipt can outlive the app or its metadata.
+    apps=$(while IFS=$'\t' read -r key app; do
+        path="/Applications/${app##*/}"
+        [[ -d $path ]] || path="$HOME/Applications/${app##*/}"
+        if [[ ! -d $path ]]; then
+            printf '%s\tmissing\n' "$key"
+        elif actual=$(plutil -extract CFBundleShortVersionString raw -o - "$path/Contents/Info.plist" 2>/dev/null) && [[ -n $actual ]]; then
+            printf '%s\tversion\t%s\n' "$key" "$actual"
+        else
+            printf '%s\tunreadable\n' "$key"
+        fi
+    done < <(jq -r 'to_entries[] | select(.value.app) | [.key,.value.app] | @tsv' <<<"$packages"))
+    jq -ce --arg binaries "$binaries" --arg apps "$apps" --arg prefix "$prefix/" '
+        reduce ($apps | split("\n")[] | split("\t")) as [$key, $state, $actual] (.;
+            .[$key].appMissing = ($state == "missing") | .[$key].actual = $actual) |
+        reduce ($binaries | split("\n")[] | split("\t")) as [$key, $path] (.;
+            .[$key].binary = $path |
+            if $path | startswith($prefix) then . else .[$key].alternative = $path end)' <<<"$packages"
+)
+
+_packages_mise_inventory() (
+    set -o pipefail
+    local expected installed current
+    expected=$(yq -p=toml -o=json '.tools' "$(_packages_mise_dir)/mise.lock" | jq -ce 'map_values(map(.version))') || return 1
+    cd "$HOME" || return 1
+    export MISE_OFFLINE=1 MISE_AUTO_INSTALL=0
+    # --global hides extras; the lock alone can include other platforms.
+    installed=$(mise ls --installed --json) || return 1
+    current=$(mise ls --global --current --json) || return 1
+    local pi claude
+    pi=$(type -P pi) || pi=''
+    claude=$(type -P claude) || claude=''
+    jq -ces --argjson expected "$expected" --argjson current "$current" \
+        --arg pi "$pi" --arg claude "$claude" --arg shims "${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims/" '
+        def tools: type == "object" and length > 0 and all(.[]; type == "array" and length > 0);
+        if length != 1 or (.[0] | tools | not) or ($expected | tools | not) or ($current | tools | not) then
+            error("Empty or invalid mise inventory or lock") end |
+        .[0] as $installed |
+        reduce (($current + $installed) | keys[]) as $name ({};
+            ($installed[$name] // []) as $rows |
+            (if $name == "npm:@earendil-works/pi-coding-agent" then $pi
+             elif $name == "npm:@anthropic-ai/claude-code" then $claude else null end) as $bin |
+            .["mise:" + $name] = {installed:([$rows[].version] | unique), executableMissing:($bin == ""),
+                alternative:(if ($bin // "") == "" or ($bin | startswith($shims)) or
+                    any($rows[]; .install_path as $root | .active and $root != null and ($bin | startswith($root + "/")))
+                    then null else $bin end),
+                active:([$rows[] | select(.active) | .version] | unique),
+                expected:(($expected[$name] // []) | unique),
+                declared:($current | has($name)), direct:($rows | length > 0)}) |
+        if any(.[] | (.installed + .expected)[]; type != "string" or length == 0) then
+            error("Invalid mise version") else . end' <<<"$installed"
+)
+
+_packages_inventory() {
+    local brew mise unmanaged
+    unmanaged=$(_packages_unmanaged) || return 1
+    brew=$(_packages_brew_inventory) || return 1
+    mise=$(_packages_mise_inventory) || return 1
+    jq -ncS --argjson brew "$brew" --argjson mise "$mise" --arg unmanaged "$unmanaged" \
+        '{brew:$brew, mise:$mise, unmanaged:($unmanaged | split("\n") | unique)}'
+}
+
 _packages_arch_packages() {
     awk '!/^[[:space:]]*#/ && NF { print $1 }' "$DOTS_DIR/install/linux/pkglist.txt"
 }
@@ -26,10 +218,17 @@ _packages_run_mise() {
         return 1
     fi
 
+    local unmanaged key disabled=${MISE_DISABLE_TOOLS:-}
+    if [[ $(get_os) == macos ]]; then
+        unmanaged=$(_packages_unmanaged) || return 1
+        while IFS= read -r key; do
+            [[ $key == mise:* ]] && disabled+="${disabled:+,}${key#mise:}"
+        done <<<"$unmanaged"
+    fi
     if [[ "${1:-}" == "--upgrade" ]]; then
-        mise upgrade --cd "$(_packages_mise_dir)"
+        MISE_DISABLE_TOOLS="$disabled" mise upgrade --cd "$(_packages_mise_dir)"
     else
-        mise install --cd "$(_packages_mise_dir)" --locked
+        MISE_DISABLE_TOOLS="$disabled" mise install --cd "$(_packages_mise_dir)" --locked
     fi
 }
 
@@ -43,18 +242,11 @@ _packages_run_mise_bootstrap() {
 }
 
 _packages_run_brew() {
-    local brewfile
-    brewfile=$(_packages_brewfile)
-
-    if ! command -v brew >/dev/null 2>&1; then
-        log_warn "Homebrew not found — skipping Homebrew packages"
-        return 1
-    fi
-
+    _packages_brew_lists >/dev/null || return 1
     if [[ "${1:-}" == "--upgrade" ]]; then
-        brew bundle install --upgrade --file="$brewfile"
+        _packages_brew_bundle install --upgrade
     else
-        brew bundle install --no-upgrade --file="$brewfile"
+        _packages_brew_bundle install --no-upgrade
     fi
 }
 
@@ -91,6 +283,15 @@ packages_install() {
     [[ "${1:-}" == "--upgrade" ]] && upgrade=true
     os=$(get_os)
 
+    if [[ $os == macos ]]; then
+        if [[ $upgrade == true ]]; then
+            log_section "Upgrade Homebrew packages"
+        else
+            log_section "Install Homebrew packages"
+        fi
+        _packages_run_brew "$@" || return 1
+    fi
+
     if [[ "$upgrade" == true ]]; then
         log_section "Upgrade mise tools"
         _packages_run_mise --upgrade || failures=$((failures + 1))
@@ -103,15 +304,7 @@ packages_install() {
     _packages_run_mise_bootstrap || failures=$((failures + 1))
 
     case "$os" in
-    macos)
-        if [[ "$upgrade" == true ]]; then
-            log_section "Upgrade Homebrew packages"
-            _packages_run_brew --upgrade || failures=$((failures + 1))
-        else
-            log_section "Install Homebrew packages"
-            _packages_run_brew || failures=$((failures + 1))
-        fi
-        ;;
+    macos) ;;
     arch)
         log_section "Install Arch packages"
         _packages_run_arch || failures=$((failures + 1))
@@ -246,41 +439,39 @@ _packages_arch_last_used() {
     printf '%s\n' 9999999999
 }
 
-_packages_collect_brew() {
+_packages_collect_mac() {
     local candidates_file="$1"
-    local brewfile
-    local declared
-    local name
-    local timestamp
-    local date_label
-    local -A declared_formulae=()
-    local -A declared_casks=()
-
-    command -v brew >/dev/null 2>&1 || return 0
-    brewfile=$(_packages_brewfile)
-    [[ -f "$brewfile" ]] || return 0
-
-    while IFS= read -r name; do
-        [[ -n "$name" ]] && declared_formulae["$name"]=1
-    done < <(brew bundle list --formula --file="$brewfile" 2>/dev/null || true)
-
-    while IFS= read -r name; do
-        [[ -n "$name" ]] && declared_casks["$name"]=1
-    done < <(brew bundle list --cask --file="$brewfile" 2>/dev/null || true)
-
-    while IFS= read -r name; do
-        [[ -z "$name" || -n "${declared_formulae[$name]:-}" ]] && continue
-        timestamp=$(_packages_brew_last_used brew-formula "$name")
+    local inventory extras key kind name version timestamp date_label label
+    inventory=$(_packages_inventory) || return 1
+    extras=$(jq -r '
+        .unmanaged as $skip | (.brew + .mise) | to_entries[] |
+        .key as $key | select(($skip | index($key)) == null) |
+        select(.value.direct and (.value.declared | not) and (.value.active | length == 0)) |
+        (if $key | startswith("mise:") then .value.installed[] else "unknown" end) as $version |
+        [$key, $version] | @tsv' <<<"$inventory") || return 1
+    while IFS=$'\t' read -r key version; do
+        [[ -n $key ]] || continue
+        name=${key#*:}
+        case $key in
+        brew:*)
+            kind="brew-formula"
+            label="Homebrew formula: $name [filesystem access"
+            timestamp=$(_packages_brew_last_used "$kind" "$name")
+            ;;
+        cask:*)
+            kind="brew-cask"
+            label="Homebrew cask: $name [last used"
+            timestamp=$(_packages_brew_last_used "$kind" "$name")
+            ;;
+        mise:*)
+            kind=mise
+            label="mise tool: $name@$version [filesystem access"
+            timestamp=$(_packages_mise_last_used "$name" "$version")
+            ;;
+        esac
         date_label=$(_packages_format_timestamp "$timestamp")
-        _packages_add_candidate "$candidates_file" "$timestamp" brew-formula "$name" unknown "Homebrew formula: $name [filesystem access: $date_label]"
-    done < <(brew list --formula --installed-on-request --full-name 2>/dev/null || true)
-
-    while IFS= read -r name; do
-        [[ -z "$name" || -n "${declared_casks[$name]:-}" ]] && continue
-        timestamp=$(_packages_brew_last_used brew-cask "$name")
-        date_label=$(_packages_format_timestamp "$timestamp")
-        _packages_add_candidate "$candidates_file" "$timestamp" brew-cask "$name" unknown "Homebrew cask: $name [last used: $date_label]"
-    done < <(brew list --cask --full-name 2>/dev/null || true)
+        _packages_add_candidate "$candidates_file" "$timestamp" "$kind" "$name" "$version" "$label: $date_label]" || return 1
+    done <<<"$extras"
 }
 
 _packages_collect_mise() {
@@ -411,11 +602,16 @@ packages_purge() {
     candidates_file=$(mktemp)
     sorted_file=$(mktemp)
 
-    _packages_collect_mise "$candidates_file"
-    case "$os" in
-    macos) _packages_collect_brew "$candidates_file" ;;
-    arch) _packages_collect_arch "$candidates_file" ;;
-    esac
+    if [[ $os == macos ]]; then
+        if ! _packages_collect_mac "$candidates_file"; then
+            _packages_remove_candidate_files "$candidates_file" "$sorted_file"
+            log_fail "Cannot determine installed and declared packages. Purge cancelled." >&2
+            return 1
+        fi
+    else
+        _packages_collect_mise "$candidates_file"
+        if [[ $os == arch ]]; then _packages_collect_arch "$candidates_file"; fi
+    fi
 
     sort -t $'\t' -k1,1n -k5,5 "$candidates_file" >"$sorted_file"
 

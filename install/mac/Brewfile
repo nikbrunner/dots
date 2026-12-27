@@ -1,5 +1,5 @@
 # Homebrew bundle — system deps mise can't handle, plus macOS apps & fonts.
-# Run: brew bundle --file=install/mac/Brewfile
+# Set dots.role locally before running the setup in install/mac/README.md.
 #
 # Everything else (CLI tools, runtimes) lives in shared/.config/mise/config.toml.
 
@@ -98,3 +98,12 @@ cask "font-recursive-mono-nerd-font"
 cask "font-space-grotesk"
 cask "font-space-mono-nerd-font"
 cask "font-sketchybar-app-font"         # app icons in the bar
+
+case ENV["HOMEBREW_DOTS_ROLE"]
+when "laptop"
+  # Laptop additions
+when "desktop"
+  # Desktop additions
+else
+  raise "Set dots.role to laptop or desktop"
+end

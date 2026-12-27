@@ -29,6 +29,13 @@ git clone https://github.com/nikbrunner/dots.git ~/repos/nikbrunner/dots
 cd ~/repos/nikbrunner/dots
 ```
 
+Set this Mac's role in the checkout before the first Homebrew Bundle run. Use `desktop` instead of
+`laptop` on the desktop Mac.
+
+```sh
+git config --local dots.role laptop
+```
+
 ## 4. Prepare Mac Security (Gatekeeper / Developer Tools)
 
 Do this **before** installing runtimes and running dev servers.
@@ -71,11 +78,16 @@ Background reading:
 
 ## 5. Dependencies & Runtimes
 
-Install the curated Homebrew package set. Homebrew Bundle does not provide portable exact-version
-locking for formulae or casks.
+The [Brewfile](Brewfile) lists shared packages and additions for each role.
+[brew-versions.json](brew-versions.json) records approved versions for comparison. It is not a
+lockfile. Homebrew Bundle cannot guarantee those versions.
+
+Pass the role to every `brew bundle` command. The `dots` CLI does this for you.
 
 ```sh
-brew bundle install --no-upgrade --file=install/mac/Brewfile
+cd ~/repos/nikbrunner/dots
+HOMEBREW_DOTS_ROLE="$(git config --local --get-all dots.role)" \
+  brew bundle install --no-upgrade --file=install/mac/Brewfile
 ```
 
 Install [mise](https://mise.jdx.dev/) (runtime + CLI tool manager):
@@ -252,6 +264,9 @@ files with `shfmt -w <files>`. Run checks across tracked files with
 exclude symlinks and installed skills.
 
 ## Post-Install Checklist
+
+For [`/dots-sync`](../../README.md#sync-two-macs), set the Rex peer in each checkout. Add any
+unmanaged packages and expected services to the local Git config.
 
 ### App Logins
 
