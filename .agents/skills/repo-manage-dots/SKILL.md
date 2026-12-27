@@ -101,7 +101,8 @@ dots link
 
 ## Output
 
-Report what was done and which steps were skipped.
+Report what was done and which steps were skipped. After a successful add or removal, offer
+`/dots-sync` once for Nik’s other machines.
 
 ## Maintenance Note
 

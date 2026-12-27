@@ -10,7 +10,7 @@ A dotfiles repository linked into `$HOME` with GNU Stow, one folder per machine.
   - [Complete Machine Setup](#complete-machine-setup)
 - [Usage](#usage)
   - [Core Commands](#core-commands)
-  - [Sync two Macs](#sync-two-macs)
+  - [Sync my machines](#sync-my-machines)
   - [Managing Configurations](#managing-configurations)
 - [How It Works](#how-it-works)
   - [One Folder Per Machine](#one-folder-per-machine)
@@ -54,12 +54,12 @@ the third-party skills with `scripts/install-skills.sh` or `dots pull`.
 
 ### Core Commands
 
-- **`dots`**: Dotfiles management (pull, push, sync, link, chores, purge). Run `dots` with no args
-  for usage.
+- **`dots`**: Dotfiles management (pull, push, link, chores, purge). Run `dots` with no args for
+  usage.
 - **`dots link`**: Links the dotfiles into `$HOME` with Stow.
 - **`dots pull`**: Installs missing mise and platform-native packages without upgrading existing
   packages. Add `--upgrade` to upgrade declared packages.
-- **`dots push`**: Runs chores and pushes commits without changing the other Mac.
+- **`dots push`**: Runs chores and pushes commits without changing other machines.
 - **`dots chores`**: Refreshes the mise lock metadata and stages `config.toml` with `mise.lock`
   alongside routine changes. It does not bump fuzzy version selectors.
 - **`dots clean`**: Removes `*.backup.*` files from `$HOME`.
@@ -71,46 +71,30 @@ the third-party skills with `scripts/install-skills.sh` or `dots pull`.
 - **`shiplog`**: AI-powered git operations (commit, branch). Run `shiplog --help` for usage.
 - **`helm`**: External tool for multi-repo management. Invoked by `dots pull` and `dots push`.
 
-### Sync two Macs
+### Sync my machines
 
-Run `/dots-sync` in Claude Code or Pi on either Mac. The agent compares both Macs even when Git
-shows the same commit. It asks for explicit approval of one list of changes by Mac. Declining leaves
-both Macs unchanged.
+Both commands run on `main` and stop if you have staged changes. On macOS, set `dots.role` during
+[Mac setup](install/mac/README.md#3-clone-dots).
 
-On each Mac, use the dots checkout at `~/repos/nikbrunner/dots` and a Rex session named `home`. Keep
-these settings in local Git config:
+1. Commit the change on the source machine and run `dots push`. This also commits routine changes.
+2. Run `dots pull` on each machine you want to update when it’s online. Start with a clean checkout.
+   Git must be able to fast-forward to `origin/main` or already match it.
+3. Check the result on each machine. For a browser, compare the installed app versions.
 
-- During [Mac setup](install/mac/README.md#3-clone-dots), set `dots.role` to `laptop` on one Mac and
-  `desktop` on the other.
-- Find the other Mac's label with `rex hosts`. Run `git config --local dots.peer '<label>'`.
+`dots pull` runs setup even when Git is current, so you can retry a failed install. It installs
+packages, checks npm dependencies and restores skills and links. It also updates other repositories
+through Helm and reapplies the active Livery theme.
+
+In Claude Code or Pi, `/dots-sync` compares the machines you choose and runs the same commands. It
+can reach them through Rex or a trusted SSH connection over Tailscale. With Git alone, run
+`dots pull` yourself on each destination.
+
+Optional settings on macOS:
+
 - To leave a package alone, run `git config --local --add dots.unmanaged 'brew:<name>'`. Use
   `cask:<name>` for a cask or `mise:<name>` for a mise tool.
-- For each expected system service, run `git config --local --add dots.service '<launchd-label>'`.
-
-Without an agent, use the [`dots sync` CLI](home/shared/.local/bin/dots). It leaves other
-repositories alone. Use `dots pull` for a manual update across repositories.
-
-Each Mac returns a JSON report. Keep the reports private. They can include local settings and
-installed packages.
-
-| Mac       | Inspect without changes  | Apply approved operations                        |
-| --------- | ------------------------ | ------------------------------------------------ |
-| This Mac  | `dots sync inspect`      | `dots sync apply <approval> <operation>...`      |
-| Other Mac | `dots sync peer inspect` | `dots sync peer apply <approval> <operation>...` |
-
-For each `apply`, pass that Mac's latest `approval` value. It identifies the reviewed state. You
-decide which entries from `operations` to approve. Pass each approved name as a separate argument.
-
-1. Inspect both Macs. If `status` is `failed`, review `blockers` before you continue. An offline Mac
-   stays `pending` until you retry.
-2. Review local edits and the Git diff. Run `publish` or `fast-forward` alone, with explicit
-   approval. Inspect both Macs again after each Git change.
-3. Get fresh approval for setup and package changes, including each removal. If the report goes
-   stale, inspect both Macs before you retry.
-4. Resolve remaining `pending` items on the affected Mac. Run `livery reapply` yourself for theme
-   changes because it can write to notes repositories.
-5. When `operations` lists `verify`, approve it separately to record the commit and version targets
-   locally. Inspect both Macs again. Both must report `verified` at the same commit.
+- To check a system service after pulling, run
+  `git config --local --add dots.service '<launchd-label>'`.
 
 ### Managing Configurations
 

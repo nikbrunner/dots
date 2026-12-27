@@ -78,9 +78,8 @@ Background reading:
 
 ## 5. Dependencies & Runtimes
 
-The [Brewfile](Brewfile) lists shared packages and additions for each role.
-[brew-versions.json](brew-versions.json) records approved versions for comparison. It is not a
-lockfile. Homebrew Bundle cannot guarantee those versions.
+The [Brewfile](Brewfile) lists shared packages and additions for each role. Homebrew installs the
+available release. Check the app itself when comparing versions across Macs.
 
 Pass the role to every `brew bundle` command. The `dots` CLI does this for you.
 
@@ -265,8 +264,8 @@ exclude symlinks and installed skills.
 
 ## Post-Install Checklist
 
-For [`/dots-sync`](../../README.md#sync-two-macs), set the Rex peer in each checkout. Add any
-unmanaged packages and expected services to the local Git config.
+To [sync your machines](../../README.md#sync-my-machines), run `dots push` on the source and
+`dots pull` on each destination. For remote access from `/dots-sync`, use Rex or SSH over Tailscale.
 
 ### App Logins
 

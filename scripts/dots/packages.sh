@@ -238,7 +238,24 @@ _packages_run_mise_bootstrap() {
         return 1
     fi
 
-    mise bootstrap packages apply --cd "$(_packages_mise_dir)" --yes
+    local dir packages status
+    dir=$(_packages_mise_dir)
+    if [[ $(get_os) == macos ]]; then
+        packages=$(yq -p=toml -o=json '.bootstrap.packages' "$dir/config.toml") || return 1
+        if [[ $packages != null ]]; then
+            status=$(mise bootstrap packages status --json --cd "$dir") || return 1
+            if ! jq -es '
+                def nonempty: type == "string" and length > 0;
+                length == 1 and (.[0] | type == "object" and length > 0 and
+                    all(.[]; .available == true and (.packages | type == "array" and length > 0) and
+                        all(.packages[]; (.package | nonempty) and .desired_state == "present" and
+                            (.requested_version | nonempty))))' <<<"$status" >/dev/null; then
+                log_fail "Review invalid, unavailable or removal-only mise bootstrap packages" >&2
+                return 1
+            fi
+        fi
+    fi
+    mise bootstrap packages apply --cd "$dir" --yes
 }
 
 _packages_run_brew() {

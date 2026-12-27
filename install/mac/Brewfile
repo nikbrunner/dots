@@ -8,7 +8,7 @@ tap "avivsinai/tap", trusted: { formula: "bitbucket-cli" }
 tap "abue-ammar/tinycast", trusted: { cask: "tinycast" }
 tap "basicmachines-co/basic-memory", trusted: { formula: "basic-memory" }
 tap "brijr/gui", trusted: { cask: "gui" }
-tap "heartleo/tap", trusted: { formula: "zlib" }
+tap "heartleo/tap", trusted: { formula: "zlib-cli" }
 tap "felixkratz/formulae", trusted: { formula: "sketchybar" }
 tap "jetbrains/utils", trusted: { formula: "teamcity" }
 tap "ngrok/ngrok", trusted: { cask: "ngrok" }
@@ -34,7 +34,7 @@ brew "mpd"                       # music player daemon — dots has mpd.conf
 brew "rmpc"                      # mpd client TUI — dots has rmpc config
 brew "stow"                      # links the dotfiles into $HOME
 brew "btop"
-brew "thing3-cli"
+brew "ossianhempel/tap/things3-cli"
 
 # lazyjira runs from a local fork, built by `lazyjira-sync` (shared/.local/bin).
 
@@ -42,7 +42,7 @@ brew "thing3-cli"
 brew "protonpass/tap/pass-cli"
 brew "aviator-co/tap/av"         # aviator CLI — shell completion in os.zsh
 brew "basicmachines-co/basic-memory/basic-memory" # agents' long-term memory
-brew "heartleo/tap/zlib"
+brew "heartleo/tap/zlib-cli"
 brew "felixkratz/formulae/sketchybar"
 brew "kanata"                    # key remapping, needs the Karabiner driver, see README.md
 brew "qu8n/tap/mddog"            # mdd, Markdown viewer with kitty graphics
