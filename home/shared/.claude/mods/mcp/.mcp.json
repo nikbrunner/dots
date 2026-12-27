@@ -2,13 +2,13 @@
   "mcpServers": {
     "fff": {
       "type": "stdio",
-      "command": "/Users/brunner/.local/bin/fff-mcp",
+      "command": "${HOME}/.local/bin/fff-mcp",
       "args": [],
       "env": {}
     },
     "chrome-devtools": {
       "type": "stdio",
-      "command": "/Users/brunner/.local/bin/chrome-dev",
+      "command": "${HOME}/.local/bin/chrome-dev",
       "args": ["mcp"],
       "env": {}
     },
@@ -35,7 +35,7 @@
     },
     "apple-music": {
       "type": "stdio",
-      "command": "/Users/brunner/.local/bin/applemusic-mcp",
+      "command": "${HOME}/.local/bin/applemusic-mcp",
       "args": ["serve", "--level", "api"],
       "env": {}
     },

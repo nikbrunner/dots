@@ -329,7 +329,7 @@
     "nbr": {
       "source": {
         "source": "directory",
-        "path": "/Users/brunner/repos/nikbrunner/dots"
+        "path": "~/repos/nikbrunner/dots"
       }
     },
     "plannotator": {

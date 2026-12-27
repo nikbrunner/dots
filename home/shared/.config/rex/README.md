@@ -51,6 +51,8 @@ same key, and neither `rex keymap` nor `rex.bindings()` lists it. The app writes
 - `things` links to `lua/things` in `~/repos/nikbrunner/things.rex`
   ([nikbrunner/things.rex](https://github.com/nikbrunner/things.rex)). A machine without that
   checkout runs without Things.
+- `iter/review.lua` holds this machine's paths, so Git ignores it. Run `:Iter rex install` in Neovim
+  on each machine to write it.
 - `rex actions` lists the server's action names. The app's actions (palette, tabs, sidebar,
   settings, navigation) come from its client:
 

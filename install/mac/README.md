@@ -189,6 +189,9 @@ Enter Neovim to see if plugins are installed.
 > On entering Neovim, the Mason plugins configured in `home/shared/.config/nvim/lua/specs/mason.lua`
 > will be installed.
 
+In a Rex pane, run `:Iter rex install` in Neovim. This writes the review module with this Mac's
+paths. Then run `rex config reload` in the shell.
+
 ## 12. MCP Servers
 
 ### Claude Code and Pi

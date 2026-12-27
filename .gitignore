@@ -26,4 +26,6 @@ home/shared/.claude/claude-memories/
 /logs/
 home/shared/.agents/logs/
 home/shared/.agents/skills/imfg-*
+home/shared/.config/rex/iter/review.lua
+home/shared/.pi/agent/trust.json
 /docs/research

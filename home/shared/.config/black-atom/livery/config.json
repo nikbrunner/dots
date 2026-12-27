@@ -86,8 +86,8 @@
     "obsidian": {
       "enabled": true,
       "config_folders": [
-        "/Users/brunner/repos/nikbrunner/notes/.obsidian",
-        "/Users/brunner/repos/imfusion/brunner/notes/.obsidian"
+        "~/repos/nikbrunner/notes/.obsidian",
+        "~/repos/imfusion/brunner/notes/.obsidian"
       ]
     },
     "rex": {
@@ -104,8 +104,8 @@
     "claude-code": {
       "enabled": true,
       "config_folders": [
-        "/Users/brunner/.claude",
-        "/Users/brunner/.claude-work"
+        "~/.claude",
+        "~/.claude-work"
       ],
       "themes_path": "~/.local/share/black-atom/themes/claude-code"
     },

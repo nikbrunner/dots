@@ -1,15 +1,11 @@
 {
   "mcpServers": {
     "basic-memory": {
-      "command": "/opt/homebrew/bin/basic-memory",
+      "command": "sh",
       "args": [
-        "mcp",
-        "--project",
-        "memory"
-      ],
-      "env": {
-        "BASIC_MEMORY_CONFIG_DIR": "/Users/brunner/.config/basic-memory"
-      }
+        "-c",
+        "BASIC_MEMORY_CONFIG_DIR=\"$HOME/.config/basic-memory\" exec /opt/homebrew/bin/basic-memory mcp --project memory"
+      ]
     },
     "kleinanzeigen": {
       "command": "npx",
@@ -19,11 +15,10 @@
       ]
     },
     "Apple Music": {
-      "command": "/Users/brunner/.local/bin/applemusic-mcp",
+      "command": "sh",
       "args": [
-        "serve",
-        "--level",
-        "full"
+        "-c",
+        "exec \"$HOME/.local/bin/applemusic-mcp\" serve --level full"
       ]
     }
   }
