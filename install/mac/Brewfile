@@ -49,6 +49,7 @@ brew "qu8n/tap/mddog"            # mdd, Markdown viewer with kitty graphics
 brew "plannotator/tap/plannotator-tui"
 
 # Casks — desktop apps
+cask "ardia"
 cask "calibre"
 cask "cameracontroller"
 cask "claude"
