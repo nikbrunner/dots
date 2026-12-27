@@ -404,7 +404,8 @@
       "effortLevel": "high"
     },
     "claude-opus-5-6": {
-      "autoCompactWindow": 650000
+      "autoCompactWindow": 650000,
+      "effortLevel": "high"
     }
   },
   "advisorModel": "opus",
