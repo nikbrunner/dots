@@ -1,4 +1,4 @@
 {
-  "modelKey": "openrouter/~google/gemini-neon-latest",
+  "modelKey": "openai-codex/gpt-6.3-astra",
   "effort": "high"
 }
