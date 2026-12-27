@@ -412,18 +412,6 @@ dots_stage_pi() {
     fi
 }
 
-dots_stage_zoxide() {
-    local repo_path="$1"
-    local zoxide_seed="home/shared/.config/zoxide/seed.txt"
-
-    if [[ -z $(git -C "$repo_path" status --porcelain "$zoxide_seed" 2>/dev/null) ]]; then
-        return 1
-    fi
-
-    (cd "$repo_path" && git add "$zoxide_seed")
-    log_okay "Zoxide changes staged"
-}
-
 dots_stage_lazy_lock() {
     local repo_path="$1"
     local lazy_lock_file="home/shared/.config/nvim/nvim-pack-lock.json"
