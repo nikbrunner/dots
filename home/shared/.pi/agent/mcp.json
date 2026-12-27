@@ -31,6 +31,11 @@
       "command": "/Applications/Things3.app/Contents/MacOS/thingscli",
       "args": ["mcp"],
       "description": "Things 3: read lists, create and update to-dos and projects"
+    },
+    "zlib": {
+      "command": "zlib",
+      "args": ["mcp"],
+      "description": "Z-Library: search, download and deliver ebooks"
     }
   }
 }
