@@ -14,7 +14,8 @@ tap "jetbrains/utils", trusted: { formula: "teamcity" }
 tap "ngrok/ngrok", trusted: { cask: "ngrok" }
 tap "protonpass/tap", trusted: { formula: "pass-cli" }
 tap "thdxg/tap", trusted: { cask: "macterm" }
-tap "ossianhempel/tap"
+tap "ossianhempel/tap", trusted: { formula: "things3-cli" }
+tap "plannotator/tap", trusted: { formula: "plannotator-tui" }
 tap "qu8n/tap", trusted: { formula: "mddog" }
 
 # Shell & git (system deps mise doesn't cover)
