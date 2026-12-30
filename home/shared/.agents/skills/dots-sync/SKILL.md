@@ -1,17 +1,28 @@
 ---
 name: dots-sync
-description: Sync dots across my machines with `dots push` and `dots pull`.
+description: Sync dots across my machines or check their current status.
+argument-hint: "<run|status>"
 disable-model-invocation: true
 ---
 
 # Sync my machines
 
-1. Identify the source and the machines Nik wants to update. Ask if the direction is unclear.
-   Use Rex or a trusted SSH connection over Tailscale. Check each machine’s identity. With Git
-   alone, leave the pull pending on each machine you can’t reach.
+- `run`: Follow all steps, including approval, then report.
+- `status`: Check every machine in steps 1 and 2, then go straight to the final report.
+  Skip the direction question. Report local edits and divergent history without stopping the other checks.
+  Never change a checkout, run setup or ask for approval in this mode.
+
+For missing or invalid arguments, show `/dots-sync run` and `/dots-sync status` and stop.
+
+## Steps
+
+1. Identify the machines. For `run`, identify the source and destinations. Ask if the direction is unclear.
+   Run `rex hosts check --json` first. Use Rex for each reachable host. Use trusted SSH over
+   Tailscale only when Rex can’t reach the machine. Check each machine’s identity. Leave the pull
+   pending on each machine you can’t reach.
 2. Compare each reachable checkout at `${DOTS_DIR:-$HOME/repos/nikbrunner/dots}` with GitHub.
-   Check local edits, unpublished commits and the requested result. Stop for staged work, a dirty
-   receiver or divergent history. Skip work that’s already done.
+   Check local edits, unpublished commits and the requested result. For `run`, stop for staged
+   work, a dirty receiver or divergent history. Skip work that’s already done.
 3. Show the direction, changes and follow-up work. Account for chores: `dots push` can commit whole
    files and clean sessions. `dots pull` installs packages and updates other repos. Stop if either
    command would include unrelated edits or commits.
