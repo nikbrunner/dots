@@ -19,11 +19,15 @@
     "npm:@nilskluewer/pi-cache-guard",
     "npm:pi-fzfp",
     "npm:@dietrichgebert/ponytail",
+    "npm:pi-persistent",
     "packages/basic-memory",
     "git:github.com/EJX537/neo-pi@v0.1.6",
     "git:github.com/EJX537/dynamic-bash-cell"
   ],
   "extensions": ["extensions/ask-user-inline.ts", "extensions/model-price.ts", "-builtin:mcp"],
+  "piPersistent": {
+    "customFooter": false
+  },
   "subagents": {
     "agentOverrides": {
       "researcher": {
@@ -46,6 +50,7 @@
     "delta/Qwen/Qwen4-35B-A3B",
     "openrouter/deepseek/deepseek-v4.1-flash-1214",
     "openai-codex/gpt-6.3-astra",
+    "openai-codex/gpt-6.3-astra-persistent",
     "openrouter/anthropic/claude-opus-5.6"
   ],
   "hideThinkingBlock": true,
