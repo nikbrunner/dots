@@ -4,7 +4,7 @@ description:
   Send Bob, Nik's digital assistant, a report on the work in this session. Use when Nik names Bob or
   asks for a report to him.
 argument-hint: "[what to stress]"
-compatibility: Requires Claude Code; Rex when Bob runs on another Claude account.
+compatibility: Requires Rex or Claude Code under Bob's config dir.
 ---
 
 # Report to Bob
@@ -14,17 +14,16 @@ and Bob decides what happens with it.
 
 ## 1. Find Bob
 
-Run `ListAgents` first and take the session named `Bob`. `ListAgents` only shows sessions under the
-same Claude config dir, and Bob runs on one config for all of Nik's work, so a session on the other
-account does not see it there.
+In Claude Code, run `ListAgents` first and take the session named `Bob`. It only shows sessions
+under the same Claude config dir.
 
-Not listed and `REX_BLOCK` is set: find it in Rex, as `nbr-intercom` describes under "Find the
-peer": the Rex pane labelled `Bob`, whose status line shows `[Bob]`.
+When `ListAgents` is unavailable or misses Bob, use Rex if `REX_BLOCK` is set. Follow "Find the
+peer" in `nbr-intercom`. Look for the pane labelled `Bob` with `[Bob]` in its status line.
 
-No session named `Bob`: look for candidates in both lists. A candidate runs in one of Nik's notes
-repos, or its name or topic points to the daily notes or the day's open or close. Show Nik the
-candidates with name and repo, and send only to the one he picks. Without a candidate, tell Nik and
-give him the report as text to paste.
+If you cannot find `Bob`, look for candidates in Nik's notes repos. Also check session names and
+topics for references to the daily notes or the day's open or close. Show Nik the candidates with
+name and repo, and send only to the one he picks. Without a candidate, tell Nik and give him the
+report as text to paste.
 
 ## 2. Write the report
 
@@ -60,8 +59,8 @@ Done when every line of the shape is filled or says none, and nothing in it is s
 
 ## 3. Send and settle
 
-Send the report straight to Bob with `SendMessage`. Use `rex send` and `rex send-key Enter` only for
-a Bob found in a Rex pane, and wait for its reply with `rex capture` as `nbr-intercom` describes;
-`rex send` cuts long reports off. Bob confirms the report or asks questions. Answer its questions
-from this session's context, asking Nik only what neither session can know. Done when Bob confirms;
-pass that one line on to Nik.
+Send the report with `SendMessage` when `ListAgents` finds Bob. For a Bob found through Rex, follow
+the paste and reply steps in `nbr-intercom`. Check the full report arrived, since `rex send` cuts
+long reports off. Bob confirms the report or asks questions. Answer its questions from this
+session's context, asking Nik only what neither session can know. Done when Bob confirms; pass that
+one line on to Nik.

@@ -13,6 +13,7 @@
   "include": [
     "home/shared/.agents/hooks/**/*.ts",
     "home/shared/.claude/hooks/**/*.ts",
+    "home/shared/.codex/hooks/**/*.ts",
     "home/shared/.pi/agent/extensions/**/*.ts"
   ],
   "exclude": ["**/node_modules"]

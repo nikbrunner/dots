@@ -2,8 +2,8 @@
 name: nbr-secrets
 description:
   "Wire a secret from Nik's Proton Pass into the one consumer that needs it: a CLI or script, an MCP
-  stdio server in Claude Code or Pi, or a tool with its own credential file. Use when a command,
-  server or config needs an API key, token or password, or to check whether one is set."
+  stdio server in Claude Code, Codex or Pi, or a tool with its own credential file. Use when a
+  command, server or config needs an API key, token or password, or to check whether one is set."
 compatibility: Requires pass-cli.
 ---
 
@@ -18,7 +18,7 @@ runs.
 | Consumer                          | How                                                                                                                             |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | CLI or script                     | `VAR=pass://Nik/.env/VAR pass-cli run -- <cmd>`                                                                                 |
-| MCP stdio server (Claude, Pi)     | `sh -c 'VAR=$(pass-cli item view pass://Nik/.env/VAR) \|\| exit 1; export VAR; exec <server>'`                                  |
+| MCP stdio server                  | `sh -c 'VAR=$(pass-cli item view pass://Nik/.env/VAR) \|\| exit 1; export VAR; exec <server>'`                                  |
 | Tool with its own credential file | its command hook if it has one (pi `auth.json`: `"key": "!pass-cli item view pass://Nik/.env/VAR"`), else its own login command |
 
 `pass-cli run` sits between the client and the server's stdout. That breaks TUIs and the MCP

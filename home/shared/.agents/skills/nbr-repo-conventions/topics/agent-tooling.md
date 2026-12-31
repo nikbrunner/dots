@@ -2,23 +2,25 @@
 
 How a repository tells coding agents what they need: one instruction file, project skills, and
 enforcement. Tool details live in [`agent-tooling/claude-code.md`](agent-tooling/claude-code.md) and
-[`agent-tooling/pi.md`](agent-tooling/pi.md).
+[`agent-tooling/pi.md`](agent-tooling/pi.md). For Codex, see the guides to
+[instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md) and
+[skills](https://learn.chatgpt.com/docs/build-skills).
 
 ## Layout
 
 ```
 <repo>/
-├── AGENTS.md                # canonical instructions, read by Claude Code and Pi
+├── AGENTS.md                # canonical instructions, read by Claude Code, Codex and Pi
 ├── .agents/skills/<name>/   # canonical project skills, SKILL.md per directory
 └── .claude/skills           # relative symlink → ../.agents/skills
 ```
 
 - `AGENTS.md` and `.agents/skills/` are agent-neutral and canonical. Agent-specific config lives
-  only in that agent's own directory: `.claude/settings.json`, `.pi/settings.json`,
-  `.pi/extensions/`.
-- `.claude/skills` is a relative symlink, so it survives clones and worktrees. Pi discovers
-  `.agents/skills/` on its own.
-- `AGENTS.md` is the only instruction file. Claude Code and Pi read it natively, so a repo needs no
+  only in that agent's own directory: `.claude/settings.json`, `.codex/config.toml`,
+  `.pi/settings.json`, `.pi/extensions/`.
+- `.claude/skills` is a relative symlink, so it survives clones and worktrees. Codex and Pi discover
+  `.agents/skills/` directly.
+- `AGENTS.md` is the only instruction file. All three read it natively, so a repo needs no
   `CLAUDE.md`. Once a `CLAUDE.md` is anywhere in the chain from the working directory up, Claude
   Code ignores `AGENTS.md` in every folder that has no `CLAUDE.md`, including parent folders such as
   an org-level file.
@@ -44,21 +46,23 @@ non-obvious choice, gotchas, and pointers to skills and docs with the condition 
 
 ## Where an instruction belongs
 
-| Kind                                                            | Home                                              |
-| --------------------------------------------------------------- | ------------------------------------------------- |
-| Always-on context: identity, constraints, core principles       | `AGENTS.md`                                       |
-| A workflow or domain knowledge needed only for some tasks       | A skill in `.agents/skills/`                      |
-| A deterministic rule ("never X", "always Y") a script can check | Enforcement: a Claude Code hook or a Pi extension |
-| Anything discoverable, duplicated, or stale                     | Nowhere                                           |
+| Kind                                                            | Home                                           |
+| --------------------------------------------------------------- | ---------------------------------------------- |
+| Always-on context: identity, constraints, core principles       | `AGENTS.md`                                    |
+| A workflow or domain knowledge needed only for some tasks       | A skill in `.agents/skills/`                   |
+| A deterministic rule ("never X", "always Y") a script can check | A Claude Code or Codex hook, or a Pi extension |
+| Anything discoverable, duplicated, or stale                     | Nowhere                                        |
 
-A skill only the human should start sets `disable-model-invocation: true`, which keeps its
-description out of every session. Knowledge and workflow skills the agent should reach on its own
-keep a description that names their triggers.
+When only the human should start a skill, set `disable-model-invocation: true` in the front matter.
+Codex also needs `allow_implicit_invocation: false` under `policy` in the skill's
+`agents/openai.yaml`. For skills the agent should choose on its own, name the triggers in the
+description.
 
 ## Agent hooks
 
 - Read the host's current hook docs before adding or adapting a hook:
-  [Claude Code](https://code.claude.com/docs/en/hooks).
+  [Claude Code](https://code.claude.com/docs/en/hooks) or
+  [Codex](https://learn.chatgpt.com/docs/hooks).
 - Read existing registrations first. When the project already covers an event, adapt that
   registration instead of stacking a second hook on it.
 

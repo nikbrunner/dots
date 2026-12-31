@@ -1,14 +1,10 @@
 ---
 name: nbr-intercom
 description:
-  Intercom between agent sessions running in different repos, through Claude Code cross-session
-  messages (ListAgents, SendMessage), with Rex panes to find peers and reach the ones ListAgents
-  misses. Use when the user says "intercom" or asks to check with, ask, or get status from another
-  session, and when the current work needs an answer from another repo, touches work going on there,
-  or turns up an issue that belongs there.
-compatibility:
-  Requires Claude Code cross-session messaging (ListAgents and SendMessage); the rex CLI to find
-  panes and reach Pi or sessions under another Claude config dir.
+  Intercom between agent sessions running in different repos, through Rex panes or Claude Code
+  cross-session messages. Use when the user says "intercom" or asks to contact another session. Also
+  use it for questions, issues or changes that affect another repo.
+compatibility: Requires Rex or Claude Code cross-session messaging (ListAgents and SendMessage).
 ---
 
 # Intercom
@@ -40,9 +36,11 @@ or the notice, leave the peer alone.
 
 ## Find the peer
 
-Run `ListAgents`. It shows the Claude sessions under the same Claude config dir by name, prefixed by
-repo: `shop-web-66` runs in shop-web, `iter-nvim-be` in iter.nvim. A listed peer is reached with
-`SendMessage`. When several names match, ask the user which one.
+In Codex and Pi, find peers through Rex. Codex's subagent tools only reach the current agent tree.
+
+In Claude Code, run `ListAgents`. It shows sessions under the same Claude config dir. Their names
+start with the repo. `shop-web-66` runs in shop-web, `iter-nvim-be` in iter.nvim. A listed peer is
+reached with `SendMessage`. When several names match, ask the user which one.
 
 In Rex (`REX_BLOCK` is set), Rex shows which session and pane runs which repo, across every config
 dir and harness:
@@ -57,7 +55,7 @@ dir and harness:
 
 Use Rex to settle which `ListAgents` name belongs to which repo, to read a peer's state when that
 saves a question, and to find a peer `ListAgents` misses: a session under another
-`CLAUDE_CONFIG_DIR` (such as `cc work`), or a Pi agent.
+`CLAUDE_CONFIG_DIR` (such as `cc work`), or a Codex or Pi agent.
 
 When neither lists a session in that repo, the message has no receiver. Tell the user.
 
@@ -83,13 +81,13 @@ and a delivery notice says so.
 
 **A peer only Rex finds**: paste the message into its prompt.
 
-1. Send it as a bracketed paste, so its newlines stay in the input instead of submitting it, then
+1. Check that the peer's prompt is idle. Leave drafts and approval dialogs alone.
+2. Send it as a bracketed paste, so its newlines stay in the input instead of submitting it, then
    submit it: `rex send -s <session> -b <block> $'\e[200~'"$message"$'\e[201~'` and
-   `rex send-key -s <session> -b <block> Enter`. Check with `rex capture` that it shows after a `❯`
-   prompt.
-2. The reply stays in the peer's pane. When you need it, wait with the `Monitor` tool. Its command
-   is an until-loop on `rex capture` that exits on the pane's next `· done HH:MM` line (`timeout_ms`
-   up to 1800000). When the monitor exits, read the reply from the capture.
+   `rex send-key -s <session> -b <block> Enter`. Check the submitted prompt with `rex capture`.
+3. The reply stays in the peer's pane. When you need it, check `rex capture` until the peer replies.
+   Where available, use `Monitor` to wait for the next `· done HH:MM` line in a Claude pane
+   (`timeout_ms` up to 1800000).
 
 Tell the user in one line which Rex session and pane you used.
 

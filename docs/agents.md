@@ -1,8 +1,8 @@
 # Agent setup
 
-My agent setup: skills for Claude Code, Pi and anything else that reads `SKILL.md`, Claude Code
-mods, and the config of the agents I run. The skills encode how I plan, commit, open PRs and set up
-repos, so they are opinionated by design. Take what fits.
+My agent setup: skills for Claude Code, Codex, Pi and anything else that reads `SKILL.md`, Claude
+Code mods, and the config of the agents I run. The skills encode how I plan, commit, open PRs and
+set up repos, so they are opinionated by design. Take what fits.
 
 > [!TIP]
 > Want to use parts of this with your own agent? Paste it
@@ -15,6 +15,7 @@ repos, so they are opinionated by design. Take what fits.
 - [Install the skills](#install-the-skills)
 - [My machines](#my-machines)
   - [Third-party skills](#third-party-skills)
+- [Codex CLI and ChatGPT](#codex-cli-and-chatgpt)
 - [Skills](#skills)
   - [How they work together](#how-they-work-together)
   - [Engineering](#engineering)
@@ -60,11 +61,13 @@ dots link and scripts/install-skills.sh are for Nik's machines, and they replace
 | [`home/shared/.agents/hooks`](../home/shared/.agents/hooks)           | The logic of every hook, one rule per TypeScript CLI                                       |
 | [`home/shared/.claude/mods`](../home/shared/.claude/mods)             | Claude Code mods and plugins, published as the `nbr` marketplace: `dash`, `play` and `mcp` |
 | [`home/shared/.claude/statusline`](../home/shared/.claude/statusline) | A Claude Code status line for subagents and the hooks that feed it                         |
-| [`home/shared`](../home/shared)                                       | Agent config that mirrors `~`: global `AGENTS.md`, skills, Claude Code, Pi                 |
+| [`home/shared/.codex`](../home/shared/.codex)                         | Codex instructions, hooks and Basic Memory settings                                        |
+| [`home/shared`](../home/shared)                                       | Agent config that mirrors `~` for Claude Code, Codex and Pi                                |
 
 The Node tooling at the repo root (`package.json`, `vite.config.ts`, `tsconfig.json`) runs the
-checks and tests for the hooks, Claude Code glue and Pi extensions with `npm run verify:full`. The
-[agent tooling guide](agents/AGENTS.md) covers how hook logic and glue are laid out.
+checks and tests for the hooks, Claude Code and Codex glue and Pi extensions with
+`npm run verify:full`. The [agent tooling guide](agents/AGENTS.md) covers how hook logic and glue
+are laid out.
 
 ## Install the skills
 
@@ -94,8 +97,9 @@ description, the third-party ones included.
 
 ## My machines
 
-My machines run from a clone of this repo. `dots link` links the config into `~`, and
-`scripts/install-skills.sh` restores the third-party skills:
+My machines run from a clone of this repo. Before the first link, move any standalone
+`~/.codex/AGENTS.md` and `~/.codex/basic-memory.json` aside as backups. `dots link` links the config
+into `~`, and `scripts/install-skills.sh` restores the third-party skills:
 
 ```sh
 git clone https://github.com/nikbrunner/dots ~/repos/nikbrunner/dots
@@ -128,6 +132,66 @@ npx skills add <source> --skill <name> -a pi      # -a pi installs into .agents/
 npx skills update -p
 npx skills remove <name>
 ```
+
+## Codex CLI and ChatGPT
+
+Codex CLI and local Codex sessions in ChatGPT desktop share the Mac's setup. Stow links
+`~/.codex/AGENTS.md` to the same instructions Claude Code and Pi use. Codex reads `~/.agents/skills`
+directly. Keep credentials, project trust and machine paths in local settings.
+
+1. Move any standalone `~/.codex/AGENTS.md` and `~/.codex/basic-memory.json` aside before linking.
+   Compare the backups with the files in [the Codex folder](../home/shared/.codex).
+2. If you already use Codex, back up `~/.codex/config.toml` outside the repo. Check for a standalone
+   `basic-memory` server and the Basic Memory plugin. Disable the standalone entry and the vendor
+   plugin if present. Keep the Rex hooks in `~/.codex/hooks.json`.
+3. Run these commands from the dots checkout after setting up the local Basic Memory project
+   `memory` and signing in to Codex.
+
+   ```sh
+   dots link
+   codex plugin marketplace add "$PWD"
+   codex plugin add mcp@nbr
+   codex plugin add hooks@nbr-codex
+   ```
+
+4. Install the
+   [Basic Memory skills](https://github.com/basicmachines-co/basic-memory/tree/v1.1.0/plugins/codex/skills)
+   once in Bash or Zsh. `mcp@nbr` supplies the server. `hooks@nbr-codex` calls the installed
+   `basic-memory` CLI for startup context and checkpoints.
+
+   ```sh
+   python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
+     --repo basicmachines-co/basic-memory --ref v1.1.0 \
+     --path plugins/codex/skills/bm-{checkpoint,orient,writing,decide,remember,status}
+   ```
+
+5. Open `/hooks` in Codex CLI or **Settings > Hooks** in ChatGPT desktop. Review the
+   [commands](../home/shared/.codex/hooks/hooks.json) and trust the ones you want to run. Codex
+   skips untrusted hooks. Check that Basic Memory has one `SessionStart` hook and one `PreCompact`
+   hook. Check that each Rex hook appears once. In the CLI, check that `/mcp` lists one
+   `basic-memory` server. Use `/mcp login <name>` to sign in.
+6. Start a fresh local chat in each client. Ask it to find a known Things task and read a known note
+   in the `memory` project. A server name alone only confirms registration.
+
+Codex caches plugins. Repeat the relevant `codex plugin add` command after changing a manifest or
+server list. Review changed hooks again. The checks run from the linked TypeScript files. Once
+trusted, the shell hook blocks force pushes and Git commands that skip hooks. Run those by hand when
+intended.
+
+For long tasks, enter `/goal` and the task in Codex CLI. In ChatGPT desktop, enable
+[Persistent mode](https://learn.chatgpt.com/docs/long-running-work) under **Settings > General**.
+Choose a supported model and select **∞**. Pi's `/goal --verify` accepts a check command. In Codex,
+give the check and the stopping condition in the prompt. While the CLI is working, press **Enter**
+to steer it or **Tab** to queue the next request.
+
+On mobile, a cloud chat uses the tools connected to that account.
+[Skills bundled in account plugins](https://learn.chatgpt.com/docs/build-skills) can run there. The
+Mac's standalone skills, local hooks and shell commands stay on the Mac. Things Cloud's
+`CreateOrUpdateItems` tool describes its write access. It can add to-dos and update known IDs.
+Search and list access need
+[local Things on the Mac](https://culturedcode.com/things/support/articles/8842121/).
+[Remote connections](https://learn.chatgpt.com/docs/remote-connections) let the phone use the Mac's
+setup while the Mac is awake and connected.
 
 ## Skills
 
@@ -197,7 +261,8 @@ short checklist to every prompt. `voice` sends a reply back when it has a hard f
 a turn, asks Sonnet twice, side by side, whether the final reply is clear and warm, and sends it
 back once when both runs say it isn't. It logs every verdict with the session's model to the
 git-ignored `home/shared/.agents/logs/clear-and-warm.jsonl`. Pi runs the same checks through its
-extensions.
+extensions. Codex runs the voice rules on replies and added Markdown. The Sonnet review stays in
+Claude Code and Pi.
 
 #### A day with Bob
 
@@ -292,7 +357,7 @@ Install these first:
 `nbr-record-clip` needs ImageMagick, plus VHS, ffmpeg, Playwright or [Cap](https://cap.so) depending
 on what it records. `nbr-dispatch` needs [Rex](https://www.superlogical.com/rex) and
 [lager](https://github.com/nikbrunner/lager) with a `[session]` section. `nbr-review-pr` needs `gh`,
-`nbr-intercom` needs Claude Code, `nbr-qa` needs the Chrome DevTools MCP, Playwright or tmux,
+`nbr-intercom` needs Rex or Claude Code, `nbr-qa` needs the Chrome DevTools MCP, Playwright or tmux,
 `nbr-nvim-dev` needs Neovim and ripgrep, `nbr-bkt` needs `bkt` and `pass-cli`, and
 `nbr-second-opinion` needs [`ai-logins`](../home/shared/.local/bin/ai-logins) plus a login in Pi or
 Claude Code.
@@ -305,7 +370,7 @@ How agents write for me, Bob and the daily notes, tasks in Things 3, and speech 
 | ---------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `nbr-voice`            | How agents talk to me and write in my name                     | Node, which `~/.agents/hooks/run` starts its checks with                                                        |
 | `nbr-bob`              | Run Bob, my digital assistant, through the day across circles  | Rex, lager, `gh`, `nbr-activity`, `nbr-log`, `nbr-dispatch`                                                     |
-| `nbr-report-to-bob`    | Send this session's state to Bob                               | Claude Code; Rex across accounts                                                                                |
+| `nbr-report-to-bob`    | Send this session's state to Bob                               | Rex or Claude Code under Bob's account                                                                          |
 | `nbr-activity`         | Collect one day's commits and GitHub activity                  | macOS, git, jq, `gh`                                                                                            |
 | `nbr-log`              | Write the day's development work into the private note         | `nbr-activity`, an Obsidian vault                                                                               |
 | `things-rex`           | Work with my Things to-dos, on the list things.rex shows       | Things 3.26+, the `things` MCP server; comes from [things.rex](https://github.com/nikbrunner/things.rex)        |
@@ -341,7 +406,7 @@ I set `DASH_BADGE=WORK` in the shell function that starts Claude Code with my wo
 
 ### mcp
 
-The `mcp` plugin gives every Claude Code login the MCP servers defined in
+The `mcp` plugin gives Claude Code and Codex the MCP servers defined in
 [`.mcp.json`](../home/shared/.claude/mods/mcp/.mcp.json).
 [Its README](../home/shared/.claude/mods/mcp/README.md) covers adding and changing one.
 

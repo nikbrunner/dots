@@ -90,9 +90,9 @@ Readiness: `<status; remaining owner blockers or not applicable — reason>`
 Artifacts: `<brief path; ledger path>`
 
 Session: `Continue current session — <reason>` or
-`Roll to fresh session — <reason>; invocation: /nbr-afk-implementation <actual brief path>`;
-whenever it says `Roll`, include that exact invocation with the actual path. The invocation is
-`/nbr-afk-implementation` in Claude Code and `/skill:nbr-afk-implementation` in Pi.
+`Roll to fresh session — <reason>; invocation: <skill> <actual brief path>`. For `Roll`, give the
+exact invocation with the actual path. Use `/nbr-afk-implementation` in Claude Code,
+`$nbr-afk-implementation` in Codex and `/skill:nbr-afk-implementation` in Pi.
 
 Baseline: `<HEAD; index; preserved-work scope>`
 

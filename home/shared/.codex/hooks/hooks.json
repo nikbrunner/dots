@@ -1,0 +1,83 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "\"$HOME/.agents/hooks/run\" voice-context" }] },
+      {
+        "matcher": "startup|resume|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "XDG_CONFIG_HOME=\"$HOME/.config\" basic-memory hook session-start --harness codex --project-dir \"$HOME\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "manual|auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "XDG_CONFIG_HOME=\"$HOME/.config\" basic-memory hook pre-compact --harness codex --project-dir \"$HOME\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"$HOME/.agents/hooks/run\" skills-reminder" },
+          { "type": "command", "command": "\"$HOME/.agents/hooks/run\" current-datetime" },
+          { "type": "command", "command": "\"$HOME/.agents/hooks/run\" voice-reminder" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.agents/hooks/run\" \"$HOME/.codex/hooks/bash-guards.ts\" --field tool_input.command"
+          }
+        ]
+      },
+      {
+        "matcher": "(^|__)request_user_input(_async)?$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.agents/hooks/run\" one-question --field tool_input.questions"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.agents/hooks/run\" \"$HOME/.codex/hooks/voice-docs.ts\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.agents/hooks/run\" ticket-titles --field last_assistant_message --skip-if stop_hook_active"
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.agents/hooks/run\" voice --scope reply --field last_assistant_message --skip-if stop_hook_active"
+          }
+        ]
+      }
+    ]
+  }
+}

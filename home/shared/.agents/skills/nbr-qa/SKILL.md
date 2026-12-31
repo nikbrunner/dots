@@ -119,8 +119,9 @@ folder, and how to send you a blocker in the middle of the run. Then it splits:
 
 In Claude Code, start the black box tester as the agent type `qa-black-box`. It starts without the
 project's `CLAUDE.md` or `AGENTS.md` and has no skills; the branch name and the latest commits still
-reach it. Without that type, the instructions and the skill descriptions reach it too. It notes what
-it knew. Name that in the report when it touches a finding or a first impression.
+reach it. In Codex, use `spawn_agent` with `fork_turns="none"` when available so the tester starts
+without this conversation. Project instructions and skill descriptions may still reach it. Have the
+tester note what it knew. Report anything that affected a finding or a first impression.
 
 In the visible Chrome, run the testers one after the other, because only one tab can be in front.
 Headless runs and terminals go in parallel. Reset the data between two testers.

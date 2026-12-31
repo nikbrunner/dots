@@ -1,16 +1,14 @@
 # AGENTS.md
 
-This file provides guidance to Claude Code and Pi when working with code in this repository. The
-canonical global instructions live in `home/shared/.agents/AGENTS.md` (linked to
-`~/.claude/CLAUDE.md` and `~/.pi/agent/AGENTS.md`). This file supplements it with repo-specific
-context.
+Claude Code, Codex and Pi share the instructions in `home/shared/.agents/AGENTS.md`. This file adds
+the conventions for dots.
 
 ## Repository Overview
 
 A symlink-based dotfiles repository for macOS and Arch Linux. It is also the single home for my
-agent setup: global instructions, skills, hook CLIs, Claude Code glue and mods, and Pi extensions.
-Configuration files live in this repository and are linked to their expected home directory
-locations by Stow.
+agent setup: global instructions, skills, hook CLIs, Claude Code mods, Codex hooks and Pi
+extensions. Configuration files live in this repository and are linked to their expected home
+directory locations by Stow.
 
 ## Directory Structure
 
@@ -49,8 +47,8 @@ dots/
   [nikbrunner/shiplog](https://github.com/nikbrunner/shiplog).
 - **`helm`**: External tool for multi-repo management (pull, push, status, rebuild). Invoked by
   `dots pull` and `dots push`.
-- **`npm run verify:full`**: Formats, lints, typechecks and tests the hook CLIs, Claude Code glue
-  and Pi extensions. Run it after changing any TypeScript.
+- **`npm run verify:full`**: Checks formatting, lint, types and tests for the hooks and extensions.
+  Run it after changing any TypeScript.
 
 When sorting a dirty working tree into commits, run `dots chores` last, after the real changes are
 committed. It stages its files whole and commits them as one routine commit, so run earlier it would
@@ -62,9 +60,9 @@ Full machine setup: follow `install/mac/README.md` or `install/linux/README.md`.
 ## Symlink Configuration
 
 `dots link` creates the runtime directories that carry state (`~/.claude`, `~/.claude-work`,
-`~/.pi/agent`, `~/.config`, `~/.local/bin`), then links every file where it sits in the repo:
-`home/shared/` reaches every machine, `home/macos/` the Mac, `home/linux/` the Arch desktop. Stow
-does the work and writes relative links, folding a whole directory into one link where a single
+`~/.codex`, `~/.pi/agent`, `~/.config`, `~/.local/bin`), then links every file where it sits in the
+repo: `home/shared/` reaches every machine, `home/macos/` the Mac, `home/linux/` the Arch desktop.
+Stow does the work and writes relative links, folding a whole directory into one link where a single
 package owns it.
 
 `dots clean` removes `*.backup.*` files from the directories the packages write into.
@@ -99,20 +97,24 @@ The `dots` CLI sources shared libraries:
 
 The agent setup lives under `home/shared/` at the paths it links to in `~`:
 
-- `home/shared/.agents/AGENTS.md`: global instructions, linked as `~/.claude/CLAUDE.md` and
-  `~/.pi/agent/AGENTS.md`
+- `home/shared/.agents/AGENTS.md`: global instructions, linked as `~/.claude/CLAUDE.md`,
+  `~/.codex/AGENTS.md` and `~/.pi/agent/AGENTS.md`
 - `home/shared/.agents/skills/`: personal skills and the third-party skill links
 - `home/shared/.agents/hooks/`: shared hook rule CLIs, `run`, `lib/` and tests
 - `home/shared/.claude/`: Claude Code `settings.json`, `keybindings.json`, `hooks/` glue,
   `statusline/`, `mods/` (`dash`, `play`, `mcp`) and `agents/`, the subagent definitions
 - `home/shared/.claude-work/`: links for the work Claude config dir
+- `home/shared/.codex/`: instructions, Basic Memory profile and hooks for Codex CLI and ChatGPT
+  desktop. Keep credentials, project trust and machine settings outside Git.
+- `home/shared/.agents/plugins/marketplace.json`: personal marketplace for `hooks@nbr-codex`. Codex
+  also loads Claude Code's `mcp@nbr`. See [setup](docs/agents.md#codex-cli-and-chatgpt).
 - `home/shared/.pi/agent/`: Pi settings, MCP, keybindings and `extensions/`
 - `.claude-plugin/marketplace.json`: `nbr` marketplace manifest for `home/shared/.claude/mods/*`
 - `scripts/install-skills.sh`: restores third-party skills from `skills-lock.json` into repo-root
   `.agents/skills/` and links them into `home/shared/.agents/skills/`; `dots pull` runs it
 - `.agents/skills/`: installed third-party skills, and the project skills for this repo:
   `repo-manage-dots` adds or removes config files in the home tree; `repo-agent-tooling` wires MCP
-  servers, hooks, plugins, extensions and skills for Claude Code and Pi
+  servers, hooks, plugins, extensions and skills for Claude Code, Codex and Pi
 - `docs/agents.md`, `docs/agents/AGENTS.md`: agent setup README and tooling guide
 
 ### Black Atom Theme Integration
@@ -129,6 +131,7 @@ theme are present.
   `scripts/install-skills.sh`
 - `home/shared/.agents/hooks/`: Shared hook rule CLIs, `run`, `lib/` and tests
 - `home/shared/.claude/`: Claude Code settings, hooks glue, statusline and mods
+- `home/shared/.codex/hooks/`: Codex plugin, hook registrations, adapters and tests
 - `home/shared/.pi/agent/`: Pi settings, MCP, keybindings and extensions
 - `home/shared/.local/bin/dots`: Main CLI implementation (dispatcher + `cmd_pull`, `cmd_push`,
   `cmd_chores`, `cmd_link`)

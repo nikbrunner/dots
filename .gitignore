@@ -21,6 +21,7 @@ home/shared/.config/nvim/sessions/
 handoffs/
 /.repowise
 /.pi-subagents
+/.codex/config.toml
 /PLAN.md
 home/shared/.claude/claude-memories/
 /logs/

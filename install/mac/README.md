@@ -144,6 +144,9 @@ git remote set-url origin git@github.com:nikbrunner/dots.git
 
 ## 8. Symlinks
 
+Move any standalone `~/.codex/AGENTS.md` and `~/.codex/basic-memory.json` aside as backups. Stow
+links the shared files at those paths.
+
 ```sh
 ./home/shared/.local/bin/dots link
 ./scripts/install-skills.sh
@@ -205,12 +208,14 @@ paths. Then run `rex config reload` in the shell.
 
 ## 12. MCP Servers
 
-### Claude Code and Pi
+### Claude Code, Codex and Pi
 
 `dots link` has linked both server lists in step 8:
 
 - Claude Code gets [`.mcp.json`](../../home/shared/.claude/mods/mcp/.mcp.json) through the `mcp`
   plugin, in the private and the work login.
+- Codex CLI and ChatGPT desktop use that same plugin. Follow the
+  [Codex setup](../../docs/agents.md#codex-cli-and-chatgpt) to install it and review the hooks.
 - Pi reads [`mcp.json`](../../home/shared/.pi/agent/mcp.json).
 
 Homebrew and mise install most of the servers in step 5. Install the other two by hand:
@@ -229,7 +234,7 @@ Some servers need one more step:
 - Servers on the web, such as FLUX and Excalidraw, ask for a sign-in. Run `/mcp` in Claude Code and
   authenticate each one.
 
-`/mcp` lists the servers in both agents. If Claude Code doesn't show them, run
+`/mcp` lists the servers in each agent. If Claude Code doesn't show them, run
 `claude plugin install mcp@nbr`.
 
 ### Claude Desktop

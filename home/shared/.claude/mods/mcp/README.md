@@ -1,14 +1,13 @@
 # mcp
 
-The MCP servers every Claude Code login on this machine gets. `settings.json` is shared between
-`~/.claude` and `~/.claude-work` and enables this plugin, so both logins load the servers in
-[`.mcp.json`](.mcp.json).
+Claude Code and Codex load their shared MCP servers from [`.mcp.json`](.mcp.json). The private and
+work Claude logins enable `mcp@nbr` through their shared `settings.json`. From the dots repo, run
+`codex plugin marketplace add .` and then `codex plugin add mcp@nbr` for each Codex login.
 
 Add or change a server there, never with `claude mcp add -s user`: a user-scope server lives in one
 login's `.claude.json` only.
 
-Tools are named `mcp__plugin_mcp_<server>__<tool>`. Permission rules in `settings.json` use that
-form.
+Claude Code permission rules in `settings.json` use `mcp__plugin_mcp_<server>__<tool>`.
 
 Secrets stay out of `.mcp.json`. A server that needs one resolves it from Proton Pass when it
 starts, as `exa` does.

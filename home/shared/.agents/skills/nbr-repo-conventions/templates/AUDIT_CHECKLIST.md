@@ -311,7 +311,7 @@ Applies when the repo has a `package.json`.
 - [ ] Project skills live in `.agents/skills/<name>/SKILL.md`, and each `name` matches its
       directory. (agent-tooling.md#layout)
 - [ ] `.claude/skills` is a relative symlink to `../.agents/skills`. (agent-tooling.md#layout)
-- [ ] Agent-specific config sits only in that agent's directory (`.claude/`, `.pi/`).
+- [ ] Agent-specific config sits only in that agent's directory (`.claude/`, `.codex/`, `.pi/`).
       (agent-tooling.md#layout)
 - [ ] `AGENTS.md` stays around 50 lines and holds no line the decision test removes: dev commands,
       runtime versions, path aliases, lint or test setup, architecture already in `docs/`.
@@ -322,7 +322,8 @@ Applies when the repo has a `package.json`.
 - [ ] No two skills, or a skill and `AGENTS.md`, state the same thing. (agent-tooling.md#health)
 - [ ] Skills and enforcement name only files, commands, and tools that exist in the repo.
       (agent-tooling.md#health)
-- [ ] A skill only the human starts sets `disable-model-invocation: true`.
+- [ ] A skill only the human starts sets `disable-model-invocation: true` and, for Codex,
+      `allow_implicit_invocation: false` under `policy` in its `agents/openai.yaml`.
       (agent-tooling.md#where-an-instruction-belongs)
 - [ ] Fast checks exist for the agent to run: a typecheck or lint command, and Git hooks on
       pre-commit and pre-push. (agent-tooling.md#feedback-loops)

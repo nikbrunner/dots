@@ -6,7 +6,7 @@ in `home/shared/.claude/mods/` and harness config in `home/shared/`. The
 
 Project skills for this repo live in `.agents/skills/` and carry the `repo-` prefix:
 `repo-manage-dots` adds or removes config files in the home tree, and `repo-agent-tooling` wires MCP
-servers, hooks, plugins, extensions and skills for Claude Code and Pi.
+servers, hooks, plugins, extensions and skills for Claude Code, Codex and Pi.
 
 ## This repo is public
 
@@ -19,8 +19,8 @@ needs VPN access and a credential from Proton Pass. Examples in skills and tests
 
 ## Hook logic stays harness-neutral
 
-Every hook or extension that checks or enforces something keeps its logic in a CLI. Claude Code and
-Pi wire the same checks. A rule never lives only inside one harness's hook format.
+Every hook or extension that checks or enforces something keeps its logic in a CLI. Claude Code,
+Codex and Pi wire the same checks. A rule never lives only inside one harness's hook format.
 
 Logic that serves one skill lives in that skill's folder, so installing the skill brings it along.
 Logic that several skills or hooks share lives in `home/shared/.agents/hooks/`. A hook may call a
@@ -69,3 +69,12 @@ Glue turns an event of its harness into input for a CLI. It turns the answer of 
 answer its harness expects. Glue exists where a field and an exit code fall short: Claude's ask
 JSON, or a read of the transcript. Claude Code glue sits flat in `home/shared/.claude/hooks/`. Pi
 extensions in `home/shared/.pi/agent/extensions/` import `check()` directly.
+
+Codex reads [hooks.json](../../home/shared/.codex/hooks/hooks.json) from the
+[`hooks@nbr-codex` plugin](../agents.md#codex-cli-and-chatgpt). Commands use the Stow links so the
+TypeScript runs from the checkout. Refresh the plugin after changing the manifest. Keep Rex's own
+registrations in the machine's `~/.codex/hooks.json`.
+
+The Codex shell adapter blocks checks that return `ask`. Codex
+[continues the command on an unsupported ask](https://learn.chatgpt.com/docs/hooks#pretooluse). The
+Markdown adapter checks added text in each file after a successful patch.

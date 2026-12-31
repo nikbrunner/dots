@@ -16,7 +16,7 @@ draft, in my own projects and at work.
 Read the guide for what you write before you write it:
 
 - A reply to me: [`references/conversation.md`](references/conversation.md), with clear and warm
-  replies and how we talk. In Claude Code a session-start hook has already put it in your context.
+  replies and how we talk. In Claude Code and Codex, the session-start hook loads it when active.
 - A draft in my name (PR description, ticket, commit, doc, note, Slack message):
   [`references/drafts.md`](references/drafts.md), with its rewrite pass.
 - Steps, runbooks, how-to-test lists and instructions for agents:
@@ -33,5 +33,6 @@ words, with no umbrella label (`foundations`, `improvements`, `polish`) standing
 [`references/rules.ts`](references/rules.ts) lists the words and patterns that mark machine-written
 text, each with its plain fix. Read it before a draft or durable prose goes out.
 `~/.agents/hooks/run voice` runs those rules from `home/shared/.agents/hooks/` in this repo. In
-Claude Code a Stop hook runs it on every reply, and a document hook runs it on every Markdown file
-an agent writes. A phrase you discuss rather than use goes in backticks.
+Claude Code and Codex, a Stop hook checks replies. Claude Code checks Markdown files an agent
+writes. Codex checks Markdown lines added through `apply_patch`. Put phrases you discuss in
+backticks.

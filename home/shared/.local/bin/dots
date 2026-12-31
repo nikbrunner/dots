@@ -885,7 +885,7 @@ cmd_link() {
 	[[ "$dry_run" == true ]] && stow_args+=(--simulate)
 
 	if [[ "$dry_run" == false ]]; then
-		mkdir -p "$HOME/.claude" "$HOME/.claude/hooks" "$HOME/.claude-work" "$HOME/.pi/agent" "$HOME/.config" "$HOME/.local/bin" "$HOME/repos/nikbrunner"
+		mkdir -p "$HOME/.claude" "$HOME/.claude/hooks" "$HOME/.claude-work" "$HOME/.codex" "$HOME/.pi/agent" "$HOME/.config" "$HOME/.local/bin" "$HOME/repos/nikbrunner"
 	fi
 
 	echo "→ Linking dotfiles..."

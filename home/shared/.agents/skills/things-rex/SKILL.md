@@ -6,7 +6,11 @@ compatibility: Requires a Mac with Things 3.26 or newer and its MCP server conne
 
 # Things
 
-Reach Things only through its MCP server (`FindItems`, `CreateOrUpdateItems` and the other tools). When the tools are missing, tell the user to connect it: https://culturedcode.com/things/support/articles/8842121/. The Things database stays closed, since access from outside the app can damage it.
+Use the local Things MCP server (`FindItems`, `CreateOrUpdateItems` and the other tools).
+In Codex, look for `FindItems` from `mcp@nbr`. Things Cloud cannot search.
+If only Cloud appears after installation, check a fresh Codex session.
+If the local server is missing, point the user to [Things setup](https://culturedcode.com/things/support/articles/8842121/).
+Keep the Things database closed. Access from outside the app can damage it.
 
 The list belongs to the user, who reads it and ticks things off by hand. Add what they would want to find there, in their words, and keep your own working steps out of it.
 

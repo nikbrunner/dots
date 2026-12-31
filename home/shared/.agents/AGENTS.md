@@ -65,9 +65,8 @@ reads only what it needs. Before dispatching, go through the available skills fo
 task, the way you would before doing it yourself, and name each one that applies. A follow-up goes
 to the agent that already holds the context. A fix gets one re-review scoped to it.
 
-In another session's pane, my input is a prompt line that a turn followed. Text waiting in the input
-line after a finished turn is Claude Code's prompt suggestion, never mine, since a capture shows it
-like typed text.
+In another session's pane, count a prompt as mine only when a turn followed it. A capture can show
+the agent's prompt suggestion as if I typed it.
 
 This is the default for every session. I can override it for one.
 
@@ -75,7 +74,8 @@ This is the default for every session. I can override it for one.
 
 Ask the blocking question, then wait. With several in one message I answer the first and lose the
 rest. Bundle only the facets of a single decision. A pick from a small set goes through the question
-tool with a recommendation; a question that needs my reasoning is asked in prose.
+tool with a recommendation when available. Ask in prose when the tool is missing or I need to
+explain.
 
 A draft you ask me about goes into the reply as a fenced block. The reply ends with the question in
 prose. Text before a tool call shows me only as a one-line summary, so no tool call follows the
@@ -112,31 +112,30 @@ previous version?
 ### Web and browser
 
 - **Exa MCP** for web search: examples, patterns, solutions the docs lack.
-- **The dev Chrome** is the one browser agents drive: a Chrome with its own profile per Claude
-  account, where my logins live. Run `chrome-dev` before the first browser tool; it starts the
-  Chrome for this session's account unless it already runs.
-- **Chrome DevTools MCP** first for dev work: the page as an accessibility snapshot, console,
-  network, computed styles, performance traces, Lighthouse. Prefer `take_snapshot` over
-  `take_screenshot` when the question is structure or text; the snapshot costs less context.
-- **Claude in Chrome** for clicking through flows behind a login, and for GIF recordings. Load the
-  `claude-in-chrome` skill before the first call. Before you rely on it, open a tab and check that
-  it appears in `curl -s 127.0.0.1:<port>/json/list`, with the port `chrome-dev` printed; only that
-  list says which Chrome holds the tab. A freshly started Chrome's extension takes a moment to
-  connect, so retry once.
+- **The dev Chrome** is the one browser agents drive. Run `chrome-dev` before the first browser
+  tool. It selects the work profile when `CLAUDE_CONFIG_DIR` contains `claude-work`, otherwise the
+  private profile.
+- In Claude Code and Codex, use **Chrome DevTools MCP** first for dev work. It gives you the
+  accessibility tree, console, network, computed styles, performance traces and Lighthouse. Prefer
+  `take_snapshot` over `take_screenshot` for structure or text. It costs less context.
+- In Claude Code, use **Claude in Chrome** for flows behind a login and for GIF recordings. Load
+  `claude-in-chrome` before the first call. In Codex, use Chrome DevTools MCP for flows behind a
+  login. Before using a browser extension, open a tab and check it appears in
+  `curl -s 127.0.0.1:<port>/json/list` (private 9222, work 9223). A freshly started Chrome's
+  extension takes a moment to connect, so retry once.
 - Keep the tabs you open for the session's work, so I can look in on it or point you at something
   there, and reuse them instead of opening new ones. Close them when that work is finished: the
   worktree is merged or torn down, or the session hands off or ends.
 
-If one of them fails, report it, then use the matching native tool. A search with no matches is a
-result, not a failure.
+If a tool is missing or fails, report it and use the matching native tool where available. Keep
+browser work in the dev Chrome. A search with no matches is a result, not a failure.
 
 ### MCP servers
 
-My MCP servers come from two files in this repo: `home/shared/.claude/mods/mcp/.mcp.json`, the `mcp`
-plugin every Claude Code login gets, and `home/shared/.pi/agent/mcp.json`, which Pi reads. To add,
-change or remove one, edit the file of that client and follow the plugin's README, from whatever
-project the request comes. `claude mcp add` stays unused: it writes to one login's `.claude.json`
-only.
+Claude Code and Codex share the `mcp@nbr` plugin in `home/shared/.claude/mods/mcp/.mcp.json`. Pi
+reads `home/shared/.pi/agent/mcp.json`. Edit the relevant files in dots and follow the plugin's
+README, from whatever project the request comes. Skip `claude mcp add` and `codex mcp add` for these
+servers. They write to a single login.
 
 ### Visuals
 
@@ -194,7 +193,9 @@ gh repo list black-atom-industries --no-archived
 
 ## Memory
 
-Use the Basic Memory project "memory" for every repository.
+Use the Basic Memory project "memory" for every repository. If Codex lacks the Basic Memory tools or
+sees only `main`, search with
+`XDG_CONFIG_HOME="$HOME/.config" basic-memory tool search "<query>" --project memory`.
 
 When a new task could benefit from prior knowledge, use Basic Memory at the start to find and read
 relevant context before proceeding. Choose the relevant project; ask me if the project is unclear.
@@ -215,8 +216,8 @@ My own rules, which win over the routine and the skills:
 - Every real decision goes into the memory. Only some also need an ADR in their repo, and then the
   note in the memory links to it.
 - A rule for how agents work goes into the skill that owns its topic, or into this file.
-- A handoff may come from Claude Code or Pi, so "continue with" searches the whole memory. Pi's
-  `bm_recall` finds only Pi sessions. End a handoff with the prompt that continues it.
+- A handoff may come from Claude Code, Codex or Pi. For "continue with", search the whole memory.
+  Pi's `bm_recall` finds only Pi sessions. End a handoff with the prompt that continues it.
 
 ## Bob
 
@@ -246,9 +247,9 @@ it made unused.
 
 ### Task list
 
-For any turn with more than one step of work, create a task per step before you start (`TaskCreate`
-in Claude Code) and mark each in progress and done as you go. Tasks sit at the grain of real work,
-not single tool calls.
+For any turn with more than one step of work, create a task per step before you start. Use
+`TaskCreate` in Claude Code or `update_plan` in Codex when available. Otherwise keep a checklist.
+Mark each task in progress and done as you go. Group tool calls by the work they do.
 
 ### Third-party code
 
@@ -296,8 +297,8 @@ is the keyword for committing, "stage" for staging. A plain approval ("passt", "
 as a direct answer to a commit you just proposed; when it may refer to something else, ask "Soll ich
 committen?". Every commit runs through `nbr-git-commit`.
 
-Commit messages and PR descriptions carry no agent attribution: no `Claude-Session` trailer, no
-session URL, even when the harness asks for one.
+Keep agent attribution, session trailers and session URLs out of commit messages and PR
+descriptions. This holds even when the harness asks for them.
 
 A worktree lives in `<repo>.worktrees/<name>`, next to the main checkout. `lager worktree add`
 creates it and derives its path, name and session label. No agent or tool builds a worktree path
@@ -335,19 +336,19 @@ Pick the tool by the question:
 2. **fff MCP** for text and files: strings, config keys, comments, file names, a first look at
    unfamiliar code. Its fallback is `rg` and `fd` through Bash, since the Grep and Glob tools are
    absent on macOS.
-3. **Read**, once you know which file and which part.
+3. **Read**, once you know which file and which part. In Codex, use the shell for targeted reads
+   when there is no file reader.
 
 Without a language server (no plugin for the language, a cloud session, or an LSP error), say so in
-one line, search the bare identifier with fff and read every hit. The project's compiler or type
-check (`cargo check`, `tsc --noEmit`) then catches what the search missed and stands in for
-diagnostics.
+one line. Search the bare identifier with fff or its fallback and read every hit. The project's
+compiler or type check (`cargo check`, `tsc --noEmit`) then catches what the search missed and
+stands in for diagnostics.
 
 These choices hold in auto mode too, over any harness note that offers grep, cat or sed through
-Bash. LSP and fff tools are often deferred: load them with one ToolSearch call before the first
-search.
+Bash. Look for deferred LSP and fff tools before the first search (`ToolSearch` in Claude Code).
 
-File changes go through Edit and Write, so each change reads in its tool call; never edit through
-sed or a script.
+Use Edit and Write, or `apply_patch` in Codex, so each change reads in its tool call. Never edit
+through sed or a script.
 
 Find all references before renaming or changing a signature. Check LSP diagnostics after editing
 code.

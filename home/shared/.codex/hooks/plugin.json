@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hooks",
+  "description": "Run the shared dots checks in Codex.",
+  "extensions": {
+    "com.openai": { "hooks": "./hooks.json" }
+  }
+}

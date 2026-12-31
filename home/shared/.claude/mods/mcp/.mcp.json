@@ -2,14 +2,14 @@
   "mcpServers": {
     "fff": {
       "type": "stdio",
-      "command": "${HOME}/.local/bin/fff-mcp",
-      "args": [],
+      "command": "sh",
+      "args": ["-c", "exec \"$HOME/.local/bin/fff-mcp\""],
       "env": {}
     },
     "chrome-devtools": {
       "type": "stdio",
-      "command": "${HOME}/.local/bin/chrome-dev",
-      "args": ["mcp"],
+      "command": "sh",
+      "args": ["-c", "exec \"$HOME/.local/bin/chrome-dev\" mcp"],
       "env": {}
     },
     "claude-design": {
@@ -35,8 +35,8 @@
     },
     "apple-music": {
       "type": "stdio",
-      "command": "${HOME}/.local/bin/applemusic-mcp",
-      "args": ["serve", "--level", "api"],
+      "command": "sh",
+      "args": ["-c", "exec \"$HOME/.local/bin/applemusic-mcp\" serve --level api"],
       "env": {}
     },
     "FLUX": {
@@ -53,8 +53,8 @@
     },
     "basic-memory": {
       "type": "stdio",
-      "command": "basic-memory",
-      "args": ["mcp", "--project", "memory"],
+      "command": "sh",
+      "args": ["-c", "XDG_CONFIG_HOME=\"$HOME/.config\" exec basic-memory mcp --project memory"],
       "env": {}
     },
     "paper": {

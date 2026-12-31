@@ -1,0 +1,13 @@
+{
+  "basicMemory": {
+    "primaryProject": "memory",
+    "projectMode": "local",
+    "sessionProfile": "general",
+    "captureFolder": "sessions",
+    "rememberFolder": "bm-remember",
+    "recallPrompt": "Use the memory project across repositories. Search it before answering questions about earlier work. For codex:bm-checkpoint, run the installed bm-checkpoint skill with the settings in ~/.codex/basic-memory.json.",
+    "placementConventions": "Put decisions in decisions/.",
+    "captureEvents": true,
+    "checkpointOnCompact": true
+  }
+}

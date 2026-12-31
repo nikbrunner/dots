@@ -5,6 +5,7 @@ export default defineConfig({
     include: [
       "home/shared/.agents/hooks/**/*.test.ts",
       "home/shared/.claude/hooks/**/*.test.ts",
+      "home/shared/.codex/hooks/**/*.test.ts",
       "home/shared/.pi/agent/extensions/tests/**/*.test.ts",
     ],
   },

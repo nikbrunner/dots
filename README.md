@@ -21,9 +21,9 @@ A dotfiles repository linked into `$HOME` with GNU Stow, one folder per machine.
 Config files and the agent setup live in this repository, and `dots link` hands them to Stow:
 
 - `home/shared/` mirrors `~` and reaches every machine; it holds the dotfiles and the agent setup:
-  global instructions, skills, hook CLIs, Claude Code glue and mods, and Pi extensions
+  global instructions, skills, hook CLIs, Claude Code mods, Codex hooks and Pi extensions
 - `home/macos/` and `home/linux/` mirror `~` and reach one machine each
-- `.claude-plugin/marketplace.json` defines the `nbr` Claude Code plugin marketplace
+- `.claude-plugin/marketplace.json` defines the `nbr` marketplace for Claude Code and Codex
 - `scripts/install-skills.sh` restores third-party skills from `skills-lock.json` into
   `.agents/skills/` and links them into `home/shared/.agents/skills/`
 - `install/` holds the bootstrap guides, the package lists, and the files that belong in `/etc`
@@ -85,9 +85,9 @@ Both commands run on `main` and stop if you have staged changes. On macOS, set `
 packages, checks npm dependencies and restores skills and links. It also updates other repositories
 through Helm and reapplies the active Livery theme.
 
-In Claude Code or Pi, `/dots-sync` compares the machines you choose and runs the same commands. It
-can reach them through Rex or a trusted SSH connection over Tailscale. With Git alone, run
-`dots pull` yourself on each destination.
+Use `$dots-sync` in Codex, `/dots-sync` in Claude Code or `/skill:dots-sync` in Pi to compare
+machines and run the same commands. The skill uses Rex or a trusted SSH connection over Tailscale.
+With Git alone, run `dots pull` yourself on each destination.
 
 Optional settings on macOS:
 
