@@ -1,4 +1,12 @@
 {
   "modelKey": "openai-codex/gpt-6.3-astra",
-  "effort": "high"
+  "effort": "high",
+  "guidance": {
+    "promptSnippet": "Get a second opinion on request, on a difficult decision, or when stuck debugging.",
+    "promptGuidelines": [
+      "Call `advisor` when the user asks for it.",
+      "Otherwise, call `advisor` only if local checks leave a difficult decision unresolved or you are stuck debugging.",
+      "Skip routine reviews at the start and end of a task. Ask only once per problem unless the user requests another review."
+    ]
+  }
 }
