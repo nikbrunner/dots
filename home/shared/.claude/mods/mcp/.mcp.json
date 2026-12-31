@@ -16,6 +16,12 @@
       "type": "http",
       "url": "https://api.anthropic.com/v1/design/mcp"
     },
+    "gui": {
+      "type": "http",
+      "url": "http://127.0.0.1:29417/mcp",
+      "http_headers_helper": "pass-cli item view pass://Nik/.env/GUI_MCP_TOKEN | jq -Re 'select(length > 0) | {Authorization: (\"Bearer \" + .)}'",
+      "headersHelper": "pass-cli item view pass://Nik/.env/GUI_MCP_TOKEN | jq -Re 'select(length > 0) | {Authorization: (\"Bearer \" + .)}'"
+    },
     "exa": {
       "type": "stdio",
       "command": "sh",

@@ -4,6 +4,14 @@
       "command": "open-design-mcp",
       "args": []
     },
+    "gui": {
+      "type": "http",
+      "url": "http://127.0.0.1:29417/mcp",
+      "headers": {
+        "Authorization": "!token=$(pass-cli item view pass://Nik/.env/GUI_MCP_TOKEN) && printf 'Bearer %s' \"$token\""
+      },
+      "description": "Gui: work with native canvases, frames and live previews"
+    },
     "tv": {
       "type": "http",
       "url": "http://lgwebostv.local:8802/mcp",
