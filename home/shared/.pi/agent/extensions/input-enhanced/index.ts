@@ -24,6 +24,7 @@
  */
 
 import type { ExtensionAPI, ReadonlyFooterDataProvider } from "@earendil-works/pi-coding-agent";
+import { neo } from "neo-pi";
 
 import { deferStockChrome } from "./early-mount";
 import FramedEditor from "./editor";
@@ -39,6 +40,12 @@ export default function (pi: ExtensionAPI): void {
 	let footerData: ReadonlyFooterDataProvider | undefined;
 	let thinkingLevel = "off";
 	let activeTool: string | undefined;
+	let releaseReload: (() => void) | undefined;
+
+	function releaseStartupHold() {
+		releaseReload?.();
+		releaseReload = undefined;
+	}
 
 	const repaint = () => editor?.requestRender();
 
@@ -55,6 +62,9 @@ export default function (pi: ExtensionAPI): void {
 
 		// Custom editor components only exist in the terminal UI.
 		if (ctx.mode !== "tui") return;
+
+		// Pi accepts /reload before all session_start handlers finish. resources_discover runs after them.
+		releaseReload ??= neo.keys.holdReload("extensions are starting");
 
 		// The frame reports activity and cost itself, so drop pi's own chrome.
 		ctx.ui.setWorkingVisible(false);
@@ -82,7 +92,10 @@ export default function (pi: ExtensionAPI): void {
 		});
 	});
 
+	pi.on("resources_discover", releaseStartupHold);
+
 	pi.on("session_shutdown", () => {
+		releaseStartupHold();
 		editor?.dispose();
 		editor = undefined;
 		footerData = undefined;

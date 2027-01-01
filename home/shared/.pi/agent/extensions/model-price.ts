@@ -40,9 +40,6 @@ export default function modelPrice(pi: ExtensionAPI): void {
 		ctx.ui.setStatus(KEY, text ?? "");
 	};
 
-	pi.on("session_start", (_event, ctx) => {
-		publish(ctx);
-		for (const delay of [1500, 4000]) setTimeout(() => publish(ctx), delay);
-	});
+	pi.on("session_start", (_event, ctx) => publish(ctx));
 	pi.on("model_select", (_event, ctx) => publish(ctx));
 }
