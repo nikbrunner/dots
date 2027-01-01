@@ -45,7 +45,6 @@ brew "aviator-co/tap/av"         # aviator CLI — shell completion in os.zsh
 brew "basicmachines-co/basic-memory/basic-memory" # agents' long-term memory
 brew "heartleo/tap/zlib-cli"
 brew "felixkratz/formulae/sketchybar"
-brew "kanata"                    # key remapping, needs the Karabiner driver, see README.md
 brew "qu8n/tap/mddog"            # mdd, Markdown viewer with kitty graphics
 brew "plannotator/tap/plannotator-tui"
 
@@ -67,6 +66,7 @@ cask "gui"                       # https://usegui.com
 cask "handy"                     # https://handy.computer
 cask "helium-browser"
 cask "homerow"
+cask "karabiner-elements"
 cask "linear"
 cask "mattermost"
 cask "ngrok"

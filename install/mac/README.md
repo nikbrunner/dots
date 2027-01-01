@@ -309,26 +309,9 @@ To [sync your machines](../../README.md#sync-my-machines), run `dots push` on th
   ```
 
 - [ ] **Neovim** - Run `bob install stable && bob use stable`
-- [ ] **Karabiner driver** - kanata types through it. Install the driver on its own, from the dots
-      folder, and allow it under General > Login Items & Extensions > Driver Extensions when macOS
-      asks. The version that fits a kanata release is in its
-      [macOS guide](https://github.com/jtroo/kanata/blob/main/docs/setup-macos.md)
-
-  ```sh
-  version=8.9.0
-  pkg="Karabiner-DriverKit-VirtualHIDDevice-$version.pkg"
-  curl -fL -o "/tmp/$pkg" "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/download/v$version/$pkg"
-  sudo installer -pkg "/tmp/$pkg" -target /
-  sudo /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager forceActivate
-
-  daemon=/Library/LaunchDaemons/org.pqrs.Karabiner-VirtualHIDDevice-Daemon.plist
-  sudo install -m 644 -o root -g wheel install/mac/karabiner-vhid-daemon.plist "$daemon"
-  sudo launchctl bootstrap system "$daemon"
-  ```
-
-- [ ] **kanata** - Run `install/mac/kanata-service.sh <keyboard>` for each keyboard file in
-      `home/shared/.config/kanata`, such as `block`. Allow `/usr/local/bin/kanata` under Privacy &
-      Security, in both Input Monitoring and Accessibility
+- [ ] **Karabiner-Elements** - Open Karabiner-Elements Settings. Follow the prompts to grant the
+      [required permissions](https://karabiner-elements.pqrs.org/docs/getting-started/installation/)
+      in System Settings.
 - [ ] **Keyboard** - Set key repeat rate / delay in System Settings
 - [ ] **Keyboard** - Disable Hypr and Meh Keybings from Mac System Settings
 - [ ] **ProtonPass** - Enable browser extension
