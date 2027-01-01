@@ -121,48 +121,64 @@ if rex.block_type then
 				selected = self.state.selected,
 			})
 		end,
-		keys = {
-			j = function(self)
-				move(self, 1)
-			end,
-			k = function(self)
-				move(self, -1)
-			end,
-			down = function(self)
-				move(self, 1)
-			end,
-			up = function(self)
-				move(self, -1)
-			end,
-			["/"] = function(self)
-				local query = self:input({ title = "Filter themes" })
-				if query == nil then
-					return
-				end
-				local current = self.state.visible and self.state.visible[self.state.selected]
-				self.state.filter = query
-				refresh(self, current and current.id)
-				self:redraw()
-			end,
-			enter = function(self)
-				local theme = self.state.visible and self.state.visible[self.state.selected]
-				if not theme then
-					return
-				end
-				local out, err = livery("apply", theme.id)
-				if not out then
-					self.state.error = tostring(err)
+		methods = {
+			down = {
+				title = "Move Down",
+				keys = { "j", "down" },
+				palette = false,
+				run = function(self)
+					move(self, 1)
+				end,
+			},
+			up = {
+				title = "Move Up",
+				keys = { "k", "up" },
+				palette = false,
+				run = function(self)
+					move(self, -1)
+				end,
+			},
+			filter = {
+				title = "Filter Themes",
+				keys = "/",
+				palette = false,
+				run = function(self)
+					local query = self:input({ title = "Filter themes" })
+					if query == nil then
+						return
+					end
+					local current = self.state.visible and self.state.visible[self.state.selected]
+					self.state.filter = query
+					refresh(self, current and current.id)
 					self:redraw()
-					return
-				end
-				self:close()
-			end,
-			q = function(self)
-				self:close()
-			end,
-			escape = function(self)
-				self:close()
-			end,
+				end,
+			},
+			apply = {
+				title = "Apply Theme",
+				keys = "enter",
+				palette = false,
+				run = function(self)
+					local theme = self.state.visible and self.state.visible[self.state.selected]
+					if not theme then
+						return
+					end
+					local out, err = livery("apply", theme.id)
+					if not out then
+						self.state.error = tostring(err)
+						self:redraw()
+						return
+					end
+					self:close()
+				end,
+			},
+			close = {
+				title = "Close",
+				keys = { "q", "escape" },
+				palette = false,
+				run = function(self)
+					self:close()
+				end,
+			},
 		},
 	})
 else
