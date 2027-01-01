@@ -1,5 +1,6 @@
 Edit.later(function()
-	if not vim.env.REX_BLOCK then
+	local block = vim.env.REX_BLOCK
+	if not block then
 		return
 	end
 	for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
@@ -7,7 +8,7 @@ Edit.later(function()
 			local win = vim.api.nvim_get_current_win()
 			vim.cmd.wincmd(key)
 			if vim.api.nvim_get_current_win() == win then
-				vim.system({ "rex", "focus", direction, "-s", vim.env.REX_BLOCK })
+				vim.system({ "rex", "do", "navigate_pane", "direction=" .. direction, "-s", block, "-b", block })
 			end
 		end, { desc = "Navigate " .. direction .. " (nvim/rex)" })
 	end

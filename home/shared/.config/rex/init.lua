@@ -113,7 +113,7 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
 		if panes.runs_nvim(ctx.block_id) then
 			return false
 		end
-		rex.session.focus_direction({ session_id = ctx.session_id, direction = direction })
+		rex.invoke("navigate_pane", { direction = direction })
 		return true
 	end)
 end

@@ -25,6 +25,55 @@ function M.runs_nvim(block_id)
 	return foreground.name == "nvim"
 end
 
+local function focused_window(ctx)
+	local view = rex.session.view({ session_id = ctx.session_id }) or {}
+	for _, window in ipairs(view.windows or {}) do
+		if window.window_id == view.active_window_id and window.focused_block_id == ctx.block_id then
+			return window, view.revision
+		end
+	end
+end
+
+-- Rex lists the tiled layer first, then floats from back to front.
+local function other_layer(window)
+	local front
+	for _, layer in ipairs(window.layers or {}) do
+		if layer.kind == "floating" and layer.state ~= "minimized" then
+			front = layer
+			for _, block in ipairs(layer.blocks or {}) do
+				if block.block_id == window.focused_block_id then
+					return window.layers[1]
+				end
+			end
+		end
+	end
+	return front
+end
+
+rex.action({
+	name = "navigate_pane",
+	title = "Navigate Pane",
+	args = { direction = "string" },
+	run = function(ctx, args)
+		local window, revision = focused_window(ctx)
+		local result = window
+			and rex.session.focus_direction({ session_id = ctx.session_id, direction = args.direction })
+		if not result or result.revision ~= revision then
+			return
+		end
+		local layer = other_layer(window)
+		if layer then
+			-- Rex remembers the last focused block of each layer, including the tiled one.
+			rex.session.set_layer_state({
+				session_id = ctx.session_id,
+				layer_id = layer.layer_id,
+				state = "normal",
+				focus = true,
+			})
+		end
+	end,
+})
+
 -- Every pane of every session, in sidebar and tab order. Rex answers only for
 -- sessions the calling client is attached to: the app sees them all, `rex do`
 -- from a shell sees its own.
