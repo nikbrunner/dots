@@ -1,14 +1,13 @@
 /**
  * The mode neo-pi publishes, drawn at the start of the frame's bottom border:
  *
- *   ╰─ NORMAL · SESSION ─ ↓3 · STATUSES … ──────────────────── … TURN ─╯
+ *   ╰─ NORMAL · SESSION · ↓3 ──────────────────────────── ~15 TOK ─╯
  *
  * neo-pi keeps its own copy of this text off pi's status line while the frame draws it, through
  * `claimIndicator`, and fills the line again while no frame is mounted. The claim follows the
  * frame, so the mode is shown exactly once in either place.
  *
- * neo-pi is a package input-enhanced imports: without it this extension does not load. Until
- * neo-pi publishes a mode, the segment draws nothing.
+ * dash requires neo-pi. Until neo-pi publishes a mode, the segment draws nothing.
  */
 
 import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
@@ -17,7 +16,7 @@ import type { ModeState } from "neo-pi";
 import { isFrameMounted, onFrameMount, registerSegment, repaintFrame } from "./api.ts";
 
 const SEGMENT_ID = "neo-pi";
-/** Before the frame's own segments (scroll indicator, statuses at order 0), and the last to drop. */
+/** The mode takes priority over the scroll indicator when space runs out. */
 const ORDER = -10;
 
 /**

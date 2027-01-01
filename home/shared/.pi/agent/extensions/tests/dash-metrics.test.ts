@@ -1,5 +1,5 @@
 import { test } from "vite-plus/test";
-import { cacheHitPercent } from "../input-enhanced/metrics.ts";
+import { cacheHitPercent } from "../dash/metrics.ts";
 
 test("cache hit percentage is cache reads over all prompt tokens", () => {
 	const hit = cacheHitPercent({ input: 800, output: 100, cacheRead: 9200, cacheWrite: 0, cost: 0 });

@@ -31,7 +31,7 @@ export interface FrameLineOptions {
  * segments from the tail rather than letting `frameLine` cut one in half.
  * Returns a label with its surrounding spaces, or "" when nothing fits.
  */
-export function fitSegments(segments: string[], separator: string, budget: number): string {
+export function fitSegments(segments: (string | undefined)[], separator: string, budget: number): string {
 	if (budget <= 2) return "";
 	const room = budget - 2; // the label's leading and trailing space
 	const separatorWidth = visibleWidth(separator);
@@ -39,6 +39,7 @@ export function fitSegments(segments: string[], separator: string, budget: numbe
 	let used = 0;
 
 	for (const segment of segments) {
+		if (segment === undefined) continue;
 		const cost = visibleWidth(segment) + (kept.length > 0 ? separatorWidth : 0);
 		if (used + cost > room) break;
 		kept.push(segment);
@@ -46,6 +47,30 @@ export function fitSegments(segments: string[], separator: string, budget: numbe
 	}
 
 	return kept.length > 0 ? ` ${kept.join(separator)} ` : "";
+}
+
+interface StatusRowOptions {
+	label: string;
+	left: (string | undefined)[];
+	right: (string | undefined)[];
+	details: (string | undefined)[];
+	separator: string;
+	width: number;
+}
+
+/** Reserve the main values first, then the right group. Extra details fill the gap. */
+export function statusRow({ label, left, right, details, separator, width }: StatusRowOptions): string {
+	const prefix = ` ${label}  `;
+	const room = width - visibleWidth(prefix);
+	const main = fitSegments(left, separator, room);
+	if (!main) {
+		const first = left.find((value) => value !== undefined);
+		if (first) return truncateToWidth(`${prefix} ${first}`, width, "…", true);
+	}
+
+	const end = fitSegments(right, separator, room - visibleWidth(main));
+	const start = fitSegments([...left, ...details], separator, room - visibleWidth(end));
+	return truncateToWidth(prefix + start, width - visibleWidth(end), "…", true) + end;
 }
 
 export function frameLine({ left = "", right = "", width, paint, top, pad = 1 }: FrameLineOptions): string {

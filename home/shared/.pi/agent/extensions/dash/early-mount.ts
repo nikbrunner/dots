@@ -16,7 +16,7 @@ import { neo } from "neo-pi";
 
 export function deferStockChrome(): void {
 	neo.patch.patch(neo.patch.interactiveInit, {
-		owner: "input-enhanced.early-mount",
+		owner: "dash.early-mount",
 		async around(next) {
 			this.editorContainer.clear();
 			this.footerContainer.clear();

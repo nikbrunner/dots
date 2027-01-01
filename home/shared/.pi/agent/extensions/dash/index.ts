@@ -1,7 +1,5 @@
 /**
- * input-enhanced — replaces pi's input editor with a rounded frame that carries
- * the session's live metrics in its borders, and hides the stock footer and
- * working indicator that would otherwise duplicate that information.
+ * dash shows session details above Pi's prompt and editing cues on the frame.
  *
  * Everything is rendered by ./editor.ts; this file only wires up state that has
  * to come from extension events:
@@ -19,8 +17,7 @@
  * from neo-pi's published mode: ./mode.ts draws it and keeps neo-pi's status entry empty while
  * the frame shows it.
  *
- * Remove or rename this directory to get the stock input back; nothing here
- * writes to settings.
+ * Move this directory out of extensions to get the stock input back.
  */
 
 import type { ExtensionAPI, ReadonlyFooterDataProvider } from "@earendil-works/pi-coding-agent";

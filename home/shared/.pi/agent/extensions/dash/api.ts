@@ -1,17 +1,12 @@
 /**
- * The contract other extensions use to put segments on the input frame's borders, beside the
- * frame's own (model, path, branch, context meter, turn totals).
- *
- *   ╭─ [top-left] π · model · … ─────────────────── … [top-right] ─╮
- *   │  prompt                                                          │
- *   ╰─ [bottom-left] statuses … ────────────────── … [bottom-right] ─╯
+ * Extensions can add segments to the four corners of the input frame.
  *
  * A segment is a render function, called on every frame with the theme; return undefined to
  * show nothing. Segments in one slot sort by `order` (lower first, the frame's own at 0) and drop
  * from the end when the border runs out of room, so a low order keeps a segment visible.
  *
  * The registry lives on globalThis under a `Symbol.for` key, so a consumer may register before
- * or after input-enhanced loads, and a reloaded consumer replaces its segment by id instead of
+ * or after dash loads, and a reloaded consumer replaces its segment by id instead of
  * stacking. Importing this file has no side effects.
  */
 
@@ -37,9 +32,9 @@ interface Registry {
 	mountListeners: Set<(mounted: boolean) => void>;
 }
 
-const REGISTRY = Symbol.for("pi.input-enhanced.segments.v1");
+const REGISTRY = Symbol.for("pi.dash.segments.v1");
 
-/** For input-enhanced. Consumers use the functions below. */
+/** For dash. Consumers use the functions below. */
 export function segmentRegistry(): Registry {
 	const root = globalThis as typeof globalThis & { [REGISTRY]?: Registry };
 	const reg = (root[REGISTRY] ??= { segments: new Map(), mountListeners: new Set() });
@@ -47,7 +42,7 @@ export function segmentRegistry(): Registry {
 	return reg;
 }
 
-/** For input-enhanced's frame: mount (with its repaint) or unmount (with the repaint it set). */
+/** For the dash frame: mount (with its repaint) or unmount (with the repaint it set). */
 export function setFrameMounted(repaint: (() => void) | undefined, previous?: () => void): void {
 	const reg = segmentRegistry();
 	if (repaint === undefined && reg.repaint !== previous) return; // a newer frame already took over
@@ -59,7 +54,7 @@ export function setFrameMounted(repaint: (() => void) | undefined, previous?: ()
 		try {
 			listener(now);
 		} catch (error) {
-			console.warn("input-enhanced: a mount listener threw", error);
+			console.warn("dash: a mount listener threw", error);
 		}
 	}
 }

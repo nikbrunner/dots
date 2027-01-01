@@ -1,16 +1,9 @@
 /**
- * FramedEditor — a CustomEditor that draws its own rounded frame with session
- * metrics baked into the top and bottom borders, a π prompt glyph, and a set of
- * subtle animations driven by typing speed and agent activity.
- *
- *   ┌ thinking line (only while the agent works)
- *   ╭─ π · MDL GPT-6.3 Astra · THK HIGH ─── CTX 12.3%/272K · CODEX 5H 44% ↻ 2H30M · DRFT ~15 TOK ─╮
- *   │  your prompt text                                                                         │
- *   ╰────────────────────────────── $0.012 · OUT 1.20K · HIT 93% · 7s ─╯
+ * FramedEditor draws two session rows above the prompt. The frame carries the
+ * editing mode, scroll indicators and draft estimate.
  *
  * The git branch and the statuses other extensions publish with
- * `ctx.ui.setStatus()` come from pi's footer data. The provider, account,
- * branch and usage sit on the top border, the other statuses on the bottom border.
+ * `ctx.ui.setStatus()` come from pi's footer data.
  *
  * The row content comes from the inherited layout so paste markers, grapheme
  * clusters and word wrapping behave exactly like the stock editor. The viewport
@@ -49,7 +42,7 @@ import {
 	TypingIntensity,
 } from "./animation";
 import { segmentRegistry, setFrameMounted, type Slot } from "./api";
-import { frameLine, frameRow, fitSegments } from "./border";
+import { frameLine, frameRow, fitSegments, statusRow } from "./border";
 import { cyclePalette, FG_RESET, towardColor } from "./colors";
 import { dirtyCounts, isDirty } from "./git";
 import {
@@ -323,13 +316,13 @@ export class FramedEditor extends CustomEditor {
 		if (!model) return undefined;
 		let name = model.name || model.id || "no-model";
 		if (name.startsWith("Claude ")) name = name.slice(7);
-		return `${theme.fg("dim", "MDL ")}${pulse(theme.getFgAnsi("syntaxType"), name)}`;
+		return pulse(theme.getFgAnsi("syntaxType"), name);
 	}
 
 	private providerSegment(theme: Theme): string | undefined {
 		const provider = this.deps.ctx.model?.provider;
 		if (!provider) return undefined;
-		return `${theme.fg("dim", "PRV ")}${theme.fg("muted", providerLabel(provider))}`;
+		return theme.fg("muted", providerLabel(provider));
 	}
 
 	private accountSegment(theme: Theme): string | undefined {
@@ -358,20 +351,19 @@ export class FramedEditor extends CustomEditor {
 	private thinkingSegment(theme: Theme): string {
 		const level = this.deps.getThinkingLevel();
 		const text = level.toUpperCase();
-		const styled = CYCLED_THINKING_LEVELS.has(level)
+		return CYCLED_THINKING_LEVELS.has(level)
 			? cyclePalette(
 					text,
 					THINKING_CYCLE_ROLES.map((role) => theme.getFgAnsi(role)),
 				)
 			: theme.fg(THINKING_ROLE[level] ?? "dim", text);
-		return `${theme.fg("dim", "THK ")}${styled}`;
 	}
 
 	private pathSegment(theme: Theme): string | undefined {
 		const cwd = this.deps.ctx.cwd;
 		if (!cwd) return undefined;
 		const base = cwd.split("/").filter(Boolean).pop() ?? cwd;
-		return `${theme.fg("dim", "DIR ")}${theme.fg("mdLink", base)}`;
+		return theme.fg("mdLink", base);
 	}
 
 	/** Branch from pi's footer data; only the dirty counts still need git. */
@@ -380,9 +372,7 @@ export class FramedEditor extends CustomEditor {
 		if (!branch) return undefined;
 
 		const counts = dirtyCounts(this.deps.ctx.cwd, () => this.requestRender());
-		const parts = [
-			`${theme.fg("dim", "GIT ")}${theme.fg(isDirty(counts) ? "warning" : "success", branch)}`,
-		];
+		const parts = [theme.fg(isDirty(counts) ? "warning" : "success", branch)];
 		if (counts.staged > 0) parts.push(theme.fg("success", `+${counts.staged}`));
 		if (counts.unstaged > 0) parts.push(theme.fg("warning", `*${counts.unstaged}`));
 		if (counts.untracked > 0) parts.push(theme.fg("dim", `?${counts.untracked}`));
@@ -411,7 +401,7 @@ export class FramedEditor extends CustomEditor {
 		return [...own.map((text) => ({ order: 0, text })), ...extra].sort((a, b) => a.order - b.order).map((s) => s.text);
 	}
 
-	/** One segment per status, sorted by key so the border keeps a stable order. */
+	/** One segment per status, sorted by key so the row keeps a stable order. */
 	private statusSegments(theme: Theme): Map<string, string> {
 		const segments = new Map<string, string>();
 		const statuses = this.deps.getFooterData()?.getExtensionStatuses();
@@ -450,7 +440,6 @@ export class FramedEditor extends CustomEditor {
 		const tokens = estimateTokens(this.getText());
 		if (tokens === 0) return undefined;
 		return [
-			theme.fg("dim", "DRFT "),
 			theme.fg(METER_ROLES.symbol, "~"),
 			theme.fg(METER_ROLES.number, formatTokensShort(tokens)),
 			theme.fg("dim", " "),
@@ -526,10 +515,10 @@ export class FramedEditor extends CustomEditor {
 		const innerWidth = width - 2;
 		// Drop the inner padding entirely on very narrow terminals so a row can
 		// never end up wider than the frame.
-		const padding = innerWidth >= 4 ? PADDING_X : 0;
+		const padding = innerWidth >= 5 ? PADDING_X : 0;
 		const contentWidth = Math.max(1, innerWidth - padding * 2);
-		// Reserve one column so an end-of-line cursor never pushes past the frame.
-		const layoutWidth = Math.max(1, contentWidth - 1);
+		// Reserve a cursor cell when possible. Pi's wrapper recurses on a wide glyph in one cell.
+		const layoutWidth = Math.max(2, contentWidth - 1);
 		this.internals.lastWidth = layoutWidth;
 
 		const { visible, hiddenBelow } = this.layoutViewport(layoutWidth);
@@ -542,42 +531,40 @@ export class FramedEditor extends CustomEditor {
 			out.push("");
 		}
 
-		// ── top border ──
-		const accountSegment = this.accountSegment(theme);
-		const leftSegments = this.slotSegments(
-			"top-left",
-			[
-				theme.fg("accent", "π"),
-				this.modelSegment(theme, pulse),
-				this.providerSegment(theme),
-				accountSegment,
-				this.thinkingSegment(theme),
-				this.pathSegment(theme),
-				this.branchSegment(theme),
-			].filter((segment): segment is string => segment !== undefined),
-			theme,
-		);
-
-		// Both labels drop whole segments when space runs out, most important first.
+		// ── session rows ──
 		const statuses = this.statusSegments(theme);
+		const account = this.accountSegment(theme);
+		const price = statuses.get("nik/model-price");
+		const modelRow = statusRow({
+			label: theme.fg("dim", "model"),
+			left: [this.modelSegment(theme, pulse), this.thinkingSegment(theme)],
+			right: [this.pathSegment(theme), this.branchSegment(theme)],
+			details: [this.providerSegment(theme), account, price],
+			separator,
+			width,
+		});
+		out.push(modelRow);
+
+		if (account && modelRow.includes(account)) statuses.delete("accounts");
+		if (price && modelRow.includes(price)) statuses.delete("nik/model-price");
 		const usage = statuses.get("usage");
 		statuses.delete("usage");
-		const rightSegments: string[] = [];
-		const scrolledAbove = this.internals.scrollOffset;
-		if (scrolledAbove > 0) rightSegments.push(theme.fg("dim", `↑${scrolledAbove}`));
-		for (const segment of [this.contextSegment(theme, now), usage, this.draftSegment(theme)]) {
-			if (segment !== undefined) rightSegments.push(segment);
-		}
+		out.push(statusRow({
+			label: theme.fg("dim", "usage"),
+			left: [this.contextSegment(theme, now), usage],
+			right: [...statuses.values()],
+			details: this.lastTurnSegments(metrics, theme, pulse),
+			separator,
+			width,
+		}));
 
-		const rightBudget = Math.floor(width * 0.55);
-		const topRightSegments = this.slotSegments("top-right", rightSegments, theme);
-		let topRight = fitSegments(topRightSegments, separator, rightBudget);
-		// fitSegments stops at the first overflow. A shorter draft estimate may still fit.
-		if (usage && !topRight.includes(usage)) {
-			topRight = fitSegments(topRightSegments.filter((segment) => segment !== usage), separator, rightBudget);
-		}
-		// frameLine needs four edge cells and a three-cell gap or it clips the right label.
-		const topLeft = fitSegments(leftSegments, separator, width - 4 - visibleWidth(topRight) - 3);
+		// ── top border ──
+		// frameLine needs four edge cells and a three-cell gap between labels.
+		const borderBudget = width - 4 - 3;
+		const scrolledAbove = this.internals.scrollOffset;
+		const above = scrolledAbove > 0 ? [theme.fg("dim", `↑${scrolledAbove}`)] : [];
+		const topRight = fitSegments(this.slotSegments("top-right", above, theme), separator, borderBudget);
+		const topLeft = fitSegments(this.slotSegments("top-left", [], theme), separator, borderBudget - visibleWidth(topRight));
 
 		out.push(frameLine({ left: topLeft, right: topRight, width, paint, top: true }));
 
@@ -595,16 +582,13 @@ export class FramedEditor extends CustomEditor {
 		}
 
 		// ── bottom border ──
-		const bottomLeftSegments: string[] = [];
-		if (hiddenBelow > 0) bottomLeftSegments.push(theme.fg("dim", `↓${hiddenBelow}`));
-		if (accountSegment !== undefined && topLeft.includes(accountSegment)) statuses.delete("accounts");
-		bottomLeftSegments.push(...statuses.values());
-
-		const bottomLeft = fitSegments(this.slotSegments("bottom-left", bottomLeftSegments, theme), separator, Math.floor(width * 0.55));
+		const below = hiddenBelow > 0 ? [theme.fg("dim", `↓${hiddenBelow}`)] : [];
+		const bottomLeft = fitSegments(this.slotSegments("bottom-left", below, theme), separator, borderBudget);
+		const draft = this.draftSegment(theme);
 		const bottomRight = fitSegments(
-			this.slotSegments("bottom-right", this.lastTurnSegments(metrics, theme, pulse), theme),
+			this.slotSegments("bottom-right", draft ? [draft] : [], theme),
 			separator,
-			width - 4 - visibleWidth(bottomLeft) - 1,
+			borderBudget - visibleWidth(bottomLeft),
 		);
 
 		out.push(frameLine({ left: bottomLeft, right: bottomRight, width, paint, top: false }));
@@ -710,8 +694,7 @@ export class FramedEditor extends CustomEditor {
 		const seconds = theme.fg("dim", ` ${formatDuration(Math.round(elapsed / 1000))}`);
 
 		const line = ` ${bars} ${towardColor(accent, bright, pulse * 0.6, word)}${seconds}`;
-		const pad = Math.max(0, width - visibleWidth(line));
-		return line + " ".repeat(pad);
+		return truncateToWidth(line, width, "…", true);
 	}
 }
 
