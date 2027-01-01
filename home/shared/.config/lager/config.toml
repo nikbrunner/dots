@@ -72,7 +72,7 @@ url = "nikbrunner/memory"
 url = "nikbrunner/things.rex"
 
 [[repositories]]
-url = "github.com/nikbrunner/draft"
+url = "github.com/nikbrunner/composer"
 
 [session]
 host = "rex"
