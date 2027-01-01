@@ -4,13 +4,13 @@
  * subtle animations driven by typing speed and agent activity.
  *
  *   ┌ thinking line (only while the agent works)
- *   ╭─ π · MDL sonnet-4-5 · THK XHIGH · DIR pi · GIT main *2 ──── CTX 12.3%/200K · DRFT ~15 TOK ─╮
+ *   ╭─ π · MDL GPT-6.3 Astra · THK HIGH ─── CTX 12.3%/272K · CODEX 5H 44% ↻ 2H30M · DRFT ~15 TOK ─╮
  *   │  your prompt text                                                                         │
  *   ╰────────────────────────────── $0.012 · OUT 1.20K · HIT 93% · 7s ─╯
  *
  * The git branch and the statuses other extensions publish with
- * `ctx.ui.setStatus()` come from pi's footer data. The provider, account and
- * branch sit on the top border, the other statuses on the bottom border.
+ * `ctx.ui.setStatus()` come from pi's footer data. The provider, account,
+ * branch and usage sit on the top border, the other statuses on the bottom border.
  *
  * The row content comes from the inherited layout so paste markers, grapheme
  * clusters and word wrapping behave exactly like the stock editor. The viewport
@@ -122,10 +122,6 @@ interface VisualLayout {
 	rows: readonly VisualRow[];
 }
 
-/**
- * Members of the base Editor that are `private` for TypeScript but are ordinary
- * runtime properties. Reaching them is what makes a from-scratch render possible.
- */
 interface EditorInternals {
 	tui: TUI;
 	lastWidth: number;
@@ -211,6 +207,7 @@ export class FramedEditor extends CustomEditor {
 	constructor(tui: TUI, theme: EditorTheme, keybindings: KeybindingsManager, deps: FramedEditorDeps) {
 		super(tui, theme, keybindings, { paddingX: PADDING_X });
 		this.deps = deps;
+		// SAFETY: The base Editor’s TypeScript-private layout fields are ordinary properties at runtime.
 		this.internals = this as unknown as EditorInternals;
 		setFrameMounted(this.repaintSegments);
 
@@ -415,15 +412,14 @@ export class FramedEditor extends CustomEditor {
 	}
 
 	/** One segment per status, sorted by key so the border keeps a stable order. */
-	private statusSegments(theme: Theme, accountShown: boolean): string[] {
+	private statusSegments(theme: Theme): Map<string, string> {
+		const segments = new Map<string, string>();
 		const statuses = this.deps.getFooterData()?.getExtensionStatuses();
-		if (!statuses || statuses.size === 0) return [];
+		if (!statuses) return segments;
 
-		const segments: string[] = [];
 		for (const [key, text] of [...statuses.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-			if (accountShown && key === "accounts") continue;
 			const line = sanitizeStatusText(text);
-			if (line !== "") segments.push(theme.fg("muted", uppercaseStatusText(line)));
+			if (line !== "") segments.set(key, theme.fg("muted", uppercaseStatusText(line)));
 		}
 		return segments;
 	}
@@ -563,15 +559,25 @@ export class FramedEditor extends CustomEditor {
 		);
 
 		// Both labels drop whole segments when space runs out, most important first.
+		const statuses = this.statusSegments(theme);
+		const usage = statuses.get("usage");
+		statuses.delete("usage");
 		const rightSegments: string[] = [];
 		const scrolledAbove = this.internals.scrollOffset;
 		if (scrolledAbove > 0) rightSegments.push(theme.fg("dim", `↑${scrolledAbove}`));
-		for (const segment of [this.contextSegment(theme, now), this.draftSegment(theme)]) {
+		for (const segment of [this.contextSegment(theme, now), usage, this.draftSegment(theme)]) {
 			if (segment !== undefined) rightSegments.push(segment);
 		}
 
-		const topRight = fitSegments(this.slotSegments("top-right", rightSegments, theme), separator, Math.floor(width * 0.55));
-		const topLeft = fitSegments(leftSegments, separator, width - 4 - visibleWidth(topRight) - 1);
+		const rightBudget = Math.floor(width * 0.55);
+		const topRightSegments = this.slotSegments("top-right", rightSegments, theme);
+		let topRight = fitSegments(topRightSegments, separator, rightBudget);
+		// fitSegments stops at the first overflow. A shorter draft estimate may still fit.
+		if (usage && !topRight.includes(usage)) {
+			topRight = fitSegments(topRightSegments.filter((segment) => segment !== usage), separator, rightBudget);
+		}
+		// frameLine needs four edge cells and a three-cell gap or it clips the right label.
+		const topLeft = fitSegments(leftSegments, separator, width - 4 - visibleWidth(topRight) - 3);
 
 		out.push(frameLine({ left: topLeft, right: topRight, width, paint, top: true }));
 
@@ -589,12 +595,10 @@ export class FramedEditor extends CustomEditor {
 		}
 
 		// ── bottom border ──
-		// The statuses other extensions publish have no row of their own, so they
-		// share this border: scroll indicator first, then one segment per status.
 		const bottomLeftSegments: string[] = [];
 		if (hiddenBelow > 0) bottomLeftSegments.push(theme.fg("dim", `↓${hiddenBelow}`));
-		const accountShown = accountSegment !== undefined && topLeft.includes(accountSegment);
-		bottomLeftSegments.push(...this.statusSegments(theme, accountShown));
+		if (accountSegment !== undefined && topLeft.includes(accountSegment)) statuses.delete("accounts");
+		bottomLeftSegments.push(...statuses.values());
 
 		const bottomLeft = fitSegments(this.slotSegments("bottom-left", bottomLeftSegments, theme), separator, Math.floor(width * 0.55));
 		const bottomRight = fitSegments(

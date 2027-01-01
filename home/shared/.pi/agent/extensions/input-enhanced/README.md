@@ -10,16 +10,28 @@ and hides pi's footer and working indicator, which would show the same things tw
 | -------------------------------------- | --------------------------------------------------------------------------------------- |
 | above the frame, while the agent works | an animated bar, the current activity (`running read`), and the time                    |
 | top border, left                       | `MDL` model, `PRV` provider, `ACC` account, `THK` thinking, `DIR` folder, `GIT` changes |
-| top border, right                      | `CTX` use against the model's window, and a `DRFT` token estimate (`TOK`)               |
-| bottom border, left                    | neo-pi's mode (`INSERT · INPUT`), then the statuses other extensions set                |
+| top border, right                      | `CTX` context use, `pi-usage` quotas and a `DRFT` token estimate (`TOK`)                |
+| bottom border, left                    | neo-pi's mode (`INSERT · INPUT`), then the remaining extension statuses                 |
 | bottom border, right                   | the last turn: cost, `OUT` output tokens, `HIT` cache percentage and time               |
 
 `PRV` shows the current model’s provider. `ACC` shows the name `pi-accounts` reports for it, and
 `ACC Default` means the session uses Pi’s built-in login. The frame reads both through
 `../lib/statusline-accounts.ts`.
 
-A status from another extension of mine, such as `5H 44% ↻22:10 · 7D 19% ↻SUN 08:00`, is drawn by
-this frame among the statuses.
+The frame shows the `usage` status from `@narumitw/pi-usage` next to `CTX`, for example
+`CODEX 5H 44% ↻ 2H30M · WK 19% ↻ 5D17H`. These settings in `~/.pi/agent/pi-usage.json` show the
+percentage used and the time until each reset for Codex and Claude:
+
+```json
+{
+  "codexStatusPercentage": "used",
+  "claudeStatusPercentage": "used",
+  "statuslineDisplay": { "countdown": "{window} {value} ↻ {reset}" }
+}
+```
+
+Keep the file local. It can contain billing targets for individual accounts, and saving settings in
+`/usage` replaces a symlink with a regular file.
 
 ## What it uses from neo-pi
 
