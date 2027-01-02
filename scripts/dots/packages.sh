@@ -186,7 +186,7 @@ _packages_mise_inventory() (
         .[0] as $installed |
         reduce (($current + $installed) | keys[]) as $name ({};
             ($installed[$name] // []) as $rows |
-            (if $name == "npm:@earendil-works/pi-coding-agent" then $pi
+            (if $name == "aqua:earendil-works/pi" then $pi
              elif $name == "npm:@anthropic-ai/claude-code" then $claude else null end) as $bin |
             .["mise:" + $name] = {installed:([$rows[].version] | unique), executableMissing:($bin == ""),
                 alternative:(if ($bin // "") == "" or ($bin | startswith($shims)) or
