@@ -30,7 +30,7 @@ return {
 			".git",
 		}
 
-		local fname = vim.uri_to_fname(vim.uri_from_bufnr(bufnr))
+		local fname = vim.api.nvim_buf_get_name(bufnr)
 		local match = vim.fs.find(configs, { upward = true, path = fname })[1]
 
 		if match then

@@ -53,7 +53,7 @@ Edit.later(function()
 		-- 3. Prettier (explicit formatting config)
 		-- 4. Deno (all-in-one tool for Deno projects)
 		-- 5. Biome (all-in-one tool, but in some projects only used for linting)
-		local buf_fname = vim.uri_to_fname(vim.uri_from_bufnr(buf))
+		local buf_fname = vim.api.nvim_buf_get_name(buf)
 
 		if vp_fmt_root(buf_fname) then
 			return { vp_cmd, stop_after_first = true }

@@ -44,7 +44,7 @@ return {
 	filetypes = {}, -- Disabled: trial run of tsgo
 	-- filetypes = {},
 	root_dir = function(bufnr, cb)
-		local fname = vim.uri_to_fname(vim.uri_from_bufnr(bufnr))
+		local fname = vim.api.nvim_buf_get_name(bufnr)
 
 		-- Use the git root to deal with monorepos where TypeScript is installed in the root node_modules folder.
 		local git_root = vim.fs.find(".git", { upward = true, path = fname })[1]

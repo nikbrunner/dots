@@ -7,7 +7,7 @@ return {
 	filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "graphql" },
 	root_dir = function(bufnr, cb)
 		local configs = { ".eslintrc", ".eslintrc.js", ".eslintrc.json", "eslint.config.js", "eslint.config.mjs" }
-		local fname = vim.uri_to_fname(vim.uri_from_bufnr(bufnr))
+		local fname = vim.api.nvim_buf_get_name(bufnr)
 		local match = vim.fs.find(configs, { upward = true, path = fname })[1]
 
 		if match then
