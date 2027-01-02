@@ -313,11 +313,7 @@
                                     }
                                 ],
                                 "to_delayed_action": { "to_if_canceled": [{ "key_code": "grave_accent_and_tilde" }] },
-                                "to_if_alone": [
-                                    {
-                                        "key_code": "grave_accent_and_tilde"
-                                    }
-                                ],
+                                "to_if_alone": [{ "key_code": "grave_accent_and_tilde" }],
                                 "to_if_held_down": [
                                     {
                                         "set_variable": {
