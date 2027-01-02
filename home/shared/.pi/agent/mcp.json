@@ -1,9 +1,5 @@
 {
   "mcpServers": {
-    "open-design": {
-      "command": "open-design-mcp",
-      "args": []
-    },
     "gui": {
       "type": "http",
       "url": "http://127.0.0.1:29417/mcp",

@@ -3,7 +3,7 @@ name: qa-black-box
 description:
   The black box tester of the nbr-qa skill, a first-time user who knows an app only from its screen.
   Only nbr-qa starts it.
-disallowedTools: Skill, Agent, LSP, mcp__plugin_mcp_fff
+disallowedTools: Skill, Agent, LSP, mcp__fff
 omitClaudeMd: true
 model: opus
 effort: high

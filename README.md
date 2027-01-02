@@ -23,7 +23,7 @@ Config files and the agent setup live in this repository, and `dots link` hands 
 - `home/shared/` mirrors `~` and reaches every machine; it holds the dotfiles and the agent setup:
   global instructions, skills, hook CLIs, Claude Code mods, Codex hooks and Pi extensions
 - `home/macos/` and `home/linux/` mirror `~` and reach one machine each
-- `.claude-plugin/marketplace.json` defines the `nbr` marketplace for Claude Code and Codex
+- `.claude-plugin/marketplace.json` defines the `nbr` marketplace for Claude Code
 - `scripts/install-skills.sh` restores third-party skills from `skills-lock.json` into
   `.agents/skills/` and links them into `home/shared/.agents/skills/`
 - `install/` holds the bootstrap guides, the package lists, and the files that belong in `/etc`

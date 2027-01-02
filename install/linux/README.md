@@ -160,13 +160,15 @@ Enter Neovim to see if plugins are installed.
 
 ## 10. Claude Code MCP Servers
 
-Configure MCP servers for Claude Code (requires the Pass login from Step 7).
+Configure the servers for the Linux login after signing in to Proton Pass in step 7.
 
 ```sh
 claude mcp add --scope user exa -- sh -c 'EXA_API_KEY=$(pass-cli item view pass://Nik/.env/EXA_API_KEY) || exit 1; export EXA_API_KEY; exec npx -y exa-mcp-server'
 claude mcp add --scope user Ref -- sh -c 'REF_API_KEY=$(pass-cli item view pass://Nik/.env/REF_API_KEY) || exit 1; export REF_API_KEY; exec npx -y ref-tools-mcp@latest'
 claude mcp add --scope user chrome-devtools -- npx chrome-devtools-mcp@latest --isolated
 ```
+
+Start `claude` and check the connections with `/mcp`.
 
 > [!NOTE]
 > Pi reads its own [MCP server list](../../home/shared/.pi/agent/mcp.json). Run `/mcp` in Pi to

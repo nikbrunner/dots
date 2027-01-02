@@ -113,8 +113,8 @@ previous version?
 
 - **Exa MCP** for web search: examples, patterns, solutions the docs lack.
 - **The dev Chrome** is the one browser agents drive. Run `chrome-dev` before the first browser
-  tool. It selects the work profile when `CLAUDE_CONFIG_DIR` contains `claude-work`, otherwise the
-  private profile.
+  tool. It reads `DOTS_AGENT_ACCOUNT` from `cc` or `cx` to select the work or private profile.
+  Without it, `CLAUDE_CONFIG_DIR` containing `claude-work` selects work. The default is private.
 - In Claude Code and Codex, use **Chrome DevTools MCP** first for dev work. It gives you the
   accessibility tree, console, network, computed styles, performance traces and Lighthouse. Prefer
   `take_snapshot` over `take_screenshot` for structure or text. It costs less context.
@@ -132,10 +132,11 @@ browser work in the dev Chrome. A search with no matches is a result, not a fail
 
 ### MCP servers
 
-Claude Code and Codex share the `mcp@nbr` plugin in `home/shared/.claude/mods/mcp/.mcp.json`. Pi
-reads `home/shared/.pi/agent/mcp.json`. Edit the relevant files in dots and follow the plugin's
-README, from whatever project the request comes. Skip `claude mcp add` and `codex mcp add` for these
-servers. They write to a single login.
+Edit MCP servers in dots, whichever project the request comes from. Under `home/shared/`, the server
+lists are `.claude/mcp.json`, `.codex/mcp.config.toml` and `.pi/agent/mcp.json`. Copy changed Codex
+tables into both `~/.codex/config.toml` and `~/.codex-work/config.toml`. On the Mac, start Claude
+Code with `cc` and Codex CLI with `cx`. Follow the `repo-agent-tooling` skill in dots. Skip
+`claude mcp add` and `codex mcp add` for these shared lists. They write to a single login.
 
 ### Visuals
 

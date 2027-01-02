@@ -210,12 +210,11 @@ paths. Then run `rex config reload` in the shell.
 
 ### Claude Code, Codex and Pi
 
-`dots link` has linked both server lists in step 8:
+`dots link` links the server lists in step 8.
 
-- Claude Code gets [`.mcp.json`](../../home/shared/.claude/mods/mcp/.mcp.json) through the `mcp`
-  plugin, in the private and the work login.
-- Codex CLI and ChatGPT desktop use that same plugin. Follow the
-  [Codex setup](../../docs/agents.md#codex-cli-and-chatgpt) to install it and review the hooks.
+- Start Claude Code with `cc` to load [mcp.json](../../home/shared/.claude/mcp.json).
+- Copy the Codex server tables into both homes and set up their hooks using the
+  [Codex setup](../../docs/agents.md#codex-cli-and-chatgpt). Start Codex CLI with `cx`.
 - Pi reads [`mcp.json`](../../home/shared/.pi/agent/mcp.json).
 
 Homebrew and mise install most of the servers in step 5. Install the other two by hand:
@@ -234,8 +233,7 @@ Some servers need one more step:
 - Servers on the web, such as FLUX and Excalidraw, ask for a sign-in. Run `/mcp` in Claude Code and
   authenticate each one.
 
-`/mcp` lists the servers in each agent. If Claude Code doesn't show them, run
-`claude plugin install mcp@nbr`.
+`/mcp` lists the servers in each agent.
 
 ### Claude Desktop
 

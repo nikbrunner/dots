@@ -1,11 +1,11 @@
 #!/bin/sh
-# The dev Chrome that agents drive: one per Claude account, each with its own profile and
+# The dev Chrome that agents drive: one per account, each with its own profile and
 # debugging port, started on demand.
 #
 #   chrome-dev [private|work]      start it unless it runs, and wait until its port answers
 #   chrome-dev mcp [private|work]  run chrome-devtools-mcp attached to it
 #
-# Without a name, CLAUDE_CONFIG_DIR decides: ~/.claude-work is work, anything else private.
+# The agent launcher selects the account. Direct Claude launches use CLAUDE_CONFIG_DIR.
 
 set -eu
 
@@ -17,8 +17,8 @@ fi
 
 name=${1:-}
 if [ -z "$name" ]; then
-	case ${CLAUDE_CONFIG_DIR:-} in
-	*claude-work*) name=work ;;
+	case ${DOTS_AGENT_ACCOUNT:-}:${CLAUDE_CONFIG_DIR:-} in
+	work:* | :*claude-work*) name=work ;;
 	*) name=private ;;
 	esac
 fi

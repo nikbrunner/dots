@@ -23,7 +23,6 @@ set up repos, so they are opinionated by design. Take what fits.
 - [Mods](#mods)
   - [dash](#dash)
   - [play](#play)
-  - [mcp](#mcp)
   - [Installing mods](#installing-mods)
   - [Third-party mods](#third-party-mods)
 - [Claude Code settings](#claude-code-settings)
@@ -56,13 +55,13 @@ dots link and scripts/install-skills.sh are for Nik's machines, and they replace
 
 ## What is here
 
-| Folder                                                                | Holds                                                                                      |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`home/shared/.agents/hooks`](../home/shared/.agents/hooks)           | The logic of every hook, one rule per TypeScript CLI                                       |
-| [`home/shared/.claude/mods`](../home/shared/.claude/mods)             | Claude Code mods and plugins, published as the `nbr` marketplace: `dash`, `play` and `mcp` |
-| [`home/shared/.claude/statusline`](../home/shared/.claude/statusline) | A Claude Code status line for subagents and the hooks that feed it                         |
-| [`home/shared/.codex`](../home/shared/.codex)                         | Codex instructions, hooks and Basic Memory settings                                        |
-| [`home/shared`](../home/shared)                                       | Agent config that mirrors `~` for Claude Code, Codex and Pi                                |
+| Folder                                                                | Holds                                                                  |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [`home/shared/.agents/hooks`](../home/shared/.agents/hooks)           | The logic of every hook, one rule per TypeScript CLI                   |
+| [`home/shared/.claude/mods`](../home/shared/.claude/mods)             | The `dash` and `play` plugins in the `nbr` marketplace for Claude Code |
+| [`home/shared/.claude/statusline`](../home/shared/.claude/statusline) | A Claude Code status line for subagents and the hooks that feed it     |
+| [`home/shared/.codex`](../home/shared/.codex)                         | Codex instructions, MCP servers, hooks and Basic Memory settings       |
+| [`home/shared`](../home/shared)                                       | Agent config that mirrors `~` for Claude Code, Codex and Pi            |
 
 The Node tooling at the repo root (`package.json`, `vite.config.ts`, `tsconfig.json`) runs the
 checks and tests for the hooks, Claude Code and Codex glue and Pi extensions with
@@ -120,6 +119,16 @@ git clone https://github.com/nikbrunner/dots ~/repos/nikbrunner/dots
 Run `scripts/install-skills.sh` again after updating `skills-lock.json`, and `dots link` after
 changing a file or link in the home tree.
 
+On the Mac, start Claude Code with `cc` and Codex CLI with `cx`. The
+[shell functions](../home/shared/.zshrc) select the work login in the work repos directory and the
+personal login elsewhere. Pass `work` or `personal` first to choose a login, as in `cx work` or
+`cc personal`.
+
+`cc` passes `--mcp-config ~/.claude/mcp.json` for both logins. `cx` sets `CODEX_HOME` to `~/.codex`
+for personal or `~/.codex-work` for work. It passes the remaining arguments to Codex unchanged. Stow
+links `AGENTS.md`, `basic-memory.json` and `mcp.config.toml` into both homes. Sign in to the work
+account with `cx work login`.
+
 ### Third-party skills
 
 The third-party skills I use, including the ones these skills depend on, are recorded in
@@ -135,48 +144,56 @@ npx skills remove <name>
 
 ## Codex CLI and ChatGPT
 
-Codex CLI and local Codex sessions in ChatGPT desktop share the Mac's setup. Stow links
-`~/.codex/AGENTS.md` to the same instructions Claude Code and Pi use. Codex reads `~/.agents/skills`
-directly. Keep credentials, project trust and machine paths in local settings.
+Stow links `~/.codex/AGENTS.md` to the same instructions Claude Code and Pi use. Codex reads
+`~/.agents/skills` directly. Keep credentials, project trust and machine paths in local settings.
+Codex CLI reads `config.toml` in the selected home. ChatGPT desktop shares the personal config.
 
 1. Move any standalone `~/.codex/AGENTS.md` and `~/.codex/basic-memory.json` aside before linking.
    Compare the backups with the files in [the Codex folder](../home/shared/.codex).
-2. If you already use Codex, back up `~/.codex/config.toml` outside the repo. Check for a standalone
-   `basic-memory` server and the Basic Memory plugin. Disable the standalone entry and the vendor
-   plugin if present. Keep the Rex hooks in `~/.codex/hooks.json`.
+2. Back up any existing `~/.codex/config.toml` and `~/.codex-work/config.toml` outside the repo. Run
+   `dots link` to create both homes and link the tracked files. Copy the `[mcp_servers.*]` tables
+   from [mcp.config.toml](../home/shared/.codex/mcp.config.toml) into both files. When the tracked
+   list changes, update its tables by hand in both copies. Remove entries for servers it drops. Keep
+   other servers and account settings. Disable any Basic Memory or dots plugin that also supplies
+   MCP servers. Keep the Rex hooks in `~/.codex/hooks.json`.
 3. Run these commands from the dots checkout after setting up the local Basic Memory project
    `memory` and signing in to Codex.
 
    ```sh
-   dots link
-   codex plugin marketplace add "$PWD"
-   codex plugin add mcp@nbr
-   codex plugin add hooks@nbr-codex
+   for account in personal work; do
+     cx "$account" plugin marketplace add "$HOME"
+     cx "$account" plugin marketplace add https://github.com/DietrichGebert/ponytail.git
+     cx "$account" plugin add hooks@nbr-codex
+     cx "$account" plugin add ponytail@ponytail
+   done
    ```
 
 4. Install the
    [Basic Memory skills](https://github.com/basicmachines-co/basic-memory/tree/v1.1.0/plugins/codex/skills)
-   once in Bash or Zsh. `mcp@nbr` supplies the server. `hooks@nbr-codex` calls the installed
-   `basic-memory` CLI for startup context and checkpoints.
+   once in Bash or Zsh. `hooks@nbr-codex` calls the installed `basic-memory` CLI for startup context
+   and checkpoints.
 
    ```sh
    python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
      --repo basicmachines-co/basic-memory --ref v1.1.0 \
      --path plugins/codex/skills/bm-{checkpoint,orient,writing,decide,remember,status}
+   mkdir -p ~/.codex-work/skills
+   ln -s ~/.codex/skills/bm-{checkpoint,orient,writing,decide,remember,status} ~/.codex-work/skills/
    ```
 
-5. Open `/hooks` in Codex CLI or **Settings > Hooks** in ChatGPT desktop. Review the
-   [commands](../home/shared/.codex/hooks/hooks.json) and trust the ones you want to run. Codex
-   skips untrusted hooks. Check that Basic Memory has one `SessionStart` hook and one `PreCompact`
-   hook. Check that each Rex hook appears once. In the CLI, check that `/mcp` lists one
-   `basic-memory` server. Use `/mcp login <name>` to sign in.
-6. Start a fresh local chat in each client. Ask it to find a known Things task and read a known note
-   in the `memory` project. A server name alone only confirms registration.
+5. Open `/hooks` in `cx personal`, then in `cx work`. Review the
+   [commands](../home/shared/.codex/hooks/hooks.json) and trust the ones you want to run in each
+   home. Codex skips untrusted hooks. Desktop shows them in **Settings > Hooks**. Check that Basic
+   Memory has one `SessionStart` hook and one `PreCompact` hook. Check that each Rex hook appears
+   once where installed.
+6. In fresh `cx personal` and `cx work` sessions, check that `/mcp` lists one `basic-memory` server.
+   Use `/mcp login <name>` for servers that need a login. Ask Codex to find a known Things task and
+   read a known note in the `memory` project.
 
-Codex caches plugins. Repeat the relevant `codex plugin add` command after changing a manifest or
-server list. Review changed hooks again. The checks run from the linked TypeScript files. Once
-trusted, the shell hook blocks force pushes and Git commands that skip hooks. Run those by hand when
-intended.
+After changing the hook manifest, run `cx personal plugin add hooks@nbr-codex` and
+`cx work plugin add hooks@nbr-codex`. Review the changed hooks in both homes. The checks run from
+the linked TypeScript files. Once trusted, the shell hook blocks force pushes and Git commands that
+skip hooks. Run those by hand when intended.
 
 For long tasks, enter `/goal` and the task in Codex CLI. In ChatGPT desktop, enable
 [Persistent mode](https://learn.chatgpt.com/docs/long-running-work) under **Settings > General**.
@@ -404,12 +421,6 @@ I set `DASH_BADGE=WORK` in the shell function that starts Claude Code with my wo
 `/play` reads the last reply aloud through ElevenLabs. It needs an ElevenLabs API key, `mpv` and
 `nc`; [its README](../home/shared/.claude/mods/play/README.md) has the setup.
 
-### mcp
-
-The `mcp` plugin gives Claude Code and Codex the MCP servers defined in
-[`.mcp.json`](../home/shared/.claude/mods/mcp/.mcp.json).
-[Its README](../home/shared/.claude/mods/mcp/README.md) covers adding and changing one.
-
 ### Installing mods
 
 The repo is a plugin marketplace named `nbr`, defined in
@@ -420,7 +431,6 @@ the mods you want:
 claude plugin marketplace add nikbrunner/dots
 claude plugin install dash@nbr
 claude plugin install play@nbr   # optional: needs an ElevenLabs key, mpv and nc
-claude plugin install mcp@nbr
 ```
 
 To update, refresh the marketplace and then each mod:

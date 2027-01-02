@@ -70,9 +70,8 @@ cask "karabiner-elements"
 cask "linear"
 cask "mattermost"
 cask "ngrok"
-cask "open-design"
 cask "obsidian"
-cask "paper-design"              # https://paper.design, MCP server in the agents mcp plugin
+cask "paper-design"              # https://paper.design
 cask "proton-drive"
 cask "proton-pass"
 cask "protonvpn"

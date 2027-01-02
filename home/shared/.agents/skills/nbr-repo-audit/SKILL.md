@@ -10,9 +10,9 @@ argument-hint:
   | react | html | css | state | tanstack | validation | authentication | testing | assets | tooling
   | free text] [path]"
 allowed-tools:
-  Read, mcp__plugin_mcp_fff__grep, mcp__plugin_mcp_fff__find_files, mcp__plugin_mcp_fff__multi_grep,
-  Bash(rg:*), Bash(fd:*), Bash(git log:*), Bash(git tag:*), Bash(git config --get:*), Bash(gh repo
-  view:*), Bash(gh release view:*), Bash(gh pr list:*)
+  Read, mcp__fff__grep, mcp__fff__find_files, mcp__fff__multi_grep, Bash(rg:*), Bash(fd:*), Bash(git
+  log:*), Bash(git tag:*), Bash(git config --get:*), Bash(gh repo view:*), Bash(gh release view:*),
+  Bash(gh pr list:*)
 ---
 
 # Repo audit

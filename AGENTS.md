@@ -60,10 +60,10 @@ Full machine setup: follow `install/mac/README.md` or `install/linux/README.md`.
 ## Symlink Configuration
 
 `dots link` creates the runtime directories that carry state (`~/.claude`, `~/.claude-work`,
-`~/.codex`, `~/.pi/agent`, `~/.config`, `~/.local/bin`), then links every file where it sits in the
-repo: `home/shared/` reaches every machine, `home/macos/` the Mac, `home/linux/` the Arch desktop.
-Stow does the work and writes relative links, folding a whole directory into one link where a single
-package owns it.
+`~/.codex`, `~/.codex-work`, `~/.pi/agent`, `~/.config`, `~/.local/bin`), then links every file
+where it sits in the repo: `home/shared/` reaches every machine, `home/macos/` the Mac,
+`home/linux/` the Arch desktop. Stow does the work and writes relative links, folding a whole
+directory into one link where a single package owns it.
 
 `dots clean` removes `*.backup.*` files from the directories the packages write into.
 
@@ -101,13 +101,15 @@ The agent setup lives under `home/shared/` at the paths it links to in `~`:
   `~/.codex/AGENTS.md` and `~/.pi/agent/AGENTS.md`
 - `home/shared/.agents/skills/`: personal skills and the third-party skill links
 - `home/shared/.agents/hooks/`: shared hook rule CLIs, `run`, `lib/` and tests
-- `home/shared/.claude/`: Claude Code `settings.json`, `keybindings.json`, `hooks/` glue,
-  `statusline/`, `mods/` (`dash`, `play`, `mcp`) and `agents/`, the subagent definitions
+- `home/shared/.claude/`: Claude Code `settings.json`, `mcp.json`, `keybindings.json`, `hooks/`
+  glue, `statusline/`, `mods/` (`dash`, `play`) and `agents/`, the subagent definitions
 - `home/shared/.claude-work/`: links for the work Claude config dir
-- `home/shared/.codex/`: instructions, Basic Memory profile and hooks for Codex CLI and ChatGPT
-  desktop. Keep credentials, project trust and machine settings outside Git.
-- `home/shared/.agents/plugins/marketplace.json`: personal marketplace for `hooks@nbr-codex`. Codex
-  also loads Claude Code's `mcp@nbr`. See [setup](docs/agents.md#codex-cli-and-chatgpt).
+- `home/shared/.codex/`: instructions, Basic Memory profile, MCP servers and hooks for Codex CLI and
+  ChatGPT desktop. Keep credentials, project trust and machine settings outside Git.
+- `home/shared/.codex-work/`: links to the shared `AGENTS.md`, `basic-memory.json` and
+  `mcp.config.toml`
+- `home/shared/.agents/plugins/marketplace.json`: Codex marketplace for `hooks@nbr-codex`. See
+  [setup](docs/agents.md#codex-cli-and-chatgpt).
 - `home/shared/.pi/agent/`: Pi settings, MCP, keybindings and `extensions/`
 - `.claude-plugin/marketplace.json`: `nbr` marketplace manifest for `home/shared/.claude/mods/*`
 - `scripts/install-skills.sh`: restores third-party skills from `skills-lock.json` into repo-root

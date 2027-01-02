@@ -68,13 +68,15 @@ alias :q=exit
 alias :vs='rex split -b "$REX_BLOCK" --split=right -c "$PWD"'
 alias :sp='rex split -b "$REX_BLOCK" --split=below -c "$PWD"'
 
-# Claude
-# cc [work|personal] [claude args]: without an account, work under ~/repos/imfusion, personal elsewhere.
-# unalias keeps a re-sourced shell from expanding the old alias into the definition.
-unalias cc 2>/dev/null
-cc() {
+unalias cc cx 2>/dev/null
+cc() { _run_agent_cli claude "$@"; }
+cx() { _run_agent_cli codex "$@"; }
+
+_run_agent_cli() {
+    local cli=$1
+    shift
     local account
-    case "$1" in
+    case "${1-}" in
     work | personal)
         account=$1
         shift
@@ -83,13 +85,18 @@ cc() {
         [[ $PWD == "$HOME/repos/imfusion" || $PWD == "$HOME/repos/imfusion/"* ]] && account=work || account=personal
         ;;
     esac
-    if [[ $account == work ]]; then
-        CLAUDE_CONFIG_DIR="$HOME/.claude-work" \
-            CLAUDE_CODE_NO_FLICKER=1 \
-            DASH_BADGE=WORK \
-            command claude "$@"
+    local -x DOTS_AGENT_ACCOUNT=$account
+    if [[ $cli == codex ]]; then
+        local -x CODEX_HOME="$HOME/.codex"
+        [[ $account == work ]] && CODEX_HOME="$HOME/.codex-work"
+        command codex "$@"
     else
-        command claude "$@"
+        if [[ $account == work ]]; then
+            local -x CLAUDE_CONFIG_DIR="$HOME/.claude-work" CLAUDE_CODE_NO_FLICKER=1 DASH_BADGE=WORK
+        else
+            local CLAUDE_CONFIG_DIR DASH_BADGE
+        fi
+        command claude --mcp-config="$HOME/.claude/mcp.json" "$@"
     fi
 }
 

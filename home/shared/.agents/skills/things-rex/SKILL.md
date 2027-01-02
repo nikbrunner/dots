@@ -7,8 +7,8 @@ compatibility: Requires a Mac with Things 3.26 or newer and its MCP server conne
 # Things
 
 Use the local Things MCP server (`FindItems`, `CreateOrUpdateItems` and the other tools).
-In Codex, look for `FindItems` from `mcp@nbr`. Things Cloud cannot search.
-If only Cloud appears after installation, check a fresh Codex session.
+If only Things Cloud appears in Codex CLI, start a fresh session with `cx` and look for `FindItems`.
+Things Cloud cannot search.
 If the local server is missing, point the user to [Things setup](https://culturedcode.com/things/support/articles/8842121/).
 Keep the Things database closed. Access from outside the app can damage it.
 
