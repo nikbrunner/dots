@@ -169,9 +169,8 @@ claude mcp add --scope user chrome-devtools -- npx chrome-devtools-mcp@latest --
 ```
 
 > [!NOTE]
-> **Pi MCP:** Pi includes `pi-mcp-adapter`. Its MCP config imports the Claude Code configuration, so
-> Chrome DevTools is available in Pi without a second registration. The `--isolated` setting is
-> retained. Start Pi and run `/mcp` to verify the server.
+> Pi reads its own [MCP server list](../../home/shared/.pi/agent/mcp.json). Run `/mcp` in Pi to
+> check which servers are available.
 
 ## 11. Fonts
 

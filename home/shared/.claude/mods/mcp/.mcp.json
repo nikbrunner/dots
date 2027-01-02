@@ -31,6 +31,10 @@
       ],
       "env": {}
     },
+    "linear": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp"
+    },
     "superlogical": {
       "type": "http",
       "url": "https://www.superlogical.com/rex/community-mcp"
